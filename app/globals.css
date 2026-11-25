@@ -206,6 +206,9 @@
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
+    /* keep anchored sections and focused elements clear of the sticky header */
+    scroll-padding-top: 88px;
   }
   body {
     @apply bg-background text-foreground antialiased;
@@ -332,6 +335,27 @@
   background: radial-gradient(ellipse at 50% 30%, #003940 0%, #000000 75%);
   color: #ffffff;
 }
+
+/* Hero illustration + entrance (CSS-only so the hero stays a Server Component) */
+@keyframes hv-flow {
+  from { stroke-dashoffset: 160; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes hv-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.hv-flow { animation: hv-flow 3.2s linear infinite; }
+.hv-blink { animation: hv-blink 2.4s ease-in-out infinite; }
+.hero-in > * { animation: hero-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hero-in > *:nth-child(2) { animation-delay: 60ms; }
+.hero-in > *:nth-child(3) { animation-delay: 120ms; }
+.hero-in > *:nth-child(4) { animation-delay: 180ms; }
+.hero-in > *:nth-child(5) { animation-delay: 240ms; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

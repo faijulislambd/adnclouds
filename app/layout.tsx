@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Poppins, Inter } from "next/font/google";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -15,8 +16,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ADN Cloud",
-  description: "Cloud hosting, VPS, domains and SSL from ADN DigiNet Ltd.",
+  title: "ADN Cloud — Reliable Cloud Hosting, VPS, Domains & SSL in Bangladesh",
+  description:
+    "Fast, secure and scalable cloud hosting, Cloud VPS, domain registration and SSL certificates from ADN DigiNet. Transparent BDT pricing with zero set-up fees.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,7 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${poppins.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <TooltipProvider delay={200}>{children}</TooltipProvider>
+      </body>
     </html>
   );
 }
