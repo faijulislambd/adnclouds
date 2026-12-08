@@ -15,10 +15,14 @@ const projectAlias = {
   enforce: "pre",
   resolveId(id) {
     if (id === "server-only") return path.join(root, "tests", "server-only-stub.ts");
-    if (!id.startsWith("@/")) return null;
-    const base = path.join(root, id.slice(2));
-    const candidates = [`${base}.ts`, `${base}.tsx`, path.join(base, "index.ts"), base];
-    return candidates.find((c) => /\.(ts|tsx|js|mjs)$/.test(c) && existsSync(c)) ?? null;
+    // "@/x" aliases and root-relative "/x.ts" ids (what the transform pipeline emits).
+    let rel;
+    if (id.startsWith("@/")) rel = id.slice(2);
+    else if (id.startsWith("/") && !id.startsWith("//")) rel = id.slice(1);
+    else return null;
+    const base = path.join(root, rel);
+    const candidates = [base, `${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")];
+    return candidates.find((c) => /\.(ts|tsx|js|mjs|cjs)$/.test(c) && existsSync(c)) ?? null;
   },
 };
 
