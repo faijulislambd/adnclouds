@@ -121,3 +121,16 @@ describe("isExternalRegistrar", () => {
     expect(isExternalRegistrar("btcl")).toBe(true);
   });
 });
+
+describe("mergeRows whmcsOnlyRange 'all'", () => {
+  it("includes WHMCS-only domains regardless of due date", () => {
+    const rows = mergeRows({
+      reseller: [],
+      whmcsDomains: [wDomain({ domain: "nodue.com", nextDueDate: undefined })],
+      products: [],
+      clients,
+      whmcsOnlyRange: "all",
+    });
+    expect(rows.map((r) => r.domain)).toEqual(["nodue.com"]);
+  });
+});

@@ -40,7 +40,8 @@ export function mergeRows(input: {
   products: WhmcsProduct[];
   clients: Map<number, WhmcsClient>;
   deletionDates?: Map<string, string>;
-  whmcsOnlyRange?: { start: number; end: number };
+  /** Which WHMCS-only domains to add: those due in a range, or "all". */
+  whmcsOnlyRange?: { start: number; end: number } | "all";
 }): DomainRow[] {
   const { reseller, whmcsDomains, products, clients, deletionDates, whmcsOnlyRange } = input;
   const whmcsByDomain = groupBy(whmcsDomains, (d) => normalizeDomain(d.domain));
@@ -78,9 +79,12 @@ export function mergeRows(input: {
   if (whmcsOnlyRange) {
     for (const [domain, list] of whmcsByDomain) {
       if (rows.has(domain)) continue;
-      const due = pickBest(list)?.nextDueDate;
-      const t = due ? Date.parse(due) / 1000 : NaN;
-      if (t >= whmcsOnlyRange.start && t <= whmcsOnlyRange.end) rows.set(domain, build(domain));
+      if (whmcsOnlyRange !== "all") {
+        const due = pickBest(list)?.nextDueDate;
+        const t = due ? Date.parse(due) / 1000 : NaN;
+        if (!(t >= whmcsOnlyRange.start && t <= whmcsOnlyRange.end)) continue;
+      }
+      rows.set(domain, build(domain));
     }
   }
 
