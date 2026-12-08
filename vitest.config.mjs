@@ -14,7 +14,7 @@ const projectAlias = {
   name: "project-alias",
   enforce: "pre",
   resolveId(id, importer) {
-    if (id === "server-only") return path.join(root, "tests", "server-only-stub.ts");
+    if (id === "server-only") return path.join(root, "tests", "server-only-stub.ts").split(path.sep).join("/");
     // "@/x" aliases, "./x" relative imports, and root-relative "/x.ts" ids
     // (what the transform pipeline emits).
     let base;
@@ -23,7 +23,8 @@ const projectAlias = {
     else if (id.startsWith("/") && !id.startsWith("//")) base = path.join(root, id.slice(1));
     else return null;
     const candidates = [base, `${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")];
-    return candidates.find((c) => /\.(ts|tsx|js|mjs|cjs)$/.test(c) && existsSync(c)) ?? null;
+    const hit = candidates.find((c) => /\.(ts|tsx|js|mjs|cjs)$/.test(c) && existsSync(c));
+    return hit ? hit.split(path.sep).join("/") : null;
   },
 };
 
