@@ -115,3 +115,30 @@ describe("lookupDomain", () => {
     expect((await lookup("none.com")).rows).toEqual([]);
   });
 });
+
+describe("availability logging", () => {
+  it("does not wait for the availability log", async () => {
+    const check = createAvailabilityService({
+      checkAvailability: vi.fn(async () => []),
+      logAvailability: () => new Promise<void>(() => {}),
+    });
+    const result = await Promise.race([check("foo", ["com"]), new Promise((r) => setTimeout(() => r("blocked"), 100))]);
+    expect(result).toEqual([]);
+  });
+});
+
+describe("lookupDomain hosting-only", () => {
+  it("finds a domain that WHMCS only knows as a hosting product", async () => {
+    const getClientDetails = vi.fn(async (id: number) => ({ id, name: "Host Owner" }));
+    const lookup = createLookupService({
+      findByDomain: vi.fn(async () => undefined),
+      getDomain: vi.fn(async () => []),
+      getProductsByDomain: vi.fn(async () => [{ id: 1, clientId: 4, domain: "hosted.com", name: "Business", status: "Active" }]),
+      getClientDetails,
+      getOrderDetails: vi.fn(),
+      extractDeletionDate: () => undefined,
+    });
+    const res = await lookup("hosted.com");
+    expect(res.rows[0]).toMatchObject({ domain: "hosted.com", ownerName: "Host Owner", inReseller: false, inWhmcs: true });
+  });
+});

@@ -7,7 +7,8 @@ const withDefault = (value: string) =>
     .string()
     .trim()
     .optional()
-    .transform((v) => (v ? v.replace(/\/+$/, "") : value));
+    .transform((v) => (v ? v.replace(/\/+$/, "") : value))
+    .pipe(z.url({ protocol: /^https?$/, error: "must be a full http(s) URL" }));
 
 const schema = z.object({
   RESELLER_AUTH_USERID: required,

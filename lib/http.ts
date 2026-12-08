@@ -10,12 +10,17 @@ export class UpstreamError extends Error {
     message: string,
     public readonly status?: number,
   ) {
-    super(`${LABEL[system]}: ${message}`);
+    super(`${LABEL[system]}: ${redact(message)}`);
     this.name = "UpstreamError";
   }
 }
 
 export type RetryOptions = { attempts?: number; timeoutMs?: number; baseDelayMs?: number };
+
+/** Masks credentials that may appear in URLs or upstream bodies. */
+export function redact(text: string): string {
+  return text.replace(/(api-key|auth-userid|secret|identifier|accesskey)=[^&\s"']*/gi, "$1=***");
+}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const isRetryableStatus = (s: number) => s === 429 || s >= 500;

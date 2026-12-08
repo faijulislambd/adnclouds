@@ -49,8 +49,9 @@ export function mergeRows(input: {
 
   const build = (domain: string, order?: ResellerOrder): DomainRow => {
     const w = pickBest(whmcsByDomain.get(domain));
-    const client = w ? clients.get(w.clientId) : undefined;
     const hosting = pickBest(productsByDomain.get(domain));
+    const clientId = w?.clientId ?? hosting?.clientId;
+    const client = clientId !== undefined ? clients.get(clientId) : undefined;
     return {
       domain,
       resellerExpiry: order?.expiry,
@@ -65,7 +66,7 @@ export function mergeRows(input: {
       hostingDue: hosting?.nextDueDate,
       hostingStatus: hosting?.status,
       inReseller: !!order,
-      inWhmcs: !!w,
+      inWhmcs: !!w || !!hosting,
       externalRegistrar: !order && isExternalRegistrar(w?.registrar),
     };
   };
@@ -85,6 +86,10 @@ export function mergeRows(input: {
         if (!(t >= whmcsOnlyRange.start && t <= whmcsOnlyRange.end)) continue;
       }
       rows.set(domain, build(domain));
+    }
+    // Domain search: a domain WHMCS only knows as a hosting product (registered elsewhere).
+    if (whmcsOnlyRange === "all") {
+      for (const domain of productsByDomain.keys()) if (!rows.has(domain)) rows.set(domain, build(domain));
     }
   }
 

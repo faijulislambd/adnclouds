@@ -39,7 +39,7 @@ export function createLookupService(deps: LookupDeps) {
     const products = productsResult.status === "fulfilled" ? productsResult.value : [];
 
     const [clients, deletionDates] = await Promise.all([
-      loadClients({ ...live, getClientDetails: deps.getClientDetails }, whmcsDomains.map((d) => d.clientId)),
+      loadClients({ ...live, getClientDetails: deps.getClientDetails }, [...whmcsDomains, ...products].map((d) => d.clientId)),
       loadDeletionDates({ ...live, getOrderDetails: deps.getOrderDetails, extractDeletionDate: deps.extractDeletionDate }, reseller),
     ]);
 

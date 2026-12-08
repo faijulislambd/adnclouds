@@ -17,8 +17,9 @@ const HEADERS = [
 
 function cell(value: string | undefined): string {
   let v = value ?? "—";
-  // Stop spreadsheet apps from evaluating text as a formula (phones like +880 are left alone).
-  if (/^[=@\t\r]/.test(v) || (/^-/.test(v) && !/^-?\d/.test(v))) v = `'${v}`;
+  // Stop spreadsheet apps from evaluating text as a formula (OWASP CSV injection).
+  // Phones like +880… also get the prefix, which keeps them as text in Excel.
+  if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`;
   return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
 

@@ -134,3 +134,17 @@ describe("mergeRows whmcsOnlyRange 'all'", () => {
     expect(rows.map((r) => r.domain)).toEqual(["nodue.com"]);
   });
 });
+
+describe("mergeRows hosting-only domains", () => {
+  it("adds a row for a domain that only has a WHMCS product when range is 'all'", () => {
+    const rows = mergeRows({
+      reseller: [],
+      whmcsDomains: [],
+      products: [product({ domain: "hosted.com", clientId: 7, name: "Business" })],
+      clients,
+      whmcsOnlyRange: "all",
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ domain: "hosted.com", inWhmcs: true, ownerName: "Rahim Uddin", hostingPackage: "Business" });
+  });
+});

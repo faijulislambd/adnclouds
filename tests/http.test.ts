@@ -43,3 +43,11 @@ describe("fetchWithRetry", () => {
     ).rejects.toThrow(/timed out/);
   });
 });
+
+describe("secret redaction", () => {
+  it("never echoes the api-key from a failing URL", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to parse URL from x?auth-userid=1&api-key=SECRET123")));
+    const err = await fetchWithRetry("reseller", "x?auth-userid=1&api-key=SECRET123", {}, { attempts: 1, baseDelayMs: 0 }).catch((e) => e);
+    expect(err.message).not.toContain("SECRET123");
+  });
+});

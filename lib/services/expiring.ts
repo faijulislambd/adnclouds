@@ -87,7 +87,7 @@ export function createExpiringService(deps: ExpiringDeps) {
 
     const preliminary = mergeRows({ reseller, whmcsDomains, products, clients: new Map(), whmcsOnlyRange: { start, end } });
     const inView = new Set(preliminary.map((r) => r.domain));
-    const clientIds = whmcsDomains.filter((d) => inView.has(d.domain)).map((d) => d.clientId);
+    const clientIds = [...whmcsDomains, ...products].filter((d) => inView.has(d.domain)).map((d) => d.clientId);
 
     const [clients, deletionDates] = await Promise.all([
       loadClients(deps, clientIds),

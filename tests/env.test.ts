@@ -27,3 +27,12 @@ describe("getEnv", () => {
     expect(getEnv().RESELLER_BASE_URL).toBe("https://httpapi.com/api");
   });
 });
+
+describe("getEnv URL validation", () => {
+  it("rejects a base URL without a scheme", async () => {
+    for (const [k, v] of Object.entries({ RESELLER_AUTH_USERID: "1", RESELLER_API_KEY: "k", WHMCS_IDENTIFIER: "i", WHMCS_SECRET: "s", MONGODB_URI: "mongodb://x" })) vi.stubEnv(k, v);
+    vi.stubEnv("RESELLER_BASE_URL", "httpapi.com/api");
+    const { getEnv } = await import("@/lib/env");
+    expect(() => getEnv()).toThrow(/RESELLER_BASE_URL/);
+  });
+});

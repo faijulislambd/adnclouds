@@ -66,12 +66,15 @@ export function ExpiringPanel() {
     setError(null);
     getJson<RowsResponse>(request.url, controller.signal)
       .then((res) => {
-        setData(res);
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(res?.rows)) throw new Error("Unexpected response from the server. Please try again.");
+        setError(null);
+        setData({ rows: res.rows, warnings: Array.isArray(res.warnings) ? res.warnings : [] });
         setWarningsDismissed(false);
-        res.warnings.forEach((w) => toast.warning(w));
+        (res.warnings ?? []).forEach((w) => toast.warning(w));
       })
       .catch((err: Error) => {
-        if (err.name === "AbortError") return;
+        if (err.name === "AbortError" || controller.signal.aborted) return;
         setError(err.message);
         setData({ rows: [], warnings: [] });
         toast.error(err.message);
@@ -124,7 +127,11 @@ export function ExpiringPanel() {
         </div>
       )}
 
-      {error && !loading ? (
+      {waitingForRange ? (
+        <p className="rounded-xl border bg-card p-10 text-center text-sm text-muted-foreground">
+          Pick a start and end date, then press Apply, to load domains for a custom range.
+        </p>
+      ) : error && !loading ? (
         <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-destructive/40 bg-card p-10 text-center">
           <AlertTriangleIcon className="size-8 text-destructive" aria-hidden />
           <p className="font-medium">Could not load domains</p>
@@ -133,10 +140,6 @@ export function ExpiringPanel() {
             <RotateCwIcon aria-hidden /> Retry
           </Button>
         </div>
-      ) : waitingForRange ? (
-        <p className="rounded-xl border bg-card p-10 text-center text-sm text-muted-foreground">
-          Pick a start and end date to load domains for a custom range.
-        </p>
       ) : (
         <ExpiringTable
           rows={visibleRows}

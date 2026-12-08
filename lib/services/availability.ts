@@ -25,7 +25,8 @@ export function createAvailabilityService(deps: Deps) {
     if (!tlds.length) throw new ValidationError("Choose at least one TLD.");
 
     const results = await deps.checkAvailability(name, tlds);
-    await deps.logAvailability({ name, tlds, results, checkedAt: new Date() });
+    // Best-effort and non-blocking: a slow database must not delay the answer.
+    void deps.logAvailability({ name, tlds, results, checkedAt: new Date() }).catch(() => {});
     return results;
   };
 }
