@@ -1,4 +1,5 @@
 import { CalendarClockIcon, SearchIcon } from "lucide-react";
+import { AvailabilityChecker } from "@/components/availability-checker";
 import { SiteHeader } from "@/components/site-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -17,7 +18,9 @@ export default function Home() {
             </TabsTrigger>
           </TabsList>
           <TabsContent value="expiring">Expiring domains (coming soon)</TabsContent>
-          <TabsContent value="availability">Availability (coming soon)</TabsContent>
+          <TabsContent value="availability">
+            <AvailabilityChecker />
+          </TabsContent>
         </Tabs>
       </main>
     </>

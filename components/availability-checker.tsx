@@ -1,0 +1,173 @@
+"use client";
+
+import { CheckIcon, ChevronsUpDownIcon, Loader2Icon, SearchIcon, XIcon } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import { StatusBadge } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getJson } from "@/lib/api-client";
+import { splitNameAndTld } from "@/lib/domain";
+import type { BadgeKind } from "@/lib/status";
+import { DEFAULT_TLDS, SUPPORTED_TLDS } from "@/lib/tlds";
+
+type Result = { domain: string; tld: string; status: Extract<BadgeKind, "available" | "regthroughus" | "regthroughothers" | "unknown"> };
+
+export function AvailabilityChecker() {
+  const [name, setName] = useState("");
+  const [tlds, setTlds] = useState<string[]>(DEFAULT_TLDS);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [results, setResults] = useState<Result[] | null>(null);
+  const [pendingCount, setPendingCount] = useState(0);
+
+  const toggle = (tld: string) =>
+    setTlds((cur) => (cur.includes(tld) ? cur.filter((t) => t !== tld) : [...cur, tld]));
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const { name: bare, tld } = splitNameAndTld(name, [...SUPPORTED_TLDS]);
+    if (!bare) {
+      toast.error("Enter a domain name to check.");
+      return;
+    }
+    const all = [...new Set([...tlds, ...(tld ? [tld] : [])])];
+    if (!all.length) {
+      toast.error("Choose at least one TLD.");
+      return;
+    }
+    const qs = new URLSearchParams({ name: bare });
+    all.forEach((t) => qs.append("tlds", t));
+    setLoading(true);
+    setPendingCount(all.length);
+    try {
+      const data = await getJson<{ results: Result[] }>(`/api/availability?${qs}`);
+      setResults(data.results);
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+      <Card>
+        <CardHeader>
+          <CardTitle>Check availability</CardTitle>
+          <CardDescription>Look up one name across several TLDs in the reseller registry.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={onSubmit} className="grid gap-5">
+            <div className="grid gap-2">
+              <Label htmlFor="domain-name">Domain name</Label>
+              <Input
+                id="domain-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. adndiginet"
+                autoComplete="off"
+                spellCheck={false}
+                className="h-10"
+              />
+              <p className="text-xs text-muted-foreground">Typing a full domain (example.com.bd) adds its TLD automatically.</p>
+            </div>
+
+            <div className="grid gap-2">
+              <Label id="tld-label">TLDs</Label>
+              <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    role="combobox"
+                    aria-expanded={open}
+                    aria-labelledby="tld-label"
+                    className="h-10 justify-between font-normal"
+                  >
+                    {tlds.length ? `${tlds.length} selected` : "Choose TLDs"}
+                    <ChevronsUpDownIcon className="opacity-60" aria-hidden />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
+                  <Command>
+                    <CommandInput placeholder="Search TLDs…" />
+                    <CommandList>
+                      <CommandEmpty>No TLD found.</CommandEmpty>
+                      <CommandGroup>
+                        {SUPPORTED_TLDS.map((tld) => (
+                          <CommandItem key={tld} value={tld} onSelect={() => toggle(tld)}>
+                            <CheckIcon className={tlds.includes(tld) ? "opacity-100" : "opacity-0"} aria-hidden />.{tld}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+              {tlds.length > 0 && (
+                <ul className="flex flex-wrap gap-1.5" aria-label="Selected TLDs">
+                  {tlds.map((tld) => (
+                    <li key={tld}>
+                      <button
+                        type="button"
+                        onClick={() => toggle(tld)}
+                        className="inline-flex h-7 items-center gap-1 rounded-full border bg-secondary px-2.5 text-xs font-medium text-secondary-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        aria-label={`Remove .${tld}`}
+                      >
+                        .{tld}
+                        <XIcon className="size-3" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <Button type="submit" size="lg" className="h-10" disabled={loading}>
+              {loading ? <Loader2Icon className="animate-spin" aria-hidden /> : <SearchIcon aria-hidden />}
+              {loading ? "Checking…" : "Check"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card aria-live="polite" aria-busy={loading}>
+        <CardHeader>
+          <CardTitle>Results</CardTitle>
+          <CardDescription>
+            “Registered through us” means the domain is in our reseller account.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <ul className="divide-y">
+              {Array.from({ length: pendingCount || 4 }, (_, i) => (
+                <li key={i} className="flex items-center justify-between py-3">
+                  <Skeleton className="h-5 w-40" />
+                  <Skeleton className="h-6 w-32 rounded-full" />
+                </li>
+              ))}
+            </ul>
+          ) : results ? (
+            <ul className="divide-y">
+              {results.map((r) => (
+                <li key={r.domain} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                  <span className="font-medium break-all">{r.domain}</span>
+                  <StatusBadge kind={r.status} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="py-8 text-center text-sm text-muted-foreground">Enter a name and press Check to see results.</p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
