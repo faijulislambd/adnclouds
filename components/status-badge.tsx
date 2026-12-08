@@ -32,7 +32,8 @@ const STATUS_TONE: Record<string, string> = {
 /** Status pill: always icon + text, never colour alone. */
 export function StatusBadge({ kind, label, className }: { kind: BadgeKind; label?: string; className?: string }) {
   const style = STYLES[kind];
-  const Icon = kind === "whmcsStatus" && label === "Expired" ? AlertTriangleIcon : style.icon;
+  const Icon =
+    kind === "whmcsStatus" && label === "Expired" ? AlertTriangleIcon : kind === "whmcsStatus" && label === "Active" ? CircleCheckIcon : style.icon;
   const tone = kind === "whmcsStatus" && label ? STATUS_TONE[label] : undefined;
   const text = label ?? (kind === "whmcsStatus" ? "" : BADGE_LABELS[kind]);
   return (
