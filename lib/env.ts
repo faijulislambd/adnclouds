@@ -1,0 +1,37 @@
+import "server-only";
+import { z } from "zod";
+
+const required = z.string().trim().min(1);
+const withDefault = (value: string) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? v.replace(/\/+$/, "") : value));
+
+const schema = z.object({
+  RESELLER_AUTH_USERID: required,
+  RESELLER_API_KEY: required,
+  RESELLER_BASE_URL: withDefault("https://httpapi.com/api"),
+  RESELLER_DOMAINCHECK_URL: withDefault("https://domaincheck.httpapi.com/api"),
+  WHMCS_URL: withDefault("https://portal.adndiginet.com/includes/api.php"),
+  WHMCS_IDENTIFIER: required,
+  WHMCS_SECRET: required,
+  MONGODB_URI: required,
+});
+
+export type Env = z.infer<typeof schema>;
+
+let cachedEnv: Env | undefined;
+
+/** Validated server environment. Throws naming every missing variable. */
+export function getEnv(): Env {
+  if (cachedEnv) return cachedEnv;
+  const parsed = schema.safeParse(process.env);
+  if (!parsed.success) {
+    const keys = [...new Set(parsed.error.issues.map((i) => String(i.path[0])))];
+    throw new Error(`Missing environment variable(s): ${keys.join(", ")}. See .env.example.`);
+  }
+  cachedEnv = parsed.data;
+  return cachedEnv;
+}
