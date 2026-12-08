@@ -1,36 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ADN Domain Manager
 
-## Getting Started
+An internal one-page tool for ADN DigiNet staff. It has two parts:
 
-First, run the development server:
+- **Expiring domains** lists the domains that expire in a chosen month or date range. Each row joins:
+  - from the **reseller account** (ResellerClub / LogicBoxes): the expiry date and deletion date;
+  - from **WHMCS**: the owner, phone, email, domain next due date, and any hosting package with its next due date.
+
+  A domain that exists in only one system is flagged with a badge ("Not found in Reseller", "Not found in WHMCS" or "External registrar"). The table can be sorted, paged, filtered by WHMCS status and exported to CSV. A search box looks up one domain directly in both systems and ignores the date filter.
+- **Availability** checks one name across several TLDs (.com, .net, .org, .com.bd and more).
+
+All dates are shown in **Asia/Dhaka** time. Every call to the reseller and WHMCS APIs runs on the server, so credentials never reach the browser.
+
+## Requirements
+
+- **Node.js 20.9 or newer.** Use the same version locally and in cPanel.
+- **A MongoDB database**, for example MongoDB Atlas (free tier is fine). It caches API results for 1 hour and logs availability checks. If MongoDB is unreachable, the app keeps working without the cache.
+- **A WHMCS API credential** (Setup → Staff Management → API Credentials). It needs these actions: `GetClientsDomains`, `GetClientsDetails`, `GetClientsProducts`.
+- **A reseller API key** (Reseller panel → Settings → API).
+- **IP allow-lists:** both WHMCS (General Settings → Security → API IP Access Restriction) and the reseller panel (API settings) only accept API calls from listed IP addresses. Add:
+  - your office or dev machine's public IP, for local development;
+  - the cPanel server's IP, for production.
+
+## Configuration
+
+Copy `.env.example` to `.env` and fill it in:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+RESELLER_AUTH_USERID=        # reseller ID
+RESELLER_API_KEY=
+RESELLER_BASE_URL=https://httpapi.com/api
+RESELLER_DOMAINCHECK_URL=https://domaincheck.httpapi.com/api
+WHMCS_URL=https://portal.adndiginet.com/includes/api.php
+WHMCS_IDENTIFIER=
+WHMCS_SECRET=
+MONGODB_URI=mongodb+srv://user:pass@cluster.example.mongodb.net/adn-domain-manager
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Put the database name in the path of `MONGODB_URI`. If it's missing, the driver uses `test`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Development and production URL
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The app's own address is set by the environment, so you never edit it by hand:
 
-## Learn More
+| Command | File loaded | `NEXT_PUBLIC_APP_URL` |
+|---|---|---|
+| `npm run dev` | `.env.development` | `http://localhost:3000` |
+| `npm run build` / `npm start` / cPanel | `.env.production` | `https://domains.example.com` (placeholder) |
 
-To learn more about Next.js, take a look at the following resources:
+Once you have a domain for the tool, change the value in `.env.production` and rebuild. Keep secrets out of these two files: they are committed to git and shipped with the build. Secrets go in `.env` or in cPanel's environment variables.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Local development
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+cp .env.example .env      # then fill it in
+npm run dev               # http://localhost:3000
+npm test                  # unit tests (Vitest)
+npm run lint
+```
 
-## Deploy on Vercel
+### Note for this Windows PC
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Windows Application Control blocks the native compiler binaries that Next.js and Vitest ship with (`next-swc.win32-x64-msvc.node` and Rolldown's binding). The project works around this without changing any system policy:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Next.js:** `npm run dev` and `npm run build` go through `scripts/next.mjs`. That script points Next at its official WebAssembly compiler (`@next/swc-wasm-nodejs`) and uses the webpack bundler, because Turbopack needs the native binary. On machines and servers where the native binary loads, Next simply ignores this.
+- **Vitest:** the tests use `--configLoader native` and a small resolver plugin in `vitest.config.mjs`.
+
+As a result, builds on this PC are slower than usual, but the output is identical.
+
+## Deploying to cPanel (Setup Node.js App)
+
+1. On your PC, build the bundle:
+
+   ```bash
+   npm run build:cpanel
+   ```
+
+   This creates `.next/standalone/`, a self-contained app that includes its own `node_modules`, the static assets and a cPanel startup file `server.js`. Any `.env` holding secrets is removed from the bundle.
+
+2. Zip the **contents** of `.next/standalone/`, including the hidden `.next` folder. Upload the zip to a folder in your home directory, for example `~/adn-domain-manager`, and extract it there.
+
+3. In cPanel, go to **Setup Node.js App → Create Application**:
+   - **Node.js version:** 20.9 or newer
+   - **Application mode:** Production
+   - **Application root:** `adn-domain-manager`
+   - **Application URL:** the domain or subdomain you want
+   - **Application startup file:** `server.js`
+
+4. Under **Environment variables**, add every key from `.env.example` with its real value. Alternatively, upload a filled-in `.env` file to the application root.
+
+5. Click **Restart**. Do **not** run "npm install". The bundle already contains everything it needs.
+
+6. Add the server's IP to the WHMCS and reseller API allow-lists (see Requirements).
+
+To update the app later, rebuild, upload and extract over the old files, then click **Restart**.
+
+## How data is loaded
+
+- **Month or range view:**
+  - The app fetches reseller orders whose expiry falls in the range (500 per page).
+  - It loads the full WHMCS domain and product lists once and caches them for 1 hour, then joins everything on the server by domain name.
+  - WHMCS domains that aren't at the reseller still appear when their WHMCS **next due date** falls in the range.
+  - Owner details and reseller order details (for deletion dates) are fetched only for the domains in view, and are also cached for 1 hour.
+- **Domain search** always queries both systems live, with no cache.
+- **If one system fails,** the table still shows the other system's data with a warning. If both fail, you get an error and a Retry button.
+- **To force fresh data,** delete the documents in the `api_cache` collection. They also expire on their own after 1 hour.
+
+## Project layout
+
+```
+app/page.tsx                    the single page
+app/api/{availability,expiring,domain}/route.ts   server routes
+components/                     UI (header, theme toggle, availability checker, expiring table)
+lib/reseller.ts, lib/whmcs.ts   typed API wrappers (retries, timeouts, readable errors)
+lib/http.ts                     fetch with timeout + exponential backoff
+lib/cache.ts, lib/mongo.ts      MongoDB cache (TTL index) and availability log
+lib/merge.ts                    joins reseller + WHMCS data into table rows
+lib/dates.ts                    Asia/Dhaka date ranges and formatting
+tests/                          Vitest unit tests
+scripts/next.mjs                Next CLI launcher (WASM fallback on this PC)
+scripts/package-cpanel.mjs      builds the cPanel bundle
+```
+
+## Known limitations
+
+- **Deletion date:** the reseller's order details are read for a deletion-date field (`deletiontime` or `deletiondate`). If your account's API returns it under another name, add that name to `DELETION_KEYS` in `lib/reseller.ts`. Until then, the column shows "—".
+- **No login:** the app has no sign-in of its own. Restrict access at the server, for example with cPanel's **Directory Privacy** or an IP allow-list.
