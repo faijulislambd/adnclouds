@@ -13,14 +13,15 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const projectAlias = {
   name: "project-alias",
   enforce: "pre",
-  resolveId(id) {
+  resolveId(id, importer) {
     if (id === "server-only") return path.join(root, "tests", "server-only-stub.ts");
-    // "@/x" aliases and root-relative "/x.ts" ids (what the transform pipeline emits).
-    let rel;
-    if (id.startsWith("@/")) rel = id.slice(2);
-    else if (id.startsWith("/") && !id.startsWith("//")) rel = id.slice(1);
+    // "@/x" aliases, "./x" relative imports, and root-relative "/x.ts" ids
+    // (what the transform pipeline emits).
+    let base;
+    if (id.startsWith("@/")) base = path.join(root, id.slice(2));
+    else if (id.startsWith(".") && importer) base = path.resolve(path.dirname(importer), id);
+    else if (id.startsWith("/") && !id.startsWith("//")) base = path.join(root, id.slice(1));
     else return null;
-    const base = path.join(root, rel);
     const candidates = [base, `${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")];
     return candidates.find((c) => /\.(ts|tsx|js|mjs|cjs)$/.test(c) && existsSync(c)) ?? null;
   },
