@@ -40,17 +40,19 @@ describe("mergeRows", () => {
         product({ domain: "FOO.com".toLowerCase(), name: "Business", status: "Active" }),
       ],
       clients,
-      deletionDates: new Map([["o-foo.com", "2027-01-20T00:00:00.000Z"]]),
+      invoices: new Map([[1, { id: 55, number: "INV-55", status: "Unpaid" }]]),
       whmcsOnlyRange: DEC,
     });
     expect(rows).toEqual([
       {
         domain: "foo.com",
         resellerExpiry: "2026-12-10T00:00:00.000Z",
-        deletionDate: "2027-01-20T00:00:00.000Z",
         resellerStatus: "Active",
         whmcsDomainDue: "2026-12-14T18:00:00.000Z",
         whmcsStatus: "Active",
+        invoiceId: 55,
+        invoiceNumber: "INV-55",
+        invoiceStatus: "Unpaid",
         ownerName: "Rahim Uddin",
         phone: "+880.1711",
         email: "r@x.bd",

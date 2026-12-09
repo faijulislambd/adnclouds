@@ -24,8 +24,8 @@ export const getExpiring = createExpiringService({
   getAllDomains: whmcs.getAllDomains,
   getAllProducts: whmcs.getAllProducts,
   getClientDetails: whmcs.getClientDetails,
-  getOrderDetails: reseller.getOrderDetails,
-  extractDeletionDate: reseller.extractDeletionDate,
+  getClientInvoices: whmcs.getClientInvoices,
+  getInvoiceItems: whmcs.getInvoiceItems,
   findByDomain: reseller.findByDomain,
 });
 
@@ -34,7 +34,7 @@ export const lookupDomain = createLookupService({
   getDomain: whmcs.getDomain,
   getProductsByDomain: whmcs.getProductsByDomain,
   getClientDetails: whmcs.getClientDetails,
-  getOrderDetails: reseller.getOrderDetails,
-  extractDeletionDate: reseller.extractDeletionDate,
+  getClientInvoices: whmcs.getClientInvoices,
+  getInvoiceItems: whmcs.getInvoiceItems,
 });
 

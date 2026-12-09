@@ -3,11 +3,12 @@ import { mergeRows } from "@/lib/merge";
 import type { ResellerOrder } from "@/lib/reseller";
 import { reason, ValidationError } from "@/lib/services/errors";
 import type { ExpiringDeps } from "@/lib/services/expiring";
-import { loadClients, loadDeletionDates } from "@/lib/services/expiring";
+import { loadClients } from "@/lib/services/expiring";
+import { loadInvoices } from "@/lib/services/invoices";
 import type { RowsResponse } from "@/lib/types";
 import type { WhmcsDomain, WhmcsProduct } from "@/lib/whmcs";
 
-export type LookupDeps = Pick<ExpiringDeps, "getClientDetails" | "getOrderDetails" | "extractDeletionDate"> & {
+export type LookupDeps = Pick<ExpiringDeps, "getClientDetails" | "getClientInvoices" | "getInvoiceItems"> & {
   findByDomain: (domain: string) => Promise<ResellerOrder | undefined>;
   getDomain: (domain: string) => Promise<WhmcsDomain[]>;
   getProductsByDomain: (domain: string) => Promise<WhmcsProduct[]>;
@@ -38,11 +39,12 @@ export function createLookupService(deps: LookupDeps) {
     const whmcsDomains = domainsResult.status === "fulfilled" ? domainsResult.value.filter((d) => d.domain === domain) : [];
     const products = productsResult.status === "fulfilled" ? productsResult.value : [];
 
-    const [clients, deletionDates] = await Promise.all([
+    const [clients, { invoices, warning }] = await Promise.all([
       loadClients({ ...live, getClientDetails: deps.getClientDetails }, [...whmcsDomains, ...products].map((d) => d.clientId)),
-      loadDeletionDates({ ...live, getOrderDetails: deps.getOrderDetails, extractDeletionDate: deps.extractDeletionDate }, reseller),
+      loadInvoices({ ...live, getClientInvoices: deps.getClientInvoices, getInvoiceItems: deps.getInvoiceItems }, whmcsDomains),
     ]);
+    if (warning) warnings.push(warning);
 
-    return { rows: mergeRows({ reseller, whmcsDomains, products, clients, deletionDates, whmcsOnlyRange: "all" }), warnings };
+    return { rows: mergeRows({ reseller, whmcsDomains, products, clients, invoices, whmcsOnlyRange: "all" }), warnings };
   };
 }

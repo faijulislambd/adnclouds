@@ -51,7 +51,6 @@ export function DomainDetailsDialog({ row, onOpenChange }: { row: DomainRow | nu
             <div className="grid gap-3">
               <Section title="Registry (reseller)">
                 <Field label="Expiry">{date(row.resellerExpiry)}</Field>
-                <Field label="Deletion date">{date(row.deletionDate)}</Field>
                 <Field label="Order status">{row.resellerStatus}</Field>
                 <Field label="In reseller account">{row.inReseller ? "Yes" : row.externalRegistrar ? "No — external registrar" : "No"}</Field>
               </Section>
@@ -59,6 +58,7 @@ export function DomainDetailsDialog({ row, onOpenChange }: { row: DomainRow | nu
               <Section title="Billing (WHMCS)">
                 <Field label="Domain next due">{date(row.whmcsDomainDue)}</Field>
                 <Field label="Domain status">{row.whmcsStatus}</Field>
+                <Field label="Invoice">{row.invoiceNumber && `#${row.invoiceNumber} — ${row.invoiceStatus || "Unknown"}`}</Field>
                 <Field label="Owner">{row.ownerName}</Field>
                 <Field label="Company">{row.company}</Field>
                 <Field label="Phone">

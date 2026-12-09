@@ -13,6 +13,7 @@ const row: DomainRow = {
   inWhmcs: true,
   externalRegistrar: false,
   whmcsStatus: "Active",
+  invoiceNumber: "1042",
 };
 
 describe("toCsv", () => {
@@ -22,17 +23,16 @@ describe("toCsv", () => {
   it("starts with a UTF-8 BOM and the exact header", () => {
     expect(csv.startsWith("﻿")).toBe(true);
     expect(lines[0]).toBe(
-      "Domain,Reseller Expiry,Deletion Date,WHMCS Domain Due,Owner,Company,Phone,Email,Hosting Package,Hosting Status,Hosting Due,Status",
+      "Due,Domain,Company,Owner,Phone,Email,Invoice",
     );
   });
 
   it("quotes commas and doubles quotes", () => {
-    expect(lines[1]).toBe("foo.com,08 Dec 2026,—,15 Dec 2026,\"Rahman, \"\"Ltd\"\"\",—,'+880.1711,r@x.bd,—,—,—,Active");
+    expect(lines[1]).toBe("15 Dec 2026,foo.com,—,\"Rahman, \"\"Ltd\"\"\",'+880.1711,r@x.bd,1042");
   });
 
   it("keeps Bangla text and quotes embedded newlines", () => {
     expect(csv).toContain('"রহিম\nউদ্দিন"');
-    expect(csv).toContain("Not found in WHMCS");
   });
 
   it("neutralises spreadsheet formulas", () => {

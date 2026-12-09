@@ -40,11 +40,12 @@ export function mergeRows(input: {
   whmcsDomains: WhmcsDomain[];
   products: WhmcsProduct[];
   clients: Map<number, WhmcsClient>;
-  deletionDates?: Map<string, string>;
+  /** Invoice per WHMCS domain id. */
+  invoices?: Map<number, { id: number; number: string; status: string }>;
   /** Which WHMCS-only domains to add: those due in a range, or "all". */
   whmcsOnlyRange?: { start: number; end: number } | "all";
 }): DomainRow[] {
-  const { reseller, whmcsDomains, products, clients, deletionDates, whmcsOnlyRange } = input;
+  const { reseller, whmcsDomains, products, clients, invoices, whmcsOnlyRange } = input;
   const whmcsByDomain = groupBy(whmcsDomains, (d) => normalizeDomain(d.domain));
   const productsByDomain = groupBy(products, (p) => normalizeDomain(p.domain));
 
@@ -53,13 +54,16 @@ export function mergeRows(input: {
     const hosting = pickBest(productsByDomain.get(domain));
     const clientId = w?.clientId ?? hosting?.clientId;
     const client = clientId !== undefined ? clients.get(clientId) : undefined;
+    const invoice = w ? invoices?.get(w.id) : undefined;
     return {
       domain,
       resellerExpiry: order?.expiry,
-      deletionDate: order ? deletionDates?.get(order.orderId) : undefined,
       resellerStatus: order?.status,
       whmcsDomainDue: w?.nextDueDate,
       whmcsStatus: w?.status,
+      invoiceId: invoice?.id,
+      invoiceNumber: invoice?.number,
+      invoiceStatus: invoice?.status,
       ownerName: client?.name || undefined,
       company: client?.company,
       phone: client?.phone,

@@ -1,21 +1,7 @@
 import { formatDhaka } from "@/lib/dates";
-import { rowBadges } from "@/lib/status";
 import type { DomainRow } from "@/lib/types";
 
-const HEADERS = [
-  "Domain",
-  "Reseller Expiry",
-  "Deletion Date",
-  "WHMCS Domain Due",
-  "Owner",
-  "Company",
-  "Phone",
-  "Email",
-  "Hosting Package",
-  "Hosting Status",
-  "Hosting Due",
-  "Status",
-];
+const HEADERS = ["Due", "Domain", "Company", "Owner", "Phone", "Email", "Invoice"];
 
 function cell(value: string | undefined): string {
   let v = value ?? "—";
@@ -29,18 +15,13 @@ function cell(value: string | undefined): string {
 export function toCsv(rows: DomainRow[]): string {
   const lines = rows.map((r) =>
     [
+      r.whmcsDomainDue ? formatDhaka(r.whmcsDomainDue) : undefined,
       r.domain,
-      formatDhaka(r.resellerExpiry),
-      formatDhaka(r.deletionDate),
-      formatDhaka(r.whmcsDomainDue),
-      r.ownerName,
       r.company,
+      r.ownerName,
       r.phone,
       r.email,
-      r.hostingPackage,
-      r.hostingStatus,
-      r.hostingDue ? formatDhaka(r.hostingDue) : undefined,
-      rowBadges(r).map((b) => b.label).join("; "),
+      r.invoiceNumber,
     ]
       .map(cell)
       .join(","),

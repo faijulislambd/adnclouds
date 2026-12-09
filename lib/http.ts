@@ -25,6 +25,17 @@ export function redact(text: string): string {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const isRetryableStatus = (s: number) => s === 429 || s >= 500;
 
+/** A JSON error body ({"message": "..."}) becomes just its message; anything else is kept as-is. */
+function errorText(body: string): string {
+  try {
+    const message = (JSON.parse(body) as { message?: unknown })?.message;
+    if (typeof message === "string" && message) return message;
+  } catch {
+    // not JSON
+  }
+  return body;
+}
+
 /**
  * fetch with a per-attempt timeout and exponential backoff.
  * Retries network errors, timeouts, 429 and 5xx; never 4xx.
@@ -46,7 +57,7 @@ export async function fetchWithRetry(
       const res = await fetch(url, { ...init, signal: controller.signal, cache: "no-store" });
       if (res.ok) return res;
       const body = (await res.text().catch(() => "")).slice(0, 200);
-      lastError = new UpstreamError(system, `HTTP ${res.status}${body ? ` — ${body}` : ""}`, res.status);
+      lastError = new UpstreamError(system, `HTTP ${res.status}${body ? ` — ${errorText(body)}` : ""}`, res.status);
       if (!isRetryableStatus(res.status)) throw lastError;
     } catch (err) {
       if (err instanceof UpstreamError && err.status && !isRetryableStatus(err.status)) throw err;

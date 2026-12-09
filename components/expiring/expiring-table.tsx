@@ -76,7 +76,7 @@ export function ExpiringTable({
       </div>
 
       <div className="min-w-0 overflow-x-auto rounded-xl border bg-card">
-        <Table className="min-w-[960px]">
+        <Table className="min-w-[1040px]">
           <TableHeader>
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id} className="hover:bg-transparent">

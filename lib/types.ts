@@ -2,10 +2,12 @@
 export type DomainRow = {
   domain: string;
   resellerExpiry?: string;
-  deletionDate?: string;
   resellerStatus?: string;
   whmcsDomainDue?: string;
   whmcsStatus?: string;
+  invoiceId?: number;
+  invoiceNumber?: string;
+  invoiceStatus?: string;
   ownerName?: string;
   company?: string;
   phone?: string;

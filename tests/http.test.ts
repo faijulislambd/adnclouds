@@ -51,3 +51,10 @@ describe("secret redaction", () => {
     expect(err.message).not.toContain("SECRET123");
   });
 });
+
+describe("fetchWithRetry error bodies", () => {
+  it("shows only the message of a JSON error body", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ result: "error", message: "Invalid Permissions" }), { status: 403 })));
+    await expect(fetchWithRetry("whmcs", "https://x.test", {}, { attempts: 1 })).rejects.toThrow("WHMCS: HTTP 403 — Invalid Permissions");
+  });
+});

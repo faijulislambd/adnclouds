@@ -2,21 +2,20 @@ import { mapLimit } from "@/lib/concurrency";
 import { mergeRows } from "@/lib/merge";
 import type { ResellerOrder } from "@/lib/reseller";
 import { reason, ValidationError } from "@/lib/services/errors";
+import { loadInvoices, type InvoiceDeps } from "@/lib/services/invoices";
 import type { RowsResponse } from "@/lib/types";
 import type { WhmcsClient, WhmcsDomain, WhmcsProduct } from "@/lib/whmcs";
 
 export const CACHE_TTL = 3600;
 const MAX_SPAN_SECONDS = 366 * 86400;
 
-export type ExpiringDeps = {
+export type ExpiringDeps = Pick<InvoiceDeps, "getClientInvoices" | "getInvoiceItems"> & {
   cached: <T>(key: string, ttl: number, fn: () => Promise<T>) => Promise<T>;
   cachedList: <T>(key: string, ttl: number, fn: () => Promise<T[]>) => Promise<T[]>;
   searchByExpiry: (start: number, end: number) => Promise<ResellerOrder[]>;
   getAllDomains: () => Promise<WhmcsDomain[]>;
   getAllProducts: () => Promise<WhmcsProduct[]>;
   getClientDetails: (id: number) => Promise<WhmcsClient>;
-  getOrderDetails: (orderId: string) => Promise<Record<string, unknown>>;
-  extractDeletionDate: (details: Record<string, unknown>) => string | undefined;
   findByDomain: (domain: string) => Promise<ResellerOrder | undefined>;
 };
 
@@ -42,23 +41,6 @@ export async function loadClients(
     deps.cached(`whmcs:client:${id}`, CACHE_TTL, () => deps.getClientDetails(id)).catch(() => undefined),
   );
   return new Map(details.filter((c): c is WhmcsClient => !!c).map((c) => [c.id, c]));
-}
-
-/** Deletion dates per order id, cached; failures are skipped. */
-export async function loadDeletionDates(
-  deps: Pick<ExpiringDeps, "cached" | "getOrderDetails" | "extractDeletionDate">,
-  orders: ResellerOrder[],
-): Promise<Map<string, string>> {
-  const ids = [...new Set(orders.map((o) => o.orderId).filter(Boolean))];
-  const dates = await mapLimit(ids, 8, async (id) => {
-    try {
-      const details = await deps.cached(`reseller:order:${id}`, CACHE_TTL, () => deps.getOrderDetails(id));
-      return [id, deps.extractDeletionDate(details)] as const;
-    } catch {
-      return [id, undefined] as const;
-    }
-  });
-  return new Map(dates.filter((d): d is readonly [string, string] => !!d[1]));
 }
 
 export function createExpiringService(deps: ExpiringDeps) {
@@ -101,14 +83,16 @@ export function createExpiringService(deps: ExpiringDeps) {
       for (const order of found) if (order) reseller.push(order);
     }
     const clientIds = [...whmcsDomains, ...products].filter((d) => inView.has(d.domain)).map((d) => d.clientId);
+    const viewDomains = whmcsDomains.filter((d) => inView.has(d.domain));
 
-    const [clients, deletionDates] = await Promise.all([
+    const [clients, { invoices, warning }] = await Promise.all([
       loadClients(deps, clientIds),
-      loadDeletionDates(deps, reseller),
+      loadInvoices(deps, viewDomains),
     ]);
+    if (warning) warnings.push(warning);
 
     return {
-      rows: mergeRows({ reseller, whmcsDomains, products, clients, deletionDates, whmcsOnlyRange: { start, end } }),
+      rows: mergeRows({ reseller, whmcsDomains, products, clients, invoices, whmcsOnlyRange: { start, end } }),
       warnings,
     };
   };

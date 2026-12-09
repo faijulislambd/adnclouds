@@ -40,6 +40,14 @@ const HOSTING_DOT: Record<HostingState, string> = {
 };
 const HOSTING_RANK: Record<HostingState, number> = { active: 0, expired: 1, none: 2 };
 
+/** Paid green, Unpaid/Overdue amber, anything else (Draft, Refunded…) gray. */
+export function invoiceDot(status?: string): string {
+  const s = status?.toLowerCase();
+  if (s === "paid") return "bg-success";
+  if (s === "unpaid" || s === "overdue" || s === "payment pending") return "bg-warning";
+  return "bg-muted-foreground/35";
+}
+
 export function hostingLabel(row: DomainRow): string {
   const state = hostingState(row);
   if (state === "none") return "No hosting";
@@ -81,6 +89,24 @@ export function getColumns(onView: (row: DomainRow) => void): ColumnDef<DomainRo
     dateColumn("whmcsDomainDue", "WHMCS Domain Due", (r) => r.whmcsDomainDue),
     textColumn("ownerName", "Owner"),
     textColumn("company", "Company"),
+    {
+      id: "invoice",
+      header: "Invoice",
+      accessorFn: (r) => r.invoiceId,
+      sortUndefined: "last",
+      cell: ({ row }) => {
+        const { invoiceNumber, invoiceStatus } = row.original;
+        if (!invoiceNumber) return <Dash />;
+        const label = `Invoice #${invoiceNumber} — ${invoiceStatus || "Unknown"}`;
+        return (
+          <IconTip label={label}>
+            <span tabIndex={0} aria-label={label} className="inline-flex items-center gap-1.5 rounded-sm tabular-nums whitespace-nowrap focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              <span className={cn("size-2 rounded-full", invoiceDot(invoiceStatus))} aria-hidden />#{invoiceNumber}
+            </span>
+          </IconTip>
+        );
+      },
+    },
     {
       id: "hosting",
       header: "Hosting",

@@ -3,10 +3,10 @@
 An internal one-page tool for ADN DigiNet staff. It has two parts:
 
 - **Expiring domains** lists the domains that expire in a chosen month or date range. Each row joins:
-  - from the **reseller account** (ResellerClub / LogicBoxes): the expiry date and deletion date;
-  - from **WHMCS**: the owner, phone, email, domain next due date, and any hosting package with its next due date.
+  - from the **reseller account** (ResellerClub / LogicBoxes): the registry expiry date;
+  - from **WHMCS**: the owner, company, phone, email, domain next due date, the domain's invoice, and any hosting package with its next due date.
 
-  A domain that exists in only one system is flagged with a badge ("Not found in Reseller", "Not found in WHMCS" or "External registrar"). The table can be sorted, paged, filtered by WHMCS status and exported to CSV. A search box looks up one domain directly in both systems and ignores the date filter.
+  A domain that exists in only one system is flagged with a badge ("Not found in Reseller", "Not found in WHMCS" or "External registrar"). The table can be sorted, paged, filtered by WHMCS status and exported to CSV (columns: Due, Domain, Company, Owner, Phone, Email, Invoice; Due is the WHMCS domain due date). A search box looks up one domain directly in both systems and ignores the date filter.
 - **Availability** checks one name across several TLDs (.com, .net, .org, .com.bd and more).
 
 All dates are shown in **Asia/Dhaka** time. Every call to the reseller and WHMCS APIs runs on the server, so credentials never reach the browser.
@@ -15,7 +15,7 @@ All dates are shown in **Asia/Dhaka** time. Every call to the reseller and WHMCS
 
 - **Node.js 20.9 or newer.** Use the same version locally and in cPanel.
 - **A MongoDB database**, for example MongoDB Atlas (free tier is fine). It caches API results for 1 hour and logs availability checks. If MongoDB is unreachable, the app keeps working without the cache.
-- **A WHMCS API credential** (Setup → Staff Management → API Credentials). It needs these actions: `GetClientsDomains`, `GetClientsDetails`, `GetClientsProducts`.
+- **A WHMCS API credential** (Setup → Staff Management → API Credentials). It needs these actions: `GetClientsDomains`, `GetClientsDetails`, `GetClientsProducts`, plus `GetInvoices` and `GetInvoice` for the Invoice column. Without the invoice actions the table still loads, with an "Invoices unavailable" warning.
 - **A reseller API key** (Reseller panel → Settings → API).
 - **IP allow-lists:** both WHMCS (General Settings → Security → API IP Access Restriction) and the reseller panel (API settings) only accept API calls from listed IP addresses. Add:
   - your office or dev machine's public IP, for local development;
@@ -108,7 +108,8 @@ To update the app later, rebuild, upload and extract over the old files, then cl
   - The app fetches reseller orders whose expiry falls in the range (500 per page).
   - It loads the full WHMCS domain and product lists once and caches them for 1 hour, then joins everything on the server by domain name.
   - WHMCS domains that aren't at the reseller still appear when their WHMCS **next due date** falls in the range.
-  - Owner details and reseller order details (for deletion dates) are fetched only for the domains in view, and are also cached for 1 hour.
+  - Owner details are fetched only for the domains in view, and are also cached for 1 hour.
+  - **Invoice:** for each WHMCS domain in view, the app reads its client's recent invoices (cached 10 minutes) and opens them (cached 1 hour) to find the newest non-cancelled invoice with a line item for that domain, preferring one due on the domain's next due date. It shows the invoice number, or the invoice id if sequential numbering is off.
 - **Domain search** always queries both systems live, with no cache.
 - **Availability prices** come from the reseller's cost price list (`products/reseller-cost-price.json`), cached for 1 hour. The server adds the markup and converts to BDT, so the cost price never reaches the browser. Each result shows the 1-year price for what you'd do next: Register (available), Renew (ours) or Transfer (registered elsewhere). TLDs without a listed price show none.
 - **If one system fails,** the table still shows the other system's data with a warning. If both fail, you get an error and a Retry button.
@@ -132,5 +133,4 @@ scripts/package-cpanel.mjs      builds the cPanel bundle
 
 ## Known limitations
 
-- **Deletion date:** the reseller's order details are read for a deletion-date field (`deletiontime` or `deletiondate`). If your account's API returns it under another name, add that name to `DELETION_KEYS` in `lib/reseller.ts`. Until then, the column shows "—".
 - **No login:** the app has no sign-in of its own. Restrict access at the server, for example with cPanel's **Directory Privacy** or an IP allow-list.

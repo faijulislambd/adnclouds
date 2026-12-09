@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { json, stubTestEnv } from "./helpers";
-import { checkAvailability, extractDeletionDate, findByDomain, getDomainCostPrices, searchByExpiry } from "@/lib/reseller";
+import { checkAvailability, findByDomain, getDomainCostPrices, searchByExpiry } from "@/lib/reseller";
 
 beforeEach(stubTestEnv);
 afterEach(() => {
@@ -91,15 +91,6 @@ describe("findByDomain", () => {
     const hit = await findByDomain("FOO.com");
     expect(String(f.mock.calls[0][0])).toContain("domain-name=foo.com");
     expect(hit?.domain).toBe("foo.com");
-  });
-});
-
-describe("extractDeletionDate", () => {
-  it("reads the first known deletion key", () => {
-    expect(extractDeletionDate({ deletiontime: "1765000000" })).toBe(new Date(1765000000 * 1000).toISOString());
-  });
-  it("returns undefined when absent", () => {
-    expect(extractDeletionDate({ endtime: "1765000000" })).toBeUndefined();
   });
 });
 

@@ -129,3 +129,24 @@ export async function getClientDetails(clientId: number): Promise<WhmcsClient> {
     email: optional(c.email),
   };
 }
+
+export type WhmcsInvoice = { id: number; number: string; status: string; dueDate?: string };
+export type WhmcsInvoiceItem = { type: string; relId: number };
+
+/** A client's most recent invoices (newest due date first). Needs the GetInvoices API permission. */
+export async function getClientInvoices(clientId: number): Promise<WhmcsInvoice[]> {
+  const data = await whmcsCall<Raw>("GetInvoices", { userid: clientId, limitnum: 100, orderby: "duedate", order: "desc" });
+  return listOf(data, "invoices", "invoice").map((r) => ({
+    id: Number(r.id),
+    // invoicenum is only set when sequential invoice numbering is on; otherwise WHMCS shows the id.
+    number: str(r.invoicenum) || str(r.id),
+    status: str(r.status),
+    dueDate: parseWhmcsDate(str(r.duedate)),
+  }));
+}
+
+/** Line items of one invoice. Needs the GetInvoice API permission. */
+export async function getInvoiceItems(invoiceId: number): Promise<WhmcsInvoiceItem[]> {
+  const data = await whmcsCall<Raw>("GetInvoice", { invoiceid: invoiceId });
+  return listOf(data, "items", "item").map((r) => ({ type: str(r.type), relId: Number(r.relid) }));
+}

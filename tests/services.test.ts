@@ -20,8 +20,8 @@ function expiringDeps(over: Record<string, unknown> = {}) {
     getAllDomains: vi.fn(async () => [wd("a.com", 1), wd("b.com", 1), wd("c.com", 2)]),
     getAllProducts: vi.fn(async () => []),
     getClientDetails: vi.fn(async (id: number) => ({ id, name: `Client ${id}` })),
-    getOrderDetails: vi.fn(async () => ({})),
-    extractDeletionDate: () => undefined,
+    getClientInvoices: vi.fn(async () => []),
+    getInvoiceItems: vi.fn(async () => []),
     findByDomain: vi.fn(async () => undefined),
     ...over,
   };
@@ -95,8 +95,8 @@ describe("lookupDomain", () => {
       getDomain: vi.fn(async () => [wd("x.com", 3)]),
       getProductsByDomain: vi.fn(async () => []),
       getClientDetails: vi.fn(async (id: number) => ({ id, name: "X" })),
-      getOrderDetails: vi.fn(async () => ({})),
-      extractDeletionDate: () => undefined,
+      getClientInvoices: vi.fn(async () => []),
+      getInvoiceItems: vi.fn(async () => []),
     });
     const res = await lookup("https://www.X.com/");
     expect(res.rows).toHaveLength(1);
@@ -110,8 +110,8 @@ describe("lookupDomain", () => {
       getDomain: vi.fn(async () => []),
       getProductsByDomain: vi.fn(async () => []),
       getClientDetails: vi.fn(),
-      getOrderDetails: vi.fn(),
-      extractDeletionDate: () => undefined,
+      getClientInvoices: vi.fn(async () => []),
+      getInvoiceItems: vi.fn(async () => []),
     });
     expect((await lookup("none.com")).rows).toEqual([]);
   });
@@ -136,8 +136,8 @@ describe("lookupDomain hosting-only", () => {
       getDomain: vi.fn(async () => []),
       getProductsByDomain: vi.fn(async () => [{ id: 1, clientId: 4, domain: "hosted.com", name: "Business", status: "Active" }]),
       getClientDetails,
-      getOrderDetails: vi.fn(),
-      extractDeletionDate: () => undefined,
+      getClientInvoices: vi.fn(async () => []),
+      getInvoiceItems: vi.fn(async () => []),
     });
     const res = await lookup("hosted.com");
     expect(res.rows[0]).toMatchObject({ domain: "hosted.com", ownerName: "Host Owner", inReseller: false, inWhmcs: true });

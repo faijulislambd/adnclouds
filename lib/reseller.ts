@@ -130,22 +130,3 @@ export async function findByDomain(domain: string): Promise<ResellerOrder | unde
   });
   return rowsOf(page).find((o) => o.domain === wanted);
 }
-
-export function getOrderDetails(orderId: string): Promise<Record<string, unknown>> {
-  const env = getEnv();
-  return resellerGet<Record<string, unknown>>(env.RESELLER_BASE_URL, "/domains/details.json", {
-    "order-id": orderId,
-    options: "All",
-  });
-}
-
-/** Field names that may carry a deletion date in order details (unix seconds). */
-const DELETION_KEYS = ["deletiontime", "deletiondate", "orders.deletiontime"];
-
-export function extractDeletionDate(details: Record<string, unknown>): string | undefined {
-  for (const key of DELETION_KEYS) {
-    const iso = unixToIso(details?.[key]);
-    if (iso) return iso;
-  }
-  return undefined;
-}
