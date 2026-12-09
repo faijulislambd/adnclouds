@@ -1,12 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
+import { parseWhmcsDate } from "@/lib/dates";
 import { UpstreamError } from "@/lib/http";
-import { loadInvoices } from "@/lib/services/invoices";
+import { loadInvoices, periodStart } from "@/lib/services/invoices";
 import type { WhmcsDomain, WhmcsInvoice, WhmcsInvoiceItem } from "@/lib/whmcs";
 
 const cached = <T>(_k: string, _t: number, fn: () => Promise<T>) => fn();
-const DUE = "2026-12-14T18:00:00.000Z";
+const DUE = parseWhmcsDate("2026-12-22")!;
 const domain = (id: number, clientId: number, nextDueDate = DUE): WhmcsDomain => ({ id, clientId, domain: `d${id}.com`, status: "Active", nextDueDate });
-const inv = (id: number, status: string, dueDate?: string, number = String(id)): WhmcsInvoice => ({ id, number, status, dueDate });
+const inv = (id: number, status: string, due: string): WhmcsInvoice => ({ id, number: String(id), status, dueDate: parseWhmcsDate(due) });
+const renewal = (relId: number, from: string, to: string): WhmcsInvoiceItem => ({
+  type: "Domain",
+  relId,
+  description: `Domain Renewal - d${relId}.com - 1 Year/s (${from} - ${to})`,
+});
 
 function deps(lists: Record<number, WhmcsInvoice[]>, items: Record<number, WhmcsInvoiceItem[]>) {
   return {
@@ -16,33 +22,51 @@ function deps(lists: Record<number, WhmcsInvoice[]>, items: Record<number, Whmcs
   };
 }
 
+describe("periodStart", () => {
+  it("reads the first date of the billing period", () => {
+    expect(periodStart("Domain Renewal - x.com - 1 Year/s (22/12/2026 - 21/12/2027)")).toBe("2026-12-22");
+    expect(periodStart("Domain Registration - x.com - 1 Year/s (2026-12-22 - 2027-12-21)")).toBe("2026-12-22");
+    expect(periodStart("DNS Management")).toBeUndefined();
+  });
+});
+
 describe("loadInvoices", () => {
-  it("matches a domain line item by relid, preferring the invoice due on the domain's due date", async () => {
-    const d = deps(
-      { 7: [inv(30, "Unpaid", "2027-01-01T18:00:00.000Z"), inv(20, "Paid", DUE, "INV-20"), inv(10, "Paid", "2025-12-14T18:00:00.000Z")] },
-      { 20: [{ type: "Hosting", relId: 9 }, { type: "Domain", relId: 1 }], 30: [{ type: "Domain", relId: 1 }] },
-    );
-    const { invoices, warning } = await loadInvoices(d, [domain(1, 7)]);
+  // The real case: an old paid invoice carries the domain's due date, the current unpaid one does not.
+  const lists = { 7: [inv(50729, "Unpaid", "2027-12-22"), inv(48354, "Paid", "2025-12-22"), inv(45480, "Paid", "2026-12-22")] };
+  const items = {
+    50729: [renewal(1, "22/12/2026", "21/12/2027")],
+    48354: [renewal(1, "22/12/2025", "21/12/2026")],
+    45480: [renewal(1, "22/12/2024", "21/12/2025")],
+  };
+
+  it("picks the invoice whose period starts on the domain's due date, not the one due that day", async () => {
+    const { invoices, warning } = await loadInvoices(deps(lists, items), [domain(1, 7)]);
     expect(warning).toBeUndefined();
-    expect(invoices.get(1)).toEqual({ id: 20, number: "INV-20", status: "Paid" });
-    expect(d.getInvoiceItems).toHaveBeenCalledTimes(1); // the due-date match is checked first
+    expect(invoices.get(1)).toEqual({ id: 50729, number: "50729", status: "Unpaid" });
   });
 
-  it("falls back to the newest invoice that has the domain, skipping cancelled and other domains", async () => {
+  it("shows no invoice when only older paid invoices exist", async () => {
+    const { invoices } = await loadInvoices(deps({ 7: lists[7].slice(1) }, items), [domain(1, 7)]);
+    expect(invoices.has(1)).toBe(false);
+  });
+
+  it("falls back to the newest unpaid invoice when no period matches", async () => {
     const d = deps(
-      { 7: [inv(40, "Cancelled", undefined), inv(30, "Unpaid", "2027-03-01T18:00:00.000Z"), inv(25, "Paid", "2026-06-01T18:00:00.000Z")] },
-      { 40: [{ type: "DomainRenew", relId: 1 }], 30: [{ type: "Domain", relId: 2 }], 25: [{ type: "DomainRegister", relId: 1 }] },
+      { 7: [inv(60, "Unpaid", "2027-01-01"), inv(50, "Unpaid", "2026-06-01")] },
+      { 60: [{ type: "Domain", relId: 1, description: "Domain Renewal - d1.com" }], 50: [{ type: "DomainRegister", relId: 1, description: "" }] },
+    );
+    expect((await loadInvoices(d, [domain(1, 7)])).invoices.get(1)?.id).toBe(60);
+  });
+
+  it("skips cancelled invoices, other domains and add-on lines, with one list per client", async () => {
+    const d = deps(
+      { 7: [inv(40, "Cancelled", "2026-12-22"), inv(30, "Unpaid", "2026-12-22")] },
+      { 40: [renewal(1, "22/12/2026", "21/12/2027")], 30: [renewal(2, "22/12/2026", "21/12/2027"), { type: "DomainAddonDNS", relId: 1, description: "(22/12/2026 - 21/12/2027)" }] },
     );
     const { invoices } = await loadInvoices(d, [domain(1, 7), domain(3, 7)]);
-    expect(invoices.get(1)?.id).toBe(25);
-    expect(invoices.has(3)).toBe(false);
-    expect(d.getClientInvoices).toHaveBeenCalledTimes(1); // one list per client
+    expect(invoices.size).toBe(0);
+    expect(d.getClientInvoices).toHaveBeenCalledTimes(1);
     expect(d.getInvoiceItems).not.toHaveBeenCalledWith(40);
-  });
-
-  it("ignores domain add-on lines such as DNS management", async () => {
-    const d = deps({ 7: [inv(30, "Paid", DUE)] }, { 30: [{ type: "DomainAddonDNS", relId: 1 }] });
-    expect((await loadInvoices(d, [domain(1, 7)])).invoices.size).toBe(0);
   });
 
   it("turns a permission error into one warning with a hint", async () => {

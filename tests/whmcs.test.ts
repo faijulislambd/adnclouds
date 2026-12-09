@@ -99,13 +99,13 @@ describe("invoices", () => {
         const action = new URLSearchParams(String(init.body)).get("action");
         return action === "GetInvoices"
           ? json({ result: "success", invoices: { invoice: [{ id: "12", invoicenum: "", status: "Unpaid", duedate: "2026-12-15" }, { id: "13", invoicenum: "ADN-13", status: "Paid", duedate: "0000-00-00" }] } })
-          : json({ result: "success", items: { item: [{ type: "Domain", relid: "5" }] } });
+          : json({ result: "success", items: { item: [{ type: "Domain", relid: "5", description: "Renewal" }] } });
       }),
     );
     expect(await getClientInvoices(7)).toEqual([
       { id: 12, number: "12", status: "Unpaid", dueDate: expect.any(String) },
       { id: 13, number: "ADN-13", status: "Paid", dueDate: undefined },
     ]);
-    expect(await getInvoiceItems(12)).toEqual([{ type: "Domain", relId: 5 }]);
+    expect(await getInvoiceItems(12)).toEqual([{ type: "Domain", relId: 5, description: "Renewal" }]);
   });
 });
