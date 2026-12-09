@@ -17,6 +17,7 @@ export type ExpiringDeps = {
   getClientDetails: (id: number) => Promise<WhmcsClient>;
   getOrderDetails: (orderId: string) => Promise<Record<string, unknown>>;
   extractDeletionDate: (details: Record<string, unknown>) => string | undefined;
+  findByDomain: (domain: string) => Promise<ResellerOrder | undefined>;
 };
 
 /** Validates ?start=&end= (unix seconds). */
@@ -81,12 +82,24 @@ export function createExpiringService(deps: ExpiringDeps) {
       warnings.push(`WHMCS hosting products unavailable: ${reason(productsResult.reason)}`);
     }
 
-    const reseller = resellerResult.status === "fulfilled" ? resellerResult.value : [];
+    const reseller = resellerResult.status === "fulfilled" ? [...resellerResult.value] : [];
     const whmcsDomains = domainsResult.status === "fulfilled" ? domainsResult.value : [];
     const products = productsResult.status === "fulfilled" ? productsResult.value : [];
 
     const preliminary = mergeRows({ reseller, whmcsDomains, products, clients: new Map(), whmcsOnlyRange: { start, end } });
     const inView = new Set(preliminary.map((r) => r.domain));
+
+    // WHMCS bills yearly, but a domain may be registered for several years: its registry
+    // expiry then falls outside the range. Look those up individually at the reseller.
+    if (resellerResult.status === "fulfilled") {
+      const missing = preliminary.filter((r) => !r.inReseller).map((r) => r.domain);
+      const found = await mapLimit(missing, 5, (domain) =>
+        deps
+          .cached(`reseller:domain:${domain}`, CACHE_TTL, async () => (await deps.findByDomain(domain)) ?? null)
+          .catch(() => null),
+      );
+      for (const order of found) if (order) reseller.push(order);
+    }
     const clientIds = [...whmcsDomains, ...products].filter((d) => inView.has(d.domain)).map((d) => d.clientId);
 
     const [clients, deletionDates] = await Promise.all([

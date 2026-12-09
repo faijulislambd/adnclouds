@@ -22,12 +22,12 @@ describe("toCsv", () => {
   it("starts with a UTF-8 BOM and the exact header", () => {
     expect(csv.startsWith("﻿")).toBe(true);
     expect(lines[0]).toBe(
-      "Domain,Reseller Expiry,Deletion Date,WHMCS Domain Due,Owner,Phone,Email,Hosting Package,Hosting Due,Status",
+      "Domain,Reseller Expiry,Deletion Date,WHMCS Domain Due,Owner,Company,Phone,Email,Hosting Package,Hosting Status,Hosting Due,Status",
     );
   });
 
   it("quotes commas and doubles quotes", () => {
-    expect(lines[1]).toBe("foo.com,08 Dec 2026,—,15 Dec 2026,\"Rahman, \"\"Ltd\"\"\",'+880.1711,r@x.bd,—,—,Active");
+    expect(lines[1]).toBe("foo.com,08 Dec 2026,—,15 Dec 2026,\"Rahman, \"\"Ltd\"\"\",—,'+880.1711,r@x.bd,—,—,—,Active");
   });
 
   it("keeps Bangla text and quotes embedded newlines", () => {

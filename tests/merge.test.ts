@@ -148,3 +148,18 @@ describe("mergeRows hosting-only domains", () => {
     expect(rows[0]).toMatchObject({ domain: "hosted.com", inWhmcs: true, ownerName: "Rahim Uddin", hostingPackage: "Business" });
   });
 });
+
+describe("stargate registrar and company", () => {
+  it("treats the stargate module as this reseller", () => {
+    expect(isExternalRegistrar("stargate")).toBe(false);
+  });
+  it("carries the client company onto the row", () => {
+    const [row] = mergeRows({
+      reseller: [order("co.com")],
+      whmcsDomains: [wDomain({ domain: "co.com" })],
+      products: [],
+      clients: new Map([[7, { id: 7, name: "Rahim", company: "Rahim Traders Ltd" }]]),
+    });
+    expect(row.company).toBe("Rahim Traders Ltd");
+  });
+});

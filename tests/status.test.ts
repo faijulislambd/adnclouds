@@ -24,3 +24,27 @@ describe("rowBadges", () => {
     });
   });
 });
+
+import { DEFAULT_WHMCS_STATUSES, hostingState } from "@/lib/status";
+
+describe("DEFAULT_WHMCS_STATUSES", () => {
+  it("is a list containing only Active", () => {
+    expect(DEFAULT_WHMCS_STATUSES).toEqual(["Active"]);
+  });
+});
+
+describe("hostingState", () => {
+  const now = new Date("2026-12-09T00:00:00Z");
+  it("is none without a package", () => {
+    expect(hostingState(base, now)).toBe("none");
+  });
+  it("is active for an Active package that is not overdue", () => {
+    expect(hostingState({ ...base, hostingPackage: "Biz", hostingStatus: "Active", hostingDue: "2027-01-01T00:00:00Z" }, now)).toBe("active");
+  });
+  it("is expired for a non-active package", () => {
+    expect(hostingState({ ...base, hostingPackage: "Biz", hostingStatus: "Suspended" }, now)).toBe("expired");
+  });
+  it("is expired for an Active package past its due date", () => {
+    expect(hostingState({ ...base, hostingPackage: "Biz", hostingStatus: "Active", hostingDue: "2026-12-01T00:00:00Z" }, now)).toBe("expired");
+  });
+});

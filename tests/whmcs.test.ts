@@ -82,10 +82,10 @@ describe("whmcs requests", () => {
       vi.fn().mockResolvedValue(
         json({
           result: "success",
-          client: { id: 7, firstname: "Rahim", lastname: "Uddin", companyname: "", email: "r@x.bd", phonenumber: "+880.1711" },
+          client: { id: 7, firstname: "Rahim", lastname: "Uddin", companyname: "Uddin Traders", email: "r@x.bd", phonenumber: "+880.1711" },
         }),
       ),
     );
-    expect(await getClientDetails(7)).toEqual({ id: 7, name: "Rahim Uddin", phone: "+880.1711", email: "r@x.bd" });
+    expect(await getClientDetails(7)).toEqual({ id: 7, name: "Rahim Uddin", company: "Uddin Traders", phone: "+880.1711", email: "r@x.bd" });
   });
 });

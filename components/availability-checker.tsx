@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckIcon, ChevronsUpDownIcon, Loader2Icon, SearchIcon, XIcon } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { getJson } from "@/lib/api-client";
 import { splitNameAndTld } from "@/lib/domain";
 import type { BadgeKind } from "@/lib/status";
@@ -25,6 +26,16 @@ export function AvailabilityChecker() {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<Result[] | null>(null);
   const [pendingCount, setPendingCount] = useState(0);
+  const [filter, setFilter] = useState("");
+  const [availableOnly, setAvailableOnly] = useState(false);
+
+  const shown = useMemo(() => {
+    const q = filter.trim().toLowerCase().replace(/^./, "");
+    return (results ?? []).filter(
+      (r) => (!availableOnly || r.status === "available") && (!q || r.domain.includes(q) || r.tld.startsWith(q)),
+    );
+  }, [results, filter, availableOnly]);
+  const availableCount = results?.filter((r) => r.status === "available").length ?? 0;
 
   const toggle = (tld: string) =>
     setTlds((cur) => (cur.includes(tld) ? cur.filter((t) => t !== tld) : [...cur, tld]));
@@ -96,7 +107,7 @@ export function AvailabilityChecker() {
                 </PopoverTrigger>
                 <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
                   <Command>
-                    <CommandInput placeholder="Search TLDs…" />
+                    <CommandInput placeholder={`Search ${SUPPORTED_TLDS.length} TLDs…`} />
                     <CommandList>
                       <CommandEmpty>No TLD found.</CommandEmpty>
                       <CommandGroup>
@@ -108,6 +119,14 @@ export function AvailabilityChecker() {
                       </CommandGroup>
                     </CommandList>
                   </Command>
+                  <div className="flex justify-between border-t p-2">
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setTlds(DEFAULT_TLDS)}>
+                      Defaults
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setTlds([])}>
+                      Clear
+                    </Button>
+                  </div>
                 </PopoverContent>
               </Popover>
               {tlds.length > 0 && (
@@ -155,14 +174,36 @@ export function AvailabilityChecker() {
               ))}
             </ul>
           ) : results ? (
+            <div className="grid gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="relative min-w-48 flex-1">
+                  <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                  <Input
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                    placeholder="Filter results, e.g. .in or co"
+                    aria-label="Filter results"
+                    className="h-9 pl-9"
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch id="available-only" checked={availableOnly} onCheckedChange={setAvailableOnly} />
+                  <Label htmlFor="available-only">Available only ({availableCount})</Label>
+                </div>
+              </div>
+              {shown.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">No results match this filter.</p>
+              ) : (
             <ul className="divide-y">
-              {results.map((r) => (
+              {shown.map((r) => (
                 <li key={r.domain} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <span className="font-medium break-all">{r.domain}</span>
                   <StatusBadge kind={r.status} />
                 </li>
               ))}
             </ul>
+              )}
+            </div>
           ) : (
             <p className="py-8 text-center text-sm text-muted-foreground">Enter a name and press Check to see results.</p>
           )}

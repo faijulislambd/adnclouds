@@ -8,6 +8,7 @@ import {
   ShieldXIcon,
   type LucideIcon,
 } from "lucide-react";
+import { IconTip } from "@/components/icon-tip";
 import { cn } from "@/lib/utils";
 import { BADGE_LABELS, type BadgeKind } from "@/lib/status";
 
@@ -29,18 +30,44 @@ const STATUS_TONE: Record<string, string> = {
   Redemption: "bg-destructive/10 text-destructive border-destructive/40",
 };
 
-/** Status pill: always icon + text, never colour alone. */
-export function StatusBadge({ kind, label, className }: { kind: BadgeKind; label?: string; className?: string }) {
+function resolve(kind: BadgeKind, label?: string) {
   const style = STYLES[kind];
   const Icon =
     kind === "whmcsStatus" && label === "Expired" ? AlertTriangleIcon : kind === "whmcsStatus" && label === "Active" ? CircleCheckIcon : style.icon;
-  const tone = kind === "whmcsStatus" && label ? STATUS_TONE[label] : undefined;
+  const tone = (kind === "whmcsStatus" && label ? STATUS_TONE[label] : undefined) ?? style.className;
   const text = label ?? (kind === "whmcsStatus" ? "" : BADGE_LABELS[kind]);
+  return { Icon, tone, text };
+}
+
+/** Icon-only status (table cells). The label is read out by screen readers and shown as a tooltip. */
+export function StatusIcon({ kind, label }: { kind: BadgeKind; label?: string }) {
+  const { Icon, tone, text } = resolve(kind, label);
+  const prefix = kind === "whmcsStatus" ? "WHMCS: " : "";
+  return (
+    <IconTip label={prefix + text}>
+      <span
+        role="img"
+        aria-label={prefix + text}
+        tabIndex={0}
+        className={cn(
+          "inline-grid size-7 place-items-center rounded-full border focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          tone,
+        )}
+      >
+        <Icon className="size-3.5" aria-hidden />
+      </span>
+    </IconTip>
+  );
+}
+
+/** Status pill: always icon + text, never colour alone. */
+export function StatusBadge({ kind, label, className }: { kind: BadgeKind; label?: string; className?: string }) {
+  const { Icon, tone, text } = resolve(kind, label);
   return (
     <span
       className={cn(
         "inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium",
-        tone ?? style.className,
+        tone,
         className,
       )}
     >

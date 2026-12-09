@@ -8,9 +8,11 @@ const HEADERS = [
   "Deletion Date",
   "WHMCS Domain Due",
   "Owner",
+  "Company",
   "Phone",
   "Email",
   "Hosting Package",
+  "Hosting Status",
   "Hosting Due",
   "Status",
 ];
@@ -32,9 +34,11 @@ export function toCsv(rows: DomainRow[]): string {
       formatDhaka(r.deletionDate),
       formatDhaka(r.whmcsDomainDue),
       r.ownerName,
+      r.company,
       r.phone,
       r.email,
       r.hostingPackage,
+      r.hostingStatus,
       r.hostingDue ? formatDhaka(r.hostingDue) : undefined,
       rowBadges(r).map((b) => b.label).join("; "),
     ]

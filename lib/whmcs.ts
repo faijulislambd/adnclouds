@@ -24,7 +24,7 @@ export type WhmcsProduct = {
   nextDueDate?: string;
 };
 
-export type WhmcsClient = { id: number; name: string; phone?: string; email?: string };
+export type WhmcsClient = { id: number; name: string; company?: string; phone?: string; email?: string };
 
 const PAGE_SIZE = 250;
 const PAGE_CONCURRENCY = 4;
@@ -124,6 +124,7 @@ export async function getClientDetails(clientId: number): Promise<WhmcsClient> {
   return {
     id: Number(c.id ?? c.userid ?? clientId),
     name: fullName || str(c.companyname) || str(c.fullname),
+    company: optional(c.companyname),
     phone: optional(c.phonenumberformatted) ?? optional(c.phonenumber),
     email: optional(c.email),
   };

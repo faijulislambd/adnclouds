@@ -20,6 +20,7 @@ export const getExpiring = createExpiringService({
   getClientDetails: whmcs.getClientDetails,
   getOrderDetails: reseller.getOrderDetails,
   extractDeletionDate: reseller.extractDeletionDate,
+  findByDomain: reseller.findByDomain,
 });
 
 export const lookupDomain = createLookupService({

@@ -1,3 +1,58 @@
-/** TLDs offered in the availability checker (also the server-side allow-list). */
-export const SUPPORTED_TLDS = ["com", "net", "org", "info", "biz", "xyz", "io", "co", "com.bd", "net.bd", "org.bd", "bd"] as const;
-export const DEFAULT_TLDS = ["com", "net", "org", "com.bd"];
+/**
+ * TLDs offered in the availability checker (also the server-side allow-list).
+ * Order: the default selection first, then the extended list.
+ */
+export const DEFAULT_TLDS = ["com", "net", "info", "biz", "co", "org", "us", "name", "in"];
+
+export const SUPPORTED_TLDS: readonly string[] = [
+  "com", "net", "info", "biz", "co", "org", "us", "name", "in", "co.in", "net.in", "org.in", "gen.in",
+  "firm.in", "ind.in", "cn", "com.cn", "net.cn", "org.cn", "eu", "bz", "cc", "tv", "mobi", "mn", "eu.com",
+  "qc.com", "ae.org", "de.com", "gr.com", "hu.com", "jpn.com", "no.com", "ru.com", "sa.com", "se.com",
+  "se.net", "uk.net", "co.uk", "me.uk", "org.uk", "ws", "travel", "asia", "me", "tel", "co.nz", "net.nz",
+  "org.nz", "com.co", "net.co", "nom.co", "cn.com", "ca", "de", "es", "com.au", "net.au", "xxx", "pro", "sx",
+  "nl", "pw", "com.de", "in.net", "co.de", "la", "fish", "chat", "media", "singles", "vision", "farm", "cab",
+  "domains", "clothing", "estate", "watch", "computer", "enterprises", "construction", "contractors", "land",
+  "events", "marketing", "builders", "town", "training", "rentals", "productions", "gripe", "boutique",
+  "wtf", "fail", "florist", "repair", "house", "limited", "community", "catering", "cards", "cheap",
+  "vacations", "foundation", "care", "properties", "industries", "parts", "services", "exchange", "digital",
+  "direct", "place", "deals", "discount", "fitness", "church", "guide", "gifts", "immo", "money", "style",
+  "school", "mba", "cafe", "express", "team", "show", "sarl", "plus", "lease", "ventures", "holdings",
+  "codes", "limo", "viajes", "diamonds", "voyage", "careers", "recipes", "university", "dating", "partners",
+  "holiday", "financial", "expert", "cruises", "flights", "villas", "clinic", "surgery", "dental", "tienda",
+  "condos", "maison", "capital", "engineering", "finance", "insure", "claims", "coach", "memorial", "tax",
+  "fund", "furniture", "healthcare", "restaurant", "pizza", "legal", "bingo", "tennis", "delivery", "golf",
+  "tours", "wine", "apartments", "hockey", "taxi", "theater", "jewelry", "vin", "salon", "reisen",
+  "equipment", "gallery", "graphics", "lighting", "management", "support", "technology", "directory",
+  "photos", "international", "agency", "report", "education", "institute", "exposed", "supplies", "supply",
+  "gratis", "schule", "network", "football", "run", "soccer", "fyi", "menu", "uno", "berlin", "buzz", "blue",
+  "kim", "pink", "red", "shiksha", "build", "club", "sc", "vc", "dance", "democrat", "wiki", "ninja",
+  "immobilien", "xyz", "futbol", "social", "reviews", "bid", "webcam", "trade", "uk", "ink", "jobs",
+  "co.com", "pub", "host", "press", "website", "rest", "bar", "pictures", "investments", "credit",
+  "accountants", "loans", "creditcard", "moda", "kaufen", "consulting", "global", "vegas", "luxury", "actor",
+  "rocks", "haus", "london", "career", "nyc", "attorney", "lawyer", "desi", "cooking", "country", "fishing",
+  "horse", "rodeo", "vodka", "link", "pics", "sexy", "diet", "help", "gift", "hiphop", "christmas",
+  "guitars", "tattoo", "hosting", "property", "photo", "audio", "blackfriday", "juegos", "click", "ooo",
+  "tokyo", "auction", "forsale", "quebec", "space", "cricket", "party", "science", "durban", "capetown",
+  "joburg", "beer", "surf", "casa", "work", "green", "energy", "tires", "wang", "tech", "site", "degree",
+  "engineer", "software", "market", "mortgage", "dentist", "fr", "flowers", "wedding", "mx", "garden",
+  "fashion", "ngo", "ong", "soy", "fit", "sale", "video", "black", "adult", "porn", "design", "love",
+  "casino", "download", "racing", "win", "accountant", "loan", "lol", "band", "gives", "vet", "republican",
+  "vote", "voto", "army", "navy", "college", "faith", "date", "review", "best", "poker", "nagoya", "gold",
+  "net.br", "blog.br", "adv.br", "eng.br", "art.br", "ind.br", "eco.br", "arq.br", "pro.br", "wiki.br",
+  "mus.br", "top", "men", "rehab", "wales", "cymru", "irish", "online", "kiwi", "markets", "one", "news",
+  "game", "us.com", "fans", "ski", "live", "studio", "yoga", "rent", "lgbt", "nz", "amsterdam", "br.com",
+  "gb.net", "uk.com", "airforce", "rip", "za.com", "archi", "bio", "physio", "car", "cars", "auto", "family",
+  "fm", "trading", "cloud", "aaa.pro", "aca.pro", "acct.pro", "avocat.pro", "bar.pro", "cpa.pro", "eng.pro",
+  "jur.pro", "law.pro", "med.pro", "recht.pro", "com.sc", "net.sc", "org.sc", "security", "protection",
+  "feedback", "theatre", "today", "company", "mom", "store", "vip", "com.mx", "com.br", "gdn", "tube",
+  "stream", "earth", "miami", "jetzt", "shopping", "shop", "games", "how", "org.mx", "bet", "sex", "ltda",
+  "srl", "promo", "pet", "lotto", "blog", "camera", "camp", "dog", "business", "cleaning", "glass",
+  "kitchen", "plumbing", "shoes", "solar", "toys", "courses", "study", "doctor", "email", "group", "guru",
+  "life", "ltd", "tips", "photography", "cash", "cool", "bike", "city", "center", "coffee", "bargains",
+  "associates", "fun", "art", "coupons", "solutions", "systems", "world", "works", "zone", "tools", "gmbh",
+  "academy", "lat", "hospital", "cam", "eco", "app", "co.za", "id", "io", "dev", "page", "scot", "شبكة",
+  "移动", "中文网", "在线", "संगठन", "机构", "орг", "भारत", "5g.in", "6g.in", "ai.in", "am.in", "bihar.in", "biz.in",
+  "business.in", "cn.in", "com.in", "coop.in", "cs.in", "delhi.in", "dr.in", "er.in", "gujarat.in",
+  "info.in", "int.in", "internet.in", "io.in", "me.in", "pg.in", "post.in", "pro.in", "travel.in", "tv.in",
+  "uk.in", "up.in", "us.in", "homes", "ec", "ph", "com.ec", "net.ec", "fin.ec", "pro.ec", "med.ec",
+];

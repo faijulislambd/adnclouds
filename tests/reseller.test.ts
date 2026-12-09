@@ -102,3 +102,15 @@ describe("extractDeletionDate", () => {
     expect(extractDeletionDate({ endtime: "1765000000" })).toBeUndefined();
   });
 });
+
+describe("checkAvailability batching", () => {
+  it("splits many TLDs into batches of 50", async () => {
+    const f = vi.fn().mockImplementation(async () => json({}));
+    vi.stubGlobal("fetch", f);
+    const tlds = Array.from({ length: 120 }, (_, i) => `t${i}`);
+    const res = await checkAvailability("foo", tlds);
+    expect(f).toHaveBeenCalledTimes(3);
+    expect(res).toHaveLength(120);
+    expect(res[119]).toEqual({ domain: "foo.t119", tld: "t119", status: "unknown" });
+  });
+});

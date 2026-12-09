@@ -22,6 +22,7 @@ function expiringDeps(over: Record<string, unknown> = {}) {
     getClientDetails: vi.fn(async (id: number) => ({ id, name: `Client ${id}` })),
     getOrderDetails: vi.fn(async () => ({})),
     extractDeletionDate: () => undefined,
+    findByDomain: vi.fn(async () => undefined),
     ...over,
   };
 }
@@ -140,5 +141,30 @@ describe("lookupDomain hosting-only", () => {
     });
     const res = await lookup("hosted.com");
     expect(res.rows[0]).toMatchObject({ domain: "hosted.com", ownerName: "Host Owner", inReseller: false, inWhmcs: true });
+  });
+});
+
+describe("getExpiring reseller lookup for WHMCS-only rows", () => {
+  it("fills reseller expiry for WHMCS-due domains whose registry expiry is outside the range", async () => {
+    const findByDomain = vi.fn(async (d: string) =>
+      d === "multi.com" ? { orderId: "9", domain: "multi.com", expiry: "2027-07-03T00:00:00.000Z", status: "Active" } : undefined,
+    );
+    const deps = {
+      ...expiringDeps({
+        searchByExpiry: vi.fn(async () => []),
+        getAllDomains: vi.fn(async () => [
+          { id: 1, clientId: 1, domain: "multi.com", status: "Active", nextDueDate: "2026-12-06T00:00:00.000Z" },
+          { id: 2, clientId: 1, domain: "gone.com", status: "Active", nextDueDate: "2026-12-06T00:00:00.000Z" },
+        ]),
+      }),
+      findByDomain,
+    };
+    const start = Date.parse("2026-12-01T00:00:00+06:00") / 1000;
+    const end = Date.parse("2027-01-01T00:00:00+06:00") / 1000 - 1;
+    const res = await createExpiringService(deps)(start, end);
+    const multi = res.rows.find((r) => r.domain === "multi.com");
+    expect(multi).toMatchObject({ inReseller: true, resellerExpiry: "2027-07-03T00:00:00.000Z" });
+    expect(res.rows.find((r) => r.domain === "gone.com")?.inReseller).toBe(false);
+    expect(findByDomain).toHaveBeenCalledTimes(2);
   });
 });

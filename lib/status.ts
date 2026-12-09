@@ -46,4 +46,14 @@ export const WHMCS_STATUSES = [
   "Transferred Away",
   "Fraud",
 ] as const;
-export const DEFAULT_WHMCS_STATUSES: string[] = WHMCS_STATUSES.slice(0, 6);
+/** Shown by default: only Active domains. */
+export const DEFAULT_WHMCS_STATUSES: string[] = ["Active"];
+
+export type HostingState = "active" | "expired" | "none";
+
+/** Hosting dot: green = Active and not overdue, red = any other status or past due, gray = no hosting. */
+export function hostingState(row: DomainRow, now: Date = new Date()): HostingState {
+  if (!row.hostingPackage) return "none";
+  const overdue = row.hostingDue ? Date.parse(row.hostingDue) < now.getTime() : false;
+  return row.hostingStatus === "Active" && !overdue ? "active" : "expired";
+}

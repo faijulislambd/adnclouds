@@ -7,6 +7,7 @@ export type DomainRow = {
   whmcsDomainDue?: string;
   whmcsStatus?: string;
   ownerName?: string;
+  company?: string;
   phone?: string;
   email?: string;
   hostingPackage?: string;

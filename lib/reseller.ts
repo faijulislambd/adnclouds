@@ -44,13 +44,22 @@ async function resellerGet<T>(base: string, path: string, params: Params): Promi
   return body as T;
 }
 
+/** TLDs per availability request, to keep URLs a sensible length. */
+const TLD_BATCH = 50;
+
 export async function checkAvailability(name: string, tlds: string[]): Promise<AvailabilityResult[]> {
   const env = getEnv();
-  const body = await resellerGet<Record<string, { status?: string }>>(
-    env.RESELLER_DOMAINCHECK_URL,
-    "/domains/available.json",
-    { "domain-name": name, tlds },
+  const batches: string[][] = [];
+  for (let i = 0; i < tlds.length; i += TLD_BATCH) batches.push(tlds.slice(i, i + TLD_BATCH));
+  const responses = await Promise.all(
+    batches.map((batch) =>
+      resellerGet<Record<string, { status?: string }>>(env.RESELLER_DOMAINCHECK_URL, "/domains/available.json", {
+        "domain-name": name,
+        tlds: batch,
+      }),
+    ),
   );
+  const body: Record<string, { status?: string }> = Object.assign({}, ...responses);
   return tlds.map((tld) => {
     const domain = `${name}.${tld}`;
     const raw = body?.[domain]?.status?.toLowerCase() as Availability | undefined;

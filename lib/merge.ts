@@ -3,7 +3,8 @@ import type { ResellerOrder } from "@/lib/reseller";
 import type { DomainRow } from "@/lib/types";
 import type { WhmcsClient, WhmcsDomain, WhmcsProduct } from "@/lib/whmcs";
 
-const RESELLER_FAMILY = /resellerclub|logicboxes|netearthone|resellerone/i;
+// WHMCS registrar modules that talk to this reseller account ("stargate" is ResellerClub's current module).
+const RESELLER_FAMILY = /stargate|resellerclub|logicboxes|netearthone|resellerone/i;
 
 /** True when WHMCS says another registrar handles the domain. */
 export function isExternalRegistrar(registrar?: string): boolean {
@@ -60,6 +61,7 @@ export function mergeRows(input: {
       whmcsDomainDue: w?.nextDueDate,
       whmcsStatus: w?.status,
       ownerName: client?.name || undefined,
+      company: client?.company,
       phone: client?.phone,
       email: client?.email,
       hostingPackage: hosting?.name || undefined,

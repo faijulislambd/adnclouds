@@ -9,8 +9,9 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, InboxIcon } from "lucide-react";
-import { useState } from "react";
-import { columns } from "@/components/expiring/columns";
+import { useMemo, useState } from "react";
+import { getColumns } from "@/components/expiring/columns";
+import { DomainDetailsDialog } from "@/components/expiring/domain-details-dialog";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,6 +36,8 @@ export function ExpiringTable({
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 25 });
+  const [selected, setSelected] = useState<DomainRow | null>(null);
+  const columns = useMemo(() => getColumns(setSelected), []);
 
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table returns non-memoizable functions by design
   const table = useReactTable({
@@ -73,7 +76,7 @@ export function ExpiringTable({
       </div>
 
       <div className="min-w-0 overflow-x-auto rounded-xl border bg-card">
-        <Table className="min-w-[1100px]">
+        <Table className="min-w-[960px]">
           <TableHeader>
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id} className="hover:bg-transparent">
@@ -145,6 +148,8 @@ export function ExpiringTable({
           </TableBody>
         </Table>
       </div>
+
+      <DomainDetailsDialog row={selected} onOpenChange={(open) => !open && setSelected(null)} />
 
       {!loading && total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">

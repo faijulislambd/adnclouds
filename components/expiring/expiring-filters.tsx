@@ -171,7 +171,13 @@ export function ExpiringFilters({
               <Button variant="outline" role="combobox" aria-labelledby="status-label" className="h-10 min-w-48 justify-between font-normal">
                 <span className="inline-flex items-center gap-2">
                   <FilterIcon aria-hidden />
-                  {statuses.length === WHMCS_STATUSES.length ? "All statuses" : `${statuses.length} selected`}
+                  {statuses.length === WHMCS_STATUSES.length
+                    ? "All statuses"
+                    : statuses.length === 1
+                      ? statuses[0]
+                      : statuses.length === 0
+                        ? "None selected"
+                        : `${statuses.length} selected`}
                 </span>
                 <ChevronsUpDownIcon className="opacity-60" aria-hidden />
               </Button>
