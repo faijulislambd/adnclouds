@@ -10,6 +10,15 @@ const withDefault = (value: string) =>
     .transform((v) => (v ? v.replace(/\/+$/, "") : value))
     .pipe(z.url({ protocol: /^https?$/, error: "must be a full http(s) URL" }));
 
+/** Optional non-negative number with a default. */
+const number = (fallback: number) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? Number(v) : fallback))
+    .pipe(z.number().finite().nonnegative());
+
 const schema = z.object({
   RESELLER_AUTH_USERID: required,
   RESELLER_API_KEY: required,
@@ -19,6 +28,8 @@ const schema = z.object({
   WHMCS_IDENTIFIER: required,
   WHMCS_SECRET: required,
   MONGODB_URI: required,
+  PRICE_MARKUP_PERCENT: number(30),
+  USD_TO_BDT_RATE: number(130),
 });
 
 export type Env = z.infer<typeof schema>;

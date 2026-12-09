@@ -36,3 +36,23 @@ describe("getEnv URL validation", () => {
     expect(() => getEnv()).toThrow(/RESELLER_BASE_URL/);
   });
 });
+
+describe("getEnv pricing", () => {
+  const base = { RESELLER_AUTH_USERID: "1", RESELLER_API_KEY: "k", WHMCS_IDENTIFIER: "i", WHMCS_SECRET: "s", MONGODB_URI: "mongodb://x" };
+
+  it("defaults to 30% markup and 130 BDT per USD", async () => {
+    for (const [k, v] of Object.entries(base)) vi.stubEnv(k, v);
+    vi.stubEnv("PRICE_MARKUP_PERCENT", "");
+    vi.stubEnv("USD_TO_BDT_RATE", "");
+    const { getEnv } = await import("@/lib/env");
+    expect(getEnv()).toMatchObject({ PRICE_MARKUP_PERCENT: 30, USD_TO_BDT_RATE: 130 });
+  });
+
+  it("reads overrides and rejects non-numbers", async () => {
+    for (const [k, v] of Object.entries(base)) vi.stubEnv(k, v);
+    vi.stubEnv("PRICE_MARKUP_PERCENT", "25");
+    vi.stubEnv("USD_TO_BDT_RATE", "abc");
+    const { getEnv } = await import("@/lib/env");
+    expect(() => getEnv()).toThrow(/USD_TO_BDT_RATE/);
+  });
+});

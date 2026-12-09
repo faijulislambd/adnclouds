@@ -38,6 +38,13 @@ MONGODB_URI=mongodb+srv://user:pass@cluster.example.mongodb.net/adn-domain-manag
 
 Put the database name in the path of `MONGODB_URI`. If it's missing, the driver uses `test`.
 
+Two optional settings control the prices shown in the availability checker:
+
+```ini
+PRICE_MARKUP_PERCENT=30   # added to the reseller cost price
+USD_TO_BDT_RATE=130       # BDT = marked-up USD x rate, rounded up to a whole taka
+```
+
 ### Development and production URL
 
 The app's own address is set by the environment, so you never edit it by hand:
@@ -103,6 +110,7 @@ To update the app later, rebuild, upload and extract over the old files, then cl
   - WHMCS domains that aren't at the reseller still appear when their WHMCS **next due date** falls in the range.
   - Owner details and reseller order details (for deletion dates) are fetched only for the domains in view, and are also cached for 1 hour.
 - **Domain search** always queries both systems live, with no cache.
+- **Availability prices** come from the reseller's cost price list (`products/reseller-cost-price.json`), cached for 1 hour. The server adds the markup and converts to BDT, so the cost price never reaches the browser. Each result shows the 1-year price for what you'd do next: Register (available), Renew (ours) or Transfer (registered elsewhere). TLDs without a listed price show none.
 - **If one system fails,** the table still shows the other system's data with a warning. If both fail, you get an error and a Retry button.
 - **To force fresh data,** delete the documents in the `api_cache` collection. They also expire on their own after 1 hour.
 

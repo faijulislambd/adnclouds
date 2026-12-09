@@ -8,8 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   try {
-    const results = await checkDomainAvailability(params.get("name") ?? "", params.getAll("tlds"));
-    return Response.json({ results });
+    return Response.json(await checkDomainAvailability(params.get("name") ?? "", params.getAll("tlds")));
   } catch (err) {
     return errorResponse(err);
   }

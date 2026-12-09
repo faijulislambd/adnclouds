@@ -14,10 +14,31 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { getJson } from "@/lib/api-client";
 import { splitNameAndTld } from "@/lib/domain";
+import type { QuotedPrice } from "@/lib/pricing";
 import type { BadgeKind } from "@/lib/status";
 import { DEFAULT_TLDS, SUPPORTED_TLDS } from "@/lib/tlds";
 
-type Result = { domain: string; tld: string; status: Extract<BadgeKind, "available" | "regthroughus" | "regthroughothers" | "unknown"> };
+type Result = {
+  domain: string;
+  tld: string;
+  status: Extract<BadgeKind, "available" | "regthroughus" | "regthroughothers" | "unknown">;
+  price?: QuotedPrice;
+};
+
+const ACTION_LABEL: Record<QuotedPrice["action"], string> = { register: "Register", renew: "Renew", transfer: "Transfer" };
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const bdt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+function PriceTag({ price }: { price: QuotedPrice }) {
+  return (
+    <span className="flex flex-col items-end leading-tight">
+      <span className="text-[11px] text-muted-foreground">{ACTION_LABEL[price.action]} / 1 yr</span>
+      <span className="text-sm font-semibold tabular-nums">
+        {usd.format(price.usd)} <span className="text-muted-foreground">·</span> ৳{bdt.format(price.bdt)}
+      </span>
+    </span>
+  );
+}
 
 export function AvailabilityChecker() {
   const [name, setName] = useState("");
@@ -57,8 +78,9 @@ export function AvailabilityChecker() {
     setLoading(true);
     setPendingCount(all.length);
     try {
-      const data = await getJson<{ results: Result[] }>(`/api/availability?${qs}`);
+      const data = await getJson<{ results: Result[]; warnings?: string[] }>(`/api/availability?${qs}`);
       setResults(data.results);
+      data.warnings?.forEach((w) => toast.warning(w));
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -160,7 +182,8 @@ export function AvailabilityChecker() {
         <CardHeader>
           <CardTitle>Results</CardTitle>
           <CardDescription>
-            “Registered through us” means the domain is in our reseller account.
+            “Registered through us” means the domain is in our reseller account. Prices are per year, shown when the
+            reseller lists one.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -194,14 +217,15 @@ export function AvailabilityChecker() {
               {shown.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">No results match this filter.</p>
               ) : (
-            <ul className="divide-y">
-              {shown.map((r) => (
-                <li key={r.domain} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                  <span className="font-medium break-all">{r.domain}</span>
-                  <StatusBadge kind={r.status} />
-                </li>
-              ))}
-            </ul>
+                <ul className="divide-y">
+                  {shown.map((r) => (
+                    <li key={r.domain} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+                      <span className="min-w-0 flex-1 font-medium break-all">{r.domain}</span>
+                      {r.price && <PriceTag price={r.price} />}
+                      <StatusBadge kind={r.status} />
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           ) : (

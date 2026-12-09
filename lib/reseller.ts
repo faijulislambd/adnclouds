@@ -3,6 +3,7 @@ import { unixToIso } from "@/lib/dates";
 import { normalizeDomain } from "@/lib/domain";
 import { getEnv } from "@/lib/env";
 import { fetchWithRetry, UpstreamError } from "@/lib/http";
+import { buildCostTable, type CostTable } from "@/lib/pricing";
 
 export type Availability = "available" | "regthroughus" | "regthroughothers" | "unknown";
 
@@ -65,6 +66,16 @@ export async function checkAvailability(name: string, tlds: string[]): Promise<A
     const raw = body?.[domain]?.status?.toLowerCase() as Availability | undefined;
     return { domain, tld, status: raw && KNOWN_STATUSES.includes(raw) ? raw : "unknown" };
   });
+}
+
+/** One-year reseller cost prices per TLD (US cents). */
+export async function getDomainCostPrices(): Promise<CostTable> {
+  const env = getEnv();
+  const [mapping, costs] = await Promise.all([
+    resellerGet<unknown>(env.RESELLER_BASE_URL, "/products/category-keys-mapping.json", {}),
+    resellerGet<unknown>(env.RESELLER_BASE_URL, "/products/reseller-cost-price.json", {}),
+  ]);
+  return buildCostTable(mapping, costs);
 }
 
 type SearchRow = Record<string, string | undefined>;

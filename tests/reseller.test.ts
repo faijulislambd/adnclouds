@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { json, stubTestEnv } from "./helpers";
-import { checkAvailability, extractDeletionDate, findByDomain, searchByExpiry } from "@/lib/reseller";
+import { checkAvailability, extractDeletionDate, findByDomain, getDomainCostPrices, searchByExpiry } from "@/lib/reseller";
 
 beforeEach(stubTestEnv);
 afterEach(() => {
@@ -112,5 +112,21 @@ describe("checkAvailability batching", () => {
     expect(f).toHaveBeenCalledTimes(3);
     expect(res).toHaveLength(120);
     expect(res[119]).toEqual({ domain: "foo.t119", tld: "t119", status: "unknown" });
+  });
+});
+
+describe("getDomainCostPrices", () => {
+  it("joins the product mapping with the cost price list", async () => {
+    const f = vi.fn(async (url: string) =>
+      url.includes("category-keys-mapping")
+        ? json({ domorder: [{ domcno: ["com"] }] })
+        : json({ domcno: { addnewdomain: { "1": "11.75" }, renewdomain: { "1": "12.00" } } }),
+    );
+    vi.stubGlobal("fetch", f);
+    expect(await getDomainCostPrices()).toEqual({ com: { register: 1175, renew: 1200, transfer: undefined } });
+    expect(f.mock.calls.map((c) => String(c[0]).split("?")[0]).sort()).toEqual([
+      "https://httpapi.test/api/products/category-keys-mapping.json",
+      "https://httpapi.test/api/products/reseller-cost-price.json",
+    ]);
   });
 });

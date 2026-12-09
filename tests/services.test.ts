@@ -124,7 +124,7 @@ describe("availability logging", () => {
       logAvailability: () => new Promise<void>(() => {}),
     });
     const result = await Promise.race([check("foo", ["com"]), new Promise((r) => setTimeout(() => r("blocked"), 100))]);
-    expect(result).toEqual([]);
+    expect(result).toEqual({ results: [], warnings: [] });
   });
 });
 
@@ -166,5 +166,43 @@ describe("getExpiring reseller lookup for WHMCS-only rows", () => {
     expect(multi).toMatchObject({ inReseller: true, resellerExpiry: "2027-07-03T00:00:00.000Z" });
     expect(res.rows.find((r) => r.domain === "gone.com")?.inReseller).toBe(false);
     expect(findByDomain).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("availability pricing", () => {
+  const results = [
+    { domain: "foo.com", tld: "com", status: "available" as const },
+    { domain: "foo.net", tld: "net", status: "regthroughus" as const },
+    { domain: "foo.xyz", tld: "xyz", status: "available" as const },
+  ];
+  const pricing = () => ({ markupPercent: 30, usdToBdt: 130 });
+
+  it("adds the marked-up price for the action that fits each status", async () => {
+    const check = createAvailabilityService({
+      checkAvailability: vi.fn(async () => results),
+      logAvailability: vi.fn(async () => {}),
+      getCostPrices: async () => ({ com: { register: 1175, renew: 1175 }, net: { register: 1250, renew: 1300 } }),
+      pricing,
+    });
+    const res = await check("foo", ["com", "net", "xyz"]);
+    expect(res.warnings).toEqual([]);
+    expect(res.results[0].price).toEqual({ action: "register", usd: 15.28, bdt: 1987 });
+    expect(res.results[1].price).toEqual({ action: "renew", usd: 16.9, bdt: 2197 });
+    expect(res.results[2].price).toBeUndefined();
+  });
+
+  it("still answers, with a warning, when prices cannot be loaded", async () => {
+    const check = createAvailabilityService({
+      checkAvailability: vi.fn(async () => results),
+      logAvailability: vi.fn(async () => {}),
+      getCostPrices: async () => {
+        throw new UpstreamError("reseller", "timeout");
+      },
+      pricing,
+    });
+    const res = await check("foo", ["com"]);
+    expect(res.results).toHaveLength(3);
+    expect(res.results.every((r) => !("price" in r))).toBe(true);
+    expect(res.warnings).toEqual(["Prices are unavailable right now (timeout)."]);
   });
 });
