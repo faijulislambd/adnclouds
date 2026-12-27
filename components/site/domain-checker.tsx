@@ -6,7 +6,7 @@ import { ArrowRight, CircleAlert, CircleCheck, CircleX, Loader2, RotateCcw, Sear
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { links, popularTlds } from "@/lib/content/site";
-import type { DomainCheckResponse } from "@/app/api/domain/check/route";
+import type { DomainCheckResponse } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 
 type State =
@@ -60,10 +60,14 @@ export function DomainChecker({ compact = false, id }: { compact?: boolean; id?:
     }
     setState({ kind: "loading" });
     try {
-      const res = await fetch(`/api/domain/check?sld=${encodeURIComponent(v.sld)}&tld=${encodeURIComponent(ext)}`);
+      const res = await fetch("/api/domain/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ domain: v.sld + ext }),
+      });
       const data = (await res.json()) as DomainCheckResponse;
-      if ("status" in data) setState({ kind: data.status, domain: data.domain });
-      else if (data.error === "invalid") {
+      if (data.status === "available" || data.status === "unavailable") setState({ kind: data.status, domain: data.domain });
+      else if (data.status === "invalid") {
         setError(data.message);
         setState({ kind: "idle" });
       } else setState({ kind: "service-error" });

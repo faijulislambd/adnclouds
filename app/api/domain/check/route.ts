@@ -1,63 +1,37 @@
-import type { NextRequest } from "next/server";
+import { parseDomain, type DomainCheckResponse } from "@/lib/domain";
 
 /**
- * Domain availability — proxies WHMCS `DomainWhois`.
- *
- * Configure in .env.local (server-only, never exposed to the browser):
+ * Domain availability via WHMCS `DomainWhois`. Server-only env vars:
  *   WHMCS_API_URL=https://portal.adndiginet.com/includes/api.php
- *   WHMCS_API_IDENTIFIER=...
- *   WHMCS_API_SECRET=...
- *
- * Without these the route answers 503 `not_configured` and the UI shows its
- * service-error state. It never fabricates an availability result.
+ *   WHMCS_IDENTIFIER=...
+ *   WHMCS_SECRET=...
+ * Without them the route answers `unconfigured`. It never invents an availability result.
  */
+const reply = (body: DomainCheckResponse, status = 200) => Response.json(body, { status });
 
-const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
-const TLD = /^(?:\.[a-z]{2,63}){1,2}$/;
+export async function POST(request: Request) {
+  const body = (await request.json().catch(() => null)) as { domain?: unknown } | null;
+  const parsed = parseDomain(typeof body?.domain === "string" ? body.domain.slice(0, 300) : "", ".com");
+  if ("error" in parsed) return reply({ status: "invalid", message: parsed.error }, 400);
+  const { domain } = parsed;
 
-export type DomainCheckResponse =
-  | { status: "available" | "unavailable"; domain: string }
-  | { error: "invalid" | "not_configured" | "upstream"; message: string };
+  const { WHMCS_API_URL: url, WHMCS_IDENTIFIER: identifier, WHMCS_SECRET: secret } = process.env;
+  if (!url || !identifier || !secret) return reply({ status: "unconfigured", domain });
 
-export async function GET(request: NextRequest) {
-  const sld = (request.nextUrl.searchParams.get("sld") ?? "").trim().toLowerCase();
-  const tld = (request.nextUrl.searchParams.get("tld") ?? "").trim().toLowerCase();
-
-  if (!LABEL.test(sld) || !TLD.test(tld)) {
-    return Response.json(
-      { error: "invalid", message: "Use letters, numbers and hyphens only." } satisfies DomainCheckResponse,
-      { status: 400 },
-    );
-  }
-
-  const url = process.env.WHMCS_API_URL;
-  const identifier = process.env.WHMCS_API_IDENTIFIER;
-  const secret = process.env.WHMCS_API_SECRET;
-  if (!url || !identifier || !secret) {
-    return Response.json(
-      { error: "not_configured", message: "Domain search is not connected yet." } satisfies DomainCheckResponse,
-      { status: 503 },
-    );
-  }
-
-  const domain = `${sld}${tld}`;
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ action: "DomainWhois", identifier, secret, domain, responsetype: "json" }),
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     });
-    const data = (await res.json()) as { result?: string; status?: string; message?: string };
-    if (data.result !== "success" || (data.status !== "available" && data.status !== "unavailable")) {
-      throw new Error(data.message ?? "Unexpected WHMCS response");
+    const data = (await res.json()) as { result?: string; status?: string };
+    if (data.result === "success" && (data.status === "available" || data.status === "unavailable")) {
+      return reply({ status: data.status, domain });
     }
-    return Response.json({ status: data.status, domain } satisfies DomainCheckResponse);
-  } catch {
-    return Response.json(
-      { error: "upstream", message: "Availability check failed." } satisfies DomainCheckResponse,
-      { status: 502 },
-    );
+    console.error("WHMCS DomainWhois returned an unexpected result:", data.result, data.status);
+  } catch (error) {
+    console.error("WHMCS DomainWhois request failed:", error instanceof Error ? error.name : "unknown");
   }
+  return reply({ status: "error", message: "We couldn't check availability right now." }, 502);
 }

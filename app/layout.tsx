@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Inter } from "next/font/google";
+import { Inter, JetBrains_Mono, Noto_Sans_Bengali, Poppins } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -15,6 +15,20 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+});
+
+/** Only for the ৳ sign, which the other fonts do not include. */
+const taka = Noto_Sans_Bengali({
+  variable: "--font-noto-bengali",
+  subsets: ["bengali"],
+  weight: ["700"],
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "ADN Cloud — Reliable Cloud Hosting, VPS, Domains & SSL in Bangladesh",
   description:
@@ -25,7 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${poppins.variable} ${inter.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${poppins.variable} ${inter.variable} ${jetbrains.variable} ${taka.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <TooltipProvider delay={200}>{children}</TooltipProvider>

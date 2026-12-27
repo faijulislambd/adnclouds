@@ -9,7 +9,8 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-inter), ui-monospace, monospace;
+  --font-taka: var(--font-noto-bengali), var(--font-inter), sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   /* shadcn semantic colours */
   --color-background: var(--background);
@@ -64,6 +65,9 @@
   --color-danger: var(--danger);
   --color-danger-tint: var(--danger-tint);
   --color-focus-ring: var(--focus-ring);
+  --color-grid-line: var(--grid-line);
+  --color-on-dark: #ffffff;
+  --color-field-border: var(--field-border);
 
   /* Radius — fixed values from the design system */
   --radius-sm: 6px;
@@ -103,6 +107,9 @@
   --danger: #b42318;
   --danger-tint: #fdecea;
   --focus-ring: #007e40;
+  /* Added for /v1, /v2, /v3 */
+  --grid-line: rgb(0 57 64 / 0.06);
+  --field-border: #7b8a99;
 
   /* shadcn mapping */
   --background: var(--surface);
@@ -163,6 +170,9 @@
   --danger: #f97066;
   --danger-tint: #3a1512;
   --focus-ring: #0cc56a;
+  /* Added for /v1, /v2, /v3 */
+  --grid-line: rgb(255 255 255 / 0.07);
+  --field-border: #7b8a99;
 
   /* shadcn mapping */
   --background: var(--surface);
@@ -356,6 +366,42 @@
 .hero-in > *:nth-child(3) { animation-delay: 120ms; }
 .hero-in > *:nth-child(4) { animation-delay: 180ms; }
 .hero-in > *:nth-child(5) { animation-delay: 240ms; }
+
+/* ── Design versions /v1, /v2, /v3 ── */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@utility page-in {
+  animation: page-in 0.3s ease-out;
+}
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+@utility bg-dots {
+  background-image: radial-gradient(var(--grid-line) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+/* Cursor-follow glow: --mx/--my are set by components/v2/glow.tsx */
+@utility glow {
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%);
+}
+/* Native range input with a 44px touch area */
+@utility plan-range {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+  &::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: var(--accent); }
+  &::-moz-range-track { height: 6px; border-radius: 99px; background: var(--accent); }
+  &::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 99px; border: 6px solid var(--primary); background: var(--background); }
+  &::-moz-range-thumb { width: 16px; height: 16px; border-radius: 99px; border: 6px solid var(--primary); background: var(--background); }
+}
+html.lenis { scroll-behavior: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

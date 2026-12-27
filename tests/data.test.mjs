@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { hostingPlans, sharedPlans, dedicatedPlans } from "../lib/data/plans.ts";
+import { addOns } from "../lib/data/addons.ts";
+import { parseDomain } from "../lib/domain.ts";
+
+// Typed out separately from lib/data, straight from the approved brief.
+const HOSTING = `Hosting Basic|2GB SSD Storage|৳2,300|512 MB|
+Hosting Basic|5 GB SSD Storage|৳4,000|1 GB|*
+Hosting Basic|10 GB SSD Storage|৳6,400|1 GB|
+Hosting Standard|15 GB SSD Storage|৳8,000|1.5 GB|*
+Hosting Standard|20 GB SSD Storage|৳9,600|2 GB|
+Hosting Business|Easy 25 GB|৳15,083|2.5 GB|
+Hosting Business|Easy 50 GB|৳30,344|5 GB|*
+Hosting Business|Easy 80GB|৳47,734|8 GB|
+Hosting Enterprise|Easy 160 GB|৳97,065|8 GB|*
+Hosting Enterprise|Easy 320 GB|৳1,90,939|8 GB|`;
+const VPS = `Shared 1 GB|Basic|৳1,255|1GB|1|25GB|1TB|
+Shared 2 GB|Small Business|৳2,619|2GB|1|50GB|2TB|*
+Shared 4 GB|Pro|৳4,959|4GB|2|80GB|4TB|
+Shared 8 GB|Prime|৳9,638|8GB|4|160GB|5TB|
+Shared 16 GB|Advanced|৳18,996|16GB|6|320GB|8TB|
+Dedicated 4 GB|Basic|৳6,383|4GB|2|80GB|4TB|
+Dedicated 8 GB|Standard|৳14,317|8GB|4|160GB|5TB|*
+Dedicated 16 GB|Advanced|৳28,355|16GB|8|320GB|6TB|
+Dedicated 32 GB|Pro|৳56,429|32GB|16|640GB|7TB|
+Dedicated 64 GB|Enterprise|৳1,12,579|64GB|32|1280GB|8TB|
+Dedicated 96 GB|Elite|৳1,68,728|96GB|48|1920GB|9TB|
+Dedicated 128 GB|Ultimate|৳2,24,877|128GB|50|2500GB|10TB|`;
+
+test("hosting plans match the brief", () => {
+  const got = hostingPlans.map((p) => [p.tier, p.label, p.price, p.specs[1].value, p.popular ? "*" : ""].join("|"));
+  assert.deepEqual(got, HOSTING.split("\n"));
+  for (const p of hostingPlans) {
+    assert.equal(p.period, "Year");
+    for (const f of ["Free Basic SSL Certificate", "Unlimited Bandwidth", "CloudLinux OS", "99.9% Uptime Guarantee by SLA"]) assert.ok(p.included.includes(f));
+  }
+});
+
+test("VPS plans match the brief", () => {
+  const all = [...sharedPlans, ...dedicatedPlans];
+  assert.deepEqual(all.map((p) => [p.label, p.tier, p.price, ...p.specs.map((s) => s.value), p.popular ? "*" : ""].join("|")), VPS.split("\n"));
+  assert.ok(all.every((p) => p.period === "monthly"));
+});
+
+test("add-ons match the brief", () => {
+  assert.ok(addOns.every((a) => a.shared === "Call for Updated Price"));
+  assert.deepEqual(addOns.map((a) => a.dedicated), ["৳156", "৳310", "৳774", "৳1,547", "৳2,320", "৳3,401", "৳4,640"]);
+});
+
+test("domain parsing", () => {
+  const ok = (raw, want) => assert.equal(parseDomain(raw, ".com").domain, want, raw);
+  ok("mybrand", "mybrand.com");
+  ok(" HTTPS://www.MyBrand.com.bd/shop?x=1 ", "mybrand.com.bd");
+  ok("my-brand.net", "my-brand.net");
+  ok("a", "a.com");
+  ok("x".repeat(63), `${"x".repeat(63)}.com`);
+  for (const bad of ["", "   ", "my brand", "-brand", "brand-", "my_brand", "brand.", "x".repeat(64), "brand.c", "a.b.c.d", "<script>"]) {
+    if (bad === "brand.") ok(bad, "brand.com");
+    else assert.ok("error" in parseDomain(bad, ".com"), bad);
+  }
+});
