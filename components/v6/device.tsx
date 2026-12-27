@@ -1,17 +1,14 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import { usePalette } from "@/components/shared/three/palette";
 import { damp } from "@/components/shared/three/parts";
-import { SCREEN } from "./device-size";
+import { INSET, PX, SCREEN, W } from "./device-size";
+import { Laptop, Monitor } from "./models";
 
-const W = 3; // screen width in 3D units
-const H = (W * SCREEN.height) / SCREEN.width;
-const HINGE = -1.1;
-const LID = H / 2 + 0.1; // height of the screen centre above the hinge
 
 /** Where the device is, in pixels from the centre of the stage, and how it is turned. */
 export type Pose = {
@@ -49,117 +46,8 @@ function Lights() {
   );
 }
 
-/** Flat plate with round corners and soft edges, like a milled aluminium case. Lies in X and Y, `t` thick. */
-function Slab({ w, h, t, r, children, ...mesh }: { w: number; h: number; t: number; r: number; children: React.ReactNode } & React.ComponentProps<"mesh">) {
-  const geometry = useMemo(() => {
-    const b = Math.min(t * 0.4, 0.035);
-    const x = w / 2 - b;
-    const y = h / 2 - b;
-    const c = r - b;
-    const s = new THREE.Shape();
-    s.moveTo(-x + c, -y);
-    s.lineTo(x - c, -y).absarc(x - c, -y + c, c, -Math.PI / 2, 0, false);
-    s.lineTo(x, y - c).absarc(x - c, y - c, c, 0, Math.PI / 2, false);
-    s.lineTo(-x + c, y).absarc(-x + c, y - c, c, Math.PI / 2, Math.PI, false);
-    s.lineTo(-x, -y + c).absarc(-x + c, -y + c, c, Math.PI, Math.PI * 1.5, false);
-    const g = new THREE.ExtrudeGeometry(s, { depth: t - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 5, curveSegments: 14 });
-    return g.translate(0, 0, b - t / 2);
-  }, [w, h, t, r]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  return <mesh geometry={geometry} {...mesh}>{children}</mesh>;
-}
-
-const ROWS = 5;
-const COLS = 14;
-
-function Keys() {
-  const c = usePalette();
-  const mesh = useRef<THREE.InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const m = new THREE.Matrix4();
-    for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) mesh.current!.setMatrixAt(r * COLS + k, m.makeTranslation((k - (COLS - 1) / 2) * 0.19, 0, r * 0.18));
-    mesh.current!.instanceMatrix.needsUpdate = true;
-  }, []);
-  return <instancedMesh ref={mesh} args={[undefined, undefined, ROWS * COLS]} position={[0, 0.062, -0.72]}><boxGeometry args={[0.165, 0.02, 0.155]} /><meshStandardMaterial color={c.key} roughness={0.7} /></instancedMesh>;
-}
-
-/** Soft teal shadow on the ground, drawn once as a gradient. */
-function Shadow({ y, width, depth }: { y: number; width: number; depth: number }) {
-  const c = usePalette();
-  const texture = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 128;
-    const ctx = canvas.getContext("2d")!;
-    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, "white");
-    g.addColorStop(0.45, "rgb(255 255 255 / 0.45)");
-    g.addColorStop(1, "transparent");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(canvas);
-  }, []);
-  useEffect(() => () => texture.dispose(), [texture]);
-  return <mesh position-y={y} rotation-x={-Math.PI / 2} renderOrder={-1}><planeGeometry args={[width, depth]} /><meshBasicMaterial map={texture} color={c.deep} transparent opacity={0.34} depthWrite={false} /></mesh>;
-}
-
-function Bezel({ children }: { children?: React.ReactNode }) {
-  const c = usePalette();
-  return (
-    <>
-      <mesh position-z={0.036}><planeGeometry args={[W + 0.13, H + 0.13]} /><meshStandardMaterial color={c.key} roughness={0.35} /></mesh>
-      <mesh position-z={0.04}><planeGeometry args={[W, H]} /><meshBasicMaterial color={c.white} toneMapped={false} /></mesh>
-      {children}
-    </>
-  );
-}
-
-function Laptop({ pose, anchor }: { pose: () => Pose; anchor: React.RefObject<THREE.Group | null> }) {
-  const c = usePalette();
-  const lid = useRef<THREE.Group>(null);
-  const body = useRef<THREE.Group>(null);
-  useFrame(() => {
-    const open = pose().lid;
-    // Laid flat over the keys when closed. Open, it leans back just enough to face the viewer.
-    if (lid.current) lid.current.rotation.x = THREE.MathUtils.lerp(Math.PI / 2, -0.1, open);
-    // Turning point: middle of the case when closed, middle of the screen when open.
-    if (body.current) body.current.position.set(0, -(0.06 + LID) * open, -HINGE * open);
-  });
-  const metal = { roughness: 0.3, metalness: 0.7 };
-  return (
-    <group ref={body}>
-      <Slab w={W + 0.3} h={2.24} t={0.1} r={0.14} rotation-x={-Math.PI / 2}><meshStandardMaterial color={c.silver} {...metal} /></Slab>
-      <mesh position={[0, 0.052, -0.36]} rotation-x={-Math.PI / 2}><planeGeometry args={[2.78, 0.98]} /><meshStandardMaterial color={c.silverDeep} roughness={0.5} metalness={0.5} /></mesh>
-      <Keys />
-      <mesh position={[0, 0.052, 0.6]} rotation-x={-Math.PI / 2}><planeGeometry args={[1.15, 0.7]} /><meshStandardMaterial color={c.silverDeep} roughness={0.35} metalness={0.6} /></mesh>
-      <mesh position={[0, 0.02, 1.115]}><boxGeometry args={[0.5, 0.035, 0.03]} /><meshStandardMaterial color={c.silverDeep} roughness={0.5} metalness={0.6} /></mesh>
-      <mesh position={[0, 0.05, HINGE]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.045, 0.045, 2.6, 16]} /><meshStandardMaterial color={c.silverDeep} roughness={0.4} metalness={0.7} /></mesh>
-      <group ref={lid} position={[0, 0.06, HINGE]}>
-        <group position-y={LID}>
-          <Slab w={W + 0.3} h={H + 0.28} t={0.06} r={0.14}><meshStandardMaterial color={c.silver} {...metal} /></Slab>
-          <Bezel><group ref={anchor} position-z={0.045} /></Bezel>
-        </group>
-      </group>
-      <Shadow y={-0.32} width={5.2} depth={3.8} />
-    </group>
-  );
-}
-
-function Monitor({ anchor }: { anchor: React.RefObject<THREE.Group | null> }) {
-  const c = usePalette();
-  const metal = { roughness: 0.3, metalness: 0.7 };
-  return (
-    <group>
-      <Slab w={W + 0.24} h={H + 0.42} t={0.1} r={0.12} position={[0, -0.09, -0.03]}><meshStandardMaterial color={c.silver} {...metal} /></Slab>
-      <Bezel><group ref={anchor} position-z={0.045} /></Bezel>
-      <Slab w={0.7} h={0.95} t={0.08} r={0.05} position={[0, -1.4, -0.3]} rotation-x={0.2}><meshStandardMaterial color={c.silver} {...metal} /></Slab>
-      <Slab w={1.35} h={0.95} t={0.06} r={0.12} position={[0, -1.8, -0.05]} rotation-x={-Math.PI / 2}><meshStandardMaterial color={c.silver} {...metal} /></Slab>
-      <Shadow y={-1.84} width={3.4} depth={2.2} />
-    </group>
-  );
-}
-
 /* Five panes of mint glass: two each side, one in front of the keys. */
-const panes = [[-2.35, 0.55, -0.7, 0.62], [-2.05, -0.55, -0.35, 0.46], [0, -0.98, 2.5, 0.3], [2.05, -0.55, -0.35, 0.46], [2.35, 0.55, -0.7, 0.62]];
+const panes = [[-2.2, 0.36, -0.7, 0.5], [-2.02, -0.62, -0.35, 0.38], [0, -0.98, 2.5, 0.28], [2.02, -0.62, -0.35, 0.38], [2.2, 0.36, -0.7, 0.5]];
 
 function Shields({ pose }: { pose: () => Pose }) {
   const c = usePalette();
@@ -201,7 +89,6 @@ function Shields({ pose }: { pose: () => Pose }) {
 }
 
 const e = (n: number) => (Math.abs(n) < 1e-10 ? 0 : n);
-const PX = SCREEN.width / W;
 const cameraCss = (m: THREE.Matrix4) => `matrix3d(${m.elements.map((n, i) => e(i % 4 === 1 ? -n : n)).join()})`;
 const objectCss = (m: THREE.Matrix4) => `translate(-50%,-50%) matrix3d(${m.elements.map((n, i) => e((i < 4 || (i > 7 && i < 12) ? n : i < 8 ? -n : n * PX) / PX)).join()})`;
 
@@ -231,6 +118,15 @@ function PlaceScreen({ anchor, layerRef }: { anchor: React.RefObject<THREE.Group
     outer.style.perspective = `${fov}px`;
     world.style.transform = `translateZ(${fov}px)${cameraCss(camera.matrixWorldInverse)}translate(${size.width / 2}px,${size.height / 2}px)`;
     screen.style.transform = objectCss(a.matrixWorld);
+    // Seen from the side, the glass frame in front hides a sliver of the screen. The HTML is cut by the same amount.
+    const m = a.matrixWorld.elements;
+    const side = (i: number) => (tmp.at.x * m[i] + tmp.at.y * m[i + 1] + tmp.at.z * m[i + 2]) / Math.hypot(m[i], m[i + 1], m[i + 2]);
+    const x = (side(0) / Math.max(facing, 0.2)) * INSET * PX;
+    const y = (side(4) / Math.max(facing, 0.2)) * INSET * PX;
+    const cut = (n: number) => `${Math.max(n, 0).toFixed(2)}px`;
+    screen.style.clipPath = `inset(${cut(-y)} ${cut(-x)} ${cut(y)} ${cut(x)} round ${SCREEN.radius}px)`;
+    // The reflection slides across the glass as the device turns.
+    screen.style.setProperty("--glare", `${(side(0) * 60).toFixed(2)}%`);
   });
   return null;
 }

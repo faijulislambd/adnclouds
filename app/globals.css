@@ -143,7 +143,8 @@
   /* Version 6 laptop */
   --silver: #e3e8e8;
   --silver-deep: #b9c5c4;
-  --key: #37494d;
+  --key: #2c3133;
+  --bezel: #0b0f10;
 
   /* shadcn mapping */
   --background: var(--surface);

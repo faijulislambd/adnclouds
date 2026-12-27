@@ -36,6 +36,7 @@ npm run build
 - `lib/plan-store.ts`: everything a visitor picks (slider positions, plan, compare list, domain, SSL), saved in their browser.
 - `lib/version.ts`: `versionHref("v2", "/pricing")` builds every link inside a version. Do not write `/v2/...` by hand.
 - `lib/data/images.ts` and `components/shared/floating-image.tsx`: the 3D illustrations and their motion. PNG originals are in `public/3D/src`.
+- `components/v6/models.tsx`: the 3D laptop and monitor. Their shared sizes (screen, bezel, corner radius) are in `components/v6/device-size.ts`. The logo on the lid is `public/brand/adn-mark.svg`.
 - `components/v6/screens.tsx`: the interfaces on the Version 6 laptop. Phones, reduced motion and "Simple view" show the same components as a normal page. The laptop positions for each chapter are in `components/v6/poses.ts`.
 - `components/v1` to `v6`: each version's own design.
 

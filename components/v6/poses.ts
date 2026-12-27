@@ -12,28 +12,39 @@ export const LAST = chapters.length - 1;
 
 type Size = { width: number; height: number };
 const HEADER = 72;
-
-/** Widest screen that fits under the header. On short windows the keys may slip behind the chapter links. */
-const roomy = ({ width, height }: Size) => Math.min(width * 0.62, (height - HEADER - 8) / 0.76);
+/** Kept free on the right for the chapter list. */
+const RAIL = 112;
 const rad = (deg: number) => (deg * Math.PI) / 180;
+
+/* The open laptop measured from the centre of its screen, as a share of the screen's width. */
+const ABOVE = 0.355; // to the top of the lid
+const BELOW = 0.53; // to the front edge of the base
+const HALF = 0.56; // to either side, with a little air
+
+/** Font size of the centred headlines: the same clamp as in copy.tsx. */
+const headline = (s: Size) => Math.min(Math.max(48, Math.min(s.width * 0.068, s.height * 0.125)), 124);
 
 /** Rest points per chapter, plus the moves between them. `at` is the story position: 0 intro, 5 launch. */
 function keys(s: Size): { at: number; until?: number; pose: Pose }[] {
-  const big = roomy(s);
-  const side = s.width / 2 - big * 0.55 - 24;
-  const top = HEADER + 8 + big * 0.365 - s.height / 2;
-  const small = Math.min(big * 0.84, s.width * 0.52, (s.height * 0.8 - HEADER - 76) / 0.655);
-  const low = s.height * 0.2 + HEADER + small * 0.335 - s.height / 2;
-  const base: Pose = { width: big, x: 0, y: top, yaw: 0, pitch: 0.1, lid: 1, shields: 0 };
+  const place = (lidTop: number, widest: number) => {
+    const width = Math.min(widest, (s.height - 14 - lidTop) / (ABOVE + BELOW));
+    return { width, y: lidTop + width * ABOVE - s.height / 2 };
+  };
+  const big = place(HEADER + 14, s.width * 0.6);
+  // Behind the lid go only the tails of letters such as y and p.
+  const small = place(96 + headline(s) * 0.93, s.width * 0.52);
+  const right = s.width / 2 - RAIL - big.width * HALF;
+  const left = 20 + big.width * HALF - s.width / 2;
+  const base: Pose = { ...big, x: 0, yaw: 0, pitch: 0.1, lid: 1, shields: 0 };
   return [
     { at: 0, until: 0.22, pose: { ...base, ...closed(s), yaw: rad(-20), pitch: 0.5, lid: 0 } },
-    { at: 0.72, until: 1.28, pose: { ...base, width: small, y: low } },
-    { at: 1.58, pose: { ...base, x: side * 0.7, yaw: rad(-35), width: big * 0.92 } },
-    { at: 1.76, until: 2.24, pose: { ...base, x: side, yaw: rad(-9) } },
-    { at: 2.5, until: 2.58, pose: { ...base, x: -side * 1.1, yaw: rad(88), width: big * 0.9 } },
-    { at: 2.8, until: 3.24, pose: { ...base, x: -side, yaw: rad(5) } },
-    { at: 3.74, until: 4.26, pose: { ...base, width: small * 1.02, y: low, shields: 1 } },
-    { at: 4.74, until: 5, pose: { ...base, width: small * 0.98, y: low } },
+    { at: 0.72, until: 1.28, pose: { ...base, ...small } },
+    { at: 1.58, pose: { ...base, x: right * 0.7, yaw: rad(-35), width: big.width * 0.92 } },
+    { at: 1.76, until: 2.24, pose: { ...base, x: right, yaw: rad(-9) } },
+    { at: 2.5, until: 2.58, pose: { ...base, x: left - s.width * 0.05, yaw: rad(88), width: big.width * 0.9 } },
+    { at: 2.8, until: 3.24, pose: { ...base, x: left, yaw: rad(5) } },
+    { at: 3.74, until: 4.26, pose: { ...base, ...small, x: -s.width * 0.035, shields: 1 } },
+    { at: 4.74, until: 5, pose: { ...base, ...small, x: -s.width * 0.05 } },
   ];
 }
 

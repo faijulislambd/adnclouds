@@ -21,6 +21,9 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const screens = [null, NameScreen, HostingScreen, VpsScreen, SecurityScreen, LaunchScreen];
 
+/** Chapter list down the right edge, clear of the laptop. */
+const railButton = "flex min-h-11 w-full items-center justify-end border-r-2 border-border pr-3 text-right text-sm leading-tight font-medium text-ink-body transition-colors hover:text-foreground aria-[current]:border-primary aria-[current]:font-semibold aria-[current]:text-foreground";
+
 /** The scroll story: one sticky stage. Scrolling sets a single number, and everything on stage follows it. */
 export default function Stage() {
   const track = useRef<HTMLDivElement>(null);
@@ -91,10 +94,10 @@ export default function Stage() {
           <SceneBoundary><Device kind="laptop" pose={(size, time) => storyPose(story.current.c, size, time)} layer={layer} events={stage} active={inView && visible} onReady={() => setReady(true)} /></SceneBoundary>
         </div>
         {/* Before the screen, so Tab goes from a chapter straight into its controls. */}
-        <nav aria-label="Chapters" className={cn("absolute bottom-4 left-6 z-20", process.env.NODE_ENV === "development" && "left-18" /* clear of the Next.js badge */)}>
-          <ol className="flex items-center rounded-full border border-border bg-background/90 px-1.5 shadow-raised">
-            {chapters.map((c, i) => <li key={c.id}><button type="button" aria-current={i === chapter ? "step" : undefined} onClick={() => go.current(i)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm font-medium text-ink-body transition-colors hover:text-foreground aria-[current]:font-semibold aria-[current]:text-foreground aria-[current]:underline aria-[current]:decoration-primary aria-[current]:decoration-2 aria-[current]:underline-offset-6">{c.label}</button></li>)}
-            <li className="ml-1 border-l border-border pl-1"><button type="button" onClick={() => { window.scrollTo({ top: 0 }); setSimpleView(true); }} className="min-h-11 rounded-full px-3 text-sm font-medium text-ink-body hover:text-foreground">Simple view</button></li>
+        <nav aria-label="Chapters" className="absolute top-1/2 right-3 z-20 -translate-y-1/2">
+          <ol className="flex w-[92px] flex-col">
+            {chapters.map((c, i) => <li key={c.id}><button type="button" aria-current={i === chapter ? "step" : undefined} onClick={() => go.current(i)} className={railButton}>{c.label}</button></li>)}
+            <li className="mt-2 border-t border-border pt-2"><button type="button" onClick={() => { window.scrollTo({ top: 0 }); setSimpleView(true); }} className={railButton}>Simple view</button></li>
           </ol>
         </nav>
         <ScreenLayer ref={layer} ready={ready}>

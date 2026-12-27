@@ -12,15 +12,15 @@ import { Still } from "./wash";
 /* Words shared by the laptop story and the page without 3D, so both always say the same. */
 
 export const display = "font-heading font-semibold tracking-[-0.045em] text-balance text-teal-900";
-const across = cn(display, "text-center text-[clamp(56px,min(7.4vw,13svh),132px)] leading-[0.98] text-nowrap");
-const beside = cn(display, "max-w-[27vw] text-[clamp(52px,min(6vw,12svh),116px)] leading-[0.95] text-wrap");
+const across = cn(display, "text-center text-[clamp(48px,min(6.8vw,12.5svh),124px)] leading-[0.98] text-nowrap");
+const beside = cn(display, "max-w-[27vw] text-[clamp(48px,min(5.4vw,12svh),104px)] leading-[0.95] text-wrap");
 
 export const copy = [
-  { id: "name", title: "Start with your name.", place: "top-[88px]", type: across },
+  { id: "name", title: "Start with your name.", place: "top-[96px]", type: across },
   { id: "website", title: "A home for your website.", place: "top-[16svh]", type: beside },
-  { id: "power", title: "Power on demand.", place: "top-[16svh] left-[71vw]! px-0!", type: beside },
-  { id: "security", title: "Protected by default.", place: "top-[88px]", type: across },
-  { id: "launch", title: "Ready to power your business?", place: "top-[88px]", type: cn(across, "text-[clamp(48px,min(6.2vw,12svh),112px)] leading-[0.98]") },
+  { id: "power", title: "Power on demand.", place: "top-[16svh] left-[calc(min(67.2vw,(100svh-100px)*1.265)+40px)]! right-28! px-0!", type: cn(beside, "text-[clamp(44px,min(4.7vw,12svh),92px)] leading-[0.95]") },
+  { id: "security", title: "Protected by default.", place: "top-[96px]", type: across },
+  { id: "launch", title: "Ready to power your business?", place: "top-[96px]", type: cn(across, "text-[clamp(44px,min(5.6vw,12svh),108px)] leading-[0.98]") },
 ] as const;
 export type CopyId = (typeof copy)[number]["id"];
 
@@ -37,7 +37,7 @@ export const lead: Record<CopyId, React.ReactNode> = {
 const side: Record<CopyId, string> = {
   name: "",
   website: "bottom-[14svh] left-6 w-[230px] xl:left-10",
-  power: "right-6 bottom-[14svh] w-[230px] xl:right-10",
+  power: "right-32 bottom-[14svh] w-[230px]",
   security: "", // listed on the laptop itself
   launch: "",
 };
@@ -54,7 +54,7 @@ export function LaunchActions({ className }: { className?: string }) {
 
 /** The small text beside the laptop. */
 export function Side({ id }: { id: CopyId }) {
-  if (id === "launch") return <LaunchActions className="absolute right-6 bottom-[14svh] w-[180px] flex-col items-stretch! text-center xl:right-10 [&>a]:w-full [&>a]:justify-center" />;
+  if (id === "launch") return <LaunchActions className="absolute right-32 bottom-[14svh] w-[180px] flex-col items-stretch! text-center [&>a]:w-full [&>a]:justify-center" />;
   if (!side[id]) return null;
   return <p className={cn("absolute text-lg leading-8 text-ink-body", side[id])}>{lead[id]}</p>;
 }

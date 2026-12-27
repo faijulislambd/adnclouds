@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useThree } from "@react-three/fiber";
 
-const tokens = { bg: "--background", glow: "--brand-green", soft: "--mint-tint", body: "--surface-raised", deep: "--teal-900", mid: "--teal-800", ink: "--ink", rail: "--adn-rail", white: "--color-on-dark", silver: "--silver", silverDeep: "--silver-deep", key: "--key" };
+const tokens = { bg: "--background", glow: "--brand-green", soft: "--mint-tint", body: "--surface-raised", deep: "--teal-900", mid: "--teal-800", ink: "--ink", rail: "--adn-rail", white: "--color-on-dark", silver: "--silver", silverDeep: "--silver-deep", key: "--key", bezel: "--bezel" };
 /** Used when a token is missing, for example while a dev server still serves an older stylesheet. Without it the part would turn plain white. */
-const backup: Partial<typeof tokens> = { silver: "--border", silverDeep: "--adn-rail", key: "--teal-800" };
+const backup: Partial<typeof tokens> = { silver: "--border", silverDeep: "--adn-rail", key: "--teal-800", bezel: "--ink" };
 type Palette = Record<keyof typeof tokens, string>;
 
 const read = (el: Element) => {

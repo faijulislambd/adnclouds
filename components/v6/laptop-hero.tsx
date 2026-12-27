@@ -38,9 +38,9 @@ export function LaptopHero({ screen, kind = "laptop", yaw = -14, still, title, l
   const { scrollYProgress } = useScroll({ target: box, offset: ["start start", "end start"] });
   const Screen = screens[screen];
   const pose = (size: { width: number; height: number }): Pose => {
-    const tall = kind === "monitor" ? 0.9 : 0.76;
-    const width = Math.min(size.width * 0.54, (size.height - 110) / tall);
-    return { width, x: size.width / 2 - width * 0.55 - Math.max(24, (size.width - 1360) / 2), y: 80 + width * (kind === "monitor" ? 0.35 : 0.365) - size.height / 2, yaw: ((yaw + scrollYProgress.get() * 14) * Math.PI) / 180, pitch: kind === "monitor" ? 0.03 : 0.1, lid: 1, shields: 0 };
+    const tall = kind === "monitor" ? 0.99 : 0.885;
+    const width = Math.min(size.width * 0.54, (size.height - 100) / tall);
+    return { width, x: size.width / 2 - width * 0.55 - Math.max(24, (size.width - 1360) / 2), y: 86 + width * 0.355 - size.height / 2, yaw: ((yaw + scrollYProgress.get() * 14) * Math.PI) / 180, pitch: kind === "monitor" ? 0.03 : 0.1, lid: 1, shields: 0 };
   };
   return (
     <section ref={box} data-laptop-hero data-ready={(on && ready) || undefined} className="relative overflow-clip bg-background lg:min-h-[min(100svh,860px)]">
