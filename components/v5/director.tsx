@@ -25,6 +25,10 @@ export default function Director() {
     /** Taller than the screen: hold its bottom edge, so all of it can be read before the next chapter covers it. */
     const tall = (el: HTMLElement) => el.offsetHeight > window.innerHeight - BAR + 1;
 
+    /* The wrappers are already in the page. If GSAP added its own, the chapter would be moved in the document,
+       which drops keyboard focus and replays its animations. Transforms also keep pinning out of layout shift. */
+    const pinned = (el: HTMLElement) => ({ pin: true, pinSpacer: el.parentElement!, pinType: "transform" as const });
+
     /** Holds a chapter still while the next one slides over it. */
     const cover = (id: ChapterId, next: string) => {
       const el = byId(id);
@@ -34,7 +38,7 @@ export default function Director() {
           start: () => (tall(el) ? "bottom bottom" : TOP),
           endTrigger: byId(next),
           end: TOP,
-          pin: true,
+          ...pinned(el),
           pinSpacing: false,
           scrub: true,
           invalidateOnRefresh: true,
@@ -55,7 +59,7 @@ export default function Director() {
     const slide = gsap.to(track.children, {
       x: () => -distance(),
       ease: "none",
-      scrollTrigger: { trigger: row, start: TOP, end: () => `+=${distance()}`, pin: true, scrub: true, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: row, start: TOP, end: () => `+=${distance()}`, ...pinned(row), scrub: true, invalidateOnRefresh: true },
     });
     track.style.overflowX = "clip";
     track.scrollLeft = 0;
@@ -65,7 +69,7 @@ export default function Director() {
 
     const protection = byId("protection");
     const build = gsap.timeline({
-      scrollTrigger: { trigger: protection, start: TOP, end: "+=110%", pin: true, scrub: true, onUpdate: (s) => assembled.set(Math.min(s.progress / 0.8, 1)) },
+      scrollTrigger: { trigger: protection, start: TOP, end: "+=110%", ...pinned(protection), scrub: true, onUpdate: (s) => assembled.set(Math.min(s.progress / 0.8, 1)) },
     });
     build
       .from(protection.querySelectorAll("[data-layer]"), { x: 90, opacity: 0.15, stagger: 0.25, duration: 0.5, ease: "power2.out" })
@@ -108,7 +112,8 @@ export default function Director() {
       clearTimeout(timer);
       timer = setTimeout(() => ScrollTrigger.refresh(), 150);
     });
-    [...chapters.map((c) => byId(c.id)), row].forEach((el) => heights.observe(el));
+    // GSAP fixes the height of a pinned chapter, so watch the content inside it.
+    [...chapters.map((c) => byId(c.id)), row].forEach((el) => heights.observe(el.firstElementChild!));
 
     return () => {
       clearTimeout(timer);

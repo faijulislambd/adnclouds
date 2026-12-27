@@ -163,14 +163,16 @@ export function Story() {
     <>
       {pinned && <Director />}
       <BuildLine />
-      <NameChapter />
-      <ProductsRow />
+      <div data-pin><NameChapter /></div>
+      <div data-pin><ProductsRow /></div>
+      <div data-pin>
       <Chapter id="home" n={2} heading="Your home on the web" lead="Slide to the space you need. The window shows your address." grid="lg:items-start">
         <div className="min-w-0 lg:col-start-1 lg:row-start-2"><SliderPanel product="hosting" aside={null} stacked bars={false} /></div>
         <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1"><BrowserMock domain={domain} plan={hosting} /></div>
       </Chapter>
-      <PowerChapter />
-      <ProtectionChapter />
+      </div>
+      <div data-pin><PowerChapter /></div>
+      <div data-pin><ProtectionChapter /></div>
       <section id="launch" data-chapter tabIndex={-1} aria-labelledby="launch-title" className="relative scroll-mt-[60px] bg-accent outline-none">
         <div data-inner className="mx-auto max-w-[1320px] px-5 py-16 lg:px-10 lg:py-20">
           <p className="font-heading text-lg font-semibold text-accent-foreground">Chapter 5</p>
