@@ -1,0 +1,79 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { FaqAccordion } from "@/components/shared/accordion";
+import { cta } from "@/components/shared/cta";
+import { DomainSearch } from "@/components/shared/domain-search";
+import { Price } from "@/components/shared/price";
+import { Section } from "@/components/v3/kit";
+import { PlanColumns } from "@/components/v3/plan-browser";
+import { JourneyStage } from "@/components/v3/scenes";
+import { cloudFaqs } from "@/lib/data/faq";
+import { securityLayers } from "@/lib/data/features";
+import { pageMeta } from "@/lib/data/nav";
+import { dedicatedPlans, hostingPlans, sharedPlans } from "@/lib/data/plans";
+import { SSL_PRICE } from "@/lib/data/ssl";
+
+export const metadata = pageMeta("");
+
+const products = [
+  { name: "Web Hosting", href: "/v3/hosting", body: "2 GB to 320 GB of SSD storage", plan: hostingPlans[0] },
+  { name: "Shared VPS", href: "/v3/vps", body: "Your own server, with shared CPU", plan: sharedPlans[0] },
+  { name: "Dedicated VPS", href: "/v3/vps", body: "CPU cores reserved for you", plan: dedicatedPlans[0] },
+  { name: "Domains", href: "/v3/domains", body: "Register, transfer and renew", note: "Prices on the portal" },
+  { name: "SSL", href: "/v3/ssl", body: "Sectigo and DigiCert certificates", note: SSL_PRICE },
+];
+const popular = [hostingPlans[1], hostingPlans[3], sharedPlans[1], dedicatedPlans[1]];
+
+const chapter = "container-site flex min-h-svh flex-col justify-end pb-24 lg:justify-center lg:pb-0";
+const heading = "max-w-2xl font-heading leading-[1.05] font-bold tracking-tight text-balance text-foreground";
+
+export default function Home() {
+  return (
+    <>
+      <div className="dark bg-background text-foreground scheme-dark">
+        <JourneyStage>
+          <section aria-labelledby="hero" className={chapter}>
+            <h1 id="hero" className={`${heading} text-[42px] sm:text-6xl lg:text-7xl`}>See what your business runs on.</h1>
+            <p className="text-body-lg mt-6 max-w-lg text-foreground/85">Cloud hosting, virtual servers, domains and SSL from ADN DigiNet, with every plan priced in Taka.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/v3/pricing" className={cta("solid", "rounded-none")}>See plans and prices</Link>
+              <Link href="/v3/vps" className={cta("outline", "rounded-none")}>Explore Cloud VPS</Link>
+            </div>
+          </section>
+          <section aria-labelledby="network" className={chapter}>
+            <h2 id="network" className={`${heading} text-4xl sm:text-6xl`}>Built to stay online.</h2>
+            <p className="text-body-lg mt-6 max-w-lg text-foreground/85">Strategically located data centers keep your site within reach of your customers, with Cloudflare CDN in front.</p>
+            <p className="mt-8 flex items-baseline gap-4"><span className="font-mono text-5xl font-bold text-primary sm:text-6xl">99.9%</span> <span className="max-w-40 text-foreground/85">uptime guarantee by SLA</span></p>
+          </section>
+          <section aria-labelledby="security" className={chapter}>
+            <h2 id="security" className={`${heading} text-4xl sm:text-6xl`}>Protected layer by layer.</h2>
+            <dl className="mt-8 max-w-lg">
+              {securityLayers.map((l) => <div key={l.id} className="grid grid-cols-[5.5rem_1fr] gap-4 border-t border-border py-4"><dt className="font-heading text-lg font-semibold text-primary">{l.name}</dt><dd className="text-foreground/85">{l.items.join(", ")}</dd></div>)}
+            </dl>
+          </section>
+        </JourneyStage>
+      </div>
+
+      <Section id="products" title="Start with what you need.">
+        <ul className="border-t-2 border-foreground">
+          {products.map((p) => (
+            <li key={p.name} className="border-b border-border">
+              <Link href={p.href} className="group grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-6 lg:grid-cols-[1.1fr_1fr_auto_2rem] lg:py-8">
+                <h3 className="font-heading text-2xl font-semibold transition-colors group-hover:text-primary sm:text-4xl">{p.name}</h3>
+                <span className="order-3 col-span-2 text-ink-body lg:order-none lg:col-span-1">{p.body}</span>
+                <span className="text-right text-sm text-muted-foreground">{p.plan ? <>from <Price value={p.plan.price} className="text-xl text-foreground sm:text-2xl" /> /{p.plan.period}</> : p.note}</span>
+                <ArrowRight aria-hidden className="hidden size-6 text-primary transition-transform duration-200 group-hover:translate-x-1 lg:block" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section id="popular" title="Popular plans." className="pt-0! lg:pt-0!">
+        <PlanColumns plans={popular} />
+        <Link href="/v3/pricing" className={cta("text", "mt-10")}>See all 22 plans <ArrowRight aria-hidden /></Link>
+      </Section>
+      <Section id="domain" title="Now give it a name." className="bg-muted"><DomainSearch version="v3" className="max-w-4xl" /></Section>
+      <Section id="faq" title="Before you ask."><FaqAccordion items={cloudFaqs} className="border-t-2 border-foreground" questionClassName="text-lg sm:text-2xl py-5" /></Section>
+    </>
+  );
+}

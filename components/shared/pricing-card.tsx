@@ -26,7 +26,7 @@ const looks: Record<Version, { card: string; popular: string; tile: string; badg
   },
   v3: {
     card: "rounded-none border-t-2 border-foreground bg-background pt-6 pb-2",
-    popular: "border-t-4 border-primary bg-muted px-5",
+    popular: "border-t-4 border-primary bg-muted px-5 pb-6",
     tile: "size-11 rounded-full bg-foreground text-background",
     badge: "rounded-none bg-foreground px-2.5 py-1 text-background",
     price: "text-[36px]",
