@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Phone } from "lucide-react";
 import { cta } from "@/components/shared/cta";
+import { FloatingImage } from "@/components/shared/floating-image";
 import { featureIcons, reasonIcons } from "@/components/shared/icons";
 import { PricingCard } from "@/components/shared/pricing-card";
 import { Reveal } from "@/components/site/reveal";
 import { contact } from "@/lib/data/contact";
-import { hostingFeatures, reasons } from "@/lib/data/features";
+import { hostingFeatures, reasons, securityLayers } from "@/lib/data/features";
 import type { Plan } from "@/lib/data/plans";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +31,17 @@ export function Reasons() {
         );
       })}
     </ul>
+  );
+}
+
+export function SecurityLayers() {
+  return (
+    <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <FloatingImage name="security-layers" glow sizes="(min-width: 1024px) 540px, 90vw" className="mx-auto w-full max-w-[540px]" />
+      <ol>
+        {securityLayers.map((l) => <li key={l.id} className="border-t border-border py-5 last:border-b"><h3 className="text-lg font-semibold">{l.name}</h3><p className="mt-1 text-ink-body">{l.body}</p><p className="mt-1 font-medium text-foreground">{l.items.join(", ")}</p></li>)}
+      </ol>
+    </div>
   );
 }
 

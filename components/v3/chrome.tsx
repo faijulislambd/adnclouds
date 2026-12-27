@@ -6,6 +6,7 @@ import { cta } from "@/components/shared/cta";
 import { Lockup } from "@/components/shared/lockup";
 import { MobileNav } from "@/components/shared/mobile-nav";
 import { useActiveNav } from "@/components/shared/use-active-nav";
+import { Floats } from "./floats";
 import { contact, links, offices } from "@/lib/data/contact";
 
 export function Header() {
@@ -43,8 +44,15 @@ export function Header() {
 export function Footer() {
   const nav = useActiveNav("v3");
   return (
-    <footer className="dark bg-background text-foreground scheme-dark">
-      <div className="container-site pt-16 pb-24 sm:pb-10 lg:pt-28">
+    <footer className="dark relative overflow-hidden bg-background text-foreground scheme-dark">
+      <div className="absolute inset-x-0 top-0 h-[460px]">
+        <Floats items={[
+          { name: "float-server", className: "top-[80px] right-[7%] w-[150px]", parallax: 40 },
+          { name: "float-hex", className: "top-[20px] right-[27%] w-[64px]", parallax: 16 },
+          { name: "float-ring", className: "top-[215px] right-[21%] w-[54px]", parallax: 28 },
+        ]} />
+      </div>
+      <div className="container-site relative pt-16 pb-24 sm:pb-10 lg:pt-28">
         <h2 className="max-w-4xl font-heading text-[40px] leading-[1.08] font-bold tracking-tight text-balance sm:text-6xl">Tell us what you are building.</h2>
         <p className="mt-8"><a href={contact.hotline.href} className="inline-flex min-h-11 items-center font-mono text-3xl font-bold text-primary underline-offset-8 hover:underline sm:text-5xl">{contact.hotline.label}</a></p>
         <div className="mt-16 grid gap-10 border-t border-border pt-8 text-[15px] text-foreground/80 md:grid-cols-2 lg:grid-cols-4">

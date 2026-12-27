@@ -1,5 +1,6 @@
 import { FaqAccordion } from "@/components/shared/accordion";
 import { DomainSearch } from "@/components/shared/domain-search";
+import { FloatingImage } from "@/components/shared/floating-image";
 import { Bento } from "@/components/v2/bento";
 import { Configurator } from "@/components/v2/configurator";
 import { Section } from "@/components/v2/kit";
@@ -14,6 +15,10 @@ export default function Home() {
     <>
       <section className="relative">
         <div aria-hidden className="bg-dots absolute inset-0 [mask-image:linear-gradient(to_bottom,black_30%,transparent)]" />
+        {/* Sits to the right of the centred text, so it only appears where there is room. */}
+        <div aria-hidden className="absolute inset-x-0 top-0 hidden h-[660px] overflow-hidden xl:block">
+          <FloatingImage name="hero-globe" hero parallax={40} sizes="900px" className="globe-mask absolute! top-4 left-[calc(50%+40px)] w-[900px]" />
+        </div>
         <div className="container-site relative pt-28 pb-16 text-center lg:pt-36 lg:pb-24">
           <h1 className="text-display mx-auto max-w-4xl tracking-tight text-balance">Build your server. Watch the price.</h1>
           <p className="text-body-lg mx-auto mt-5 max-w-xl text-muted-foreground">Pick the CPU, memory and system you need, and see the exact monthly cost in Taka before you order.</p>

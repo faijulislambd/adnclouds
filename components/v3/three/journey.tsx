@@ -7,13 +7,13 @@ import type { MotionValue } from "motion/react";
 import * as THREE from "three";
 import { usePalette } from "./palette";
 
-/* Stations along -z: rack at 0, network at -22, shield at -44. */
+/* Stations along -z: rack at 0, network at -22. For the security chapter the camera pulls back,
+   leaving the globe glowing far behind the shield illustration. */
 const NET = new THREE.Vector3(0, 0, -22);
-const SHIELD = new THREE.Vector3(0, 0, -44);
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
-const cameraPath = new THREE.CatmullRomCurve3([v(2.6, 1.1, 7.4), v(4.6, 1.4, 1), v(3.4, 0.8, -8), v(0.8, 0.4, -11.4), v(4.8, 1.2, -22), v(3, 0.6, -28), v(1.6, 0.5, -33.8)]);
-const lookPath = new THREE.CatmullRomCurve3([v(0, 0, 0), v(0.6, 0.2, -8), v(0, 0, -20), NET.clone(), v(1.2, 0, -34), v(0, 0, -44), SHIELD.clone()]);
+const cameraPath = new THREE.CatmullRomCurve3([v(2.6, 1.1, 7.4), v(4.6, 1.4, 1), v(3.4, 0.8, -8), v(0.8, 0.4, -11.4), v(1.4, 0.9, -8), v(1.8, 1.4, -4.5), v(2, 1.6, -2.5)]);
+const lookPath = new THREE.CatmullRomCurve3([v(0, 0, 0), v(0.6, 0.2, -8), v(0, 0, -20), NET.clone(), NET.clone(), NET.clone(), NET.clone()]);
 
 /** Holds near each chapter and travels between them. */
 function ease(p: number) {
@@ -146,39 +146,6 @@ function Network() {
   );
 }
 
-function ShieldLayers() {
-  const c = usePalette();
-  const group = useRef<THREE.Group>(null);
-  const layers = useMemo(() => {
-    const outline = (s: number) => {
-      const shape = new THREE.Shape();
-      shape.moveTo(0, 1.25 * s);
-      shape.bezierCurveTo(0.35 * s, 1 * s, 0.7 * s, 0.9 * s, 1 * s, 0.88 * s);
-      shape.bezierCurveTo(1.05 * s, 0 * s, 0.7 * s, -0.85 * s, 0, -1.25 * s);
-      shape.bezierCurveTo(-0.7 * s, -0.85 * s, -1.05 * s, 0 * s, -1 * s, 0.88 * s);
-      shape.bezierCurveTo(-0.7 * s, 0.9 * s, -0.35 * s, 1 * s, 0, 1.25 * s);
-      return shape;
-    };
-    // Outer, middle and inner layers: edge, server, data.
-    return [2, 1.45, 0.9].map((s, i) => {
-      const shape = outline(s);
-      if (i < 2) shape.holes.push(outline(s * 0.86));
-      return new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 20 });
-    });
-  }, []);
-  useLayoutEffect(() => () => layers.forEach((g) => g.dispose()), [layers]);
-  useFrame(({ clock }) => {
-    if (!group.current) return;
-    group.current.rotation.y = -0.35 + Math.sin(clock.elapsedTime * 0.4) * 0.22;
-    group.current.children.forEach((child, i) => { child.position.z = 0.75 - i * 0.6 + Math.sin(clock.elapsedTime * 0.7 + i) * 0.08; });
-  });
-  return (
-    <group ref={group} position={SHIELD}>
-      {layers.map((g, i) => <mesh key={i} geometry={g}><meshStandardMaterial color={[c.mid, c.soft, c.glow][i]} roughness={0.4} emissive={c.glow} emissiveIntensity={[0.12, 0.08, 0.35][i]} /></mesh>)}
-    </group>
-  );
-}
-
 function World({ progress }: { progress: MotionValue<number> }) {
   const c = usePalette();
   return (
@@ -191,7 +158,6 @@ function World({ progress }: { progress: MotionValue<number> }) {
       <Rack x={-2.7} live={false} />
       <Rack x={-5.4} live={false} />
       <Network />
-      <ShieldLayers />
       <Rig progress={progress} />
     </>
   );

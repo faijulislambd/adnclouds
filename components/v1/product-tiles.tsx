@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, LockKeyhole } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { FloatingImage } from "@/components/shared/floating-image";
 import { Reveal } from "@/components/site/reveal";
 import { defaultTlds } from "@/lib/data/features";
 import { hostingPlans } from "@/lib/data/plans";
@@ -39,21 +40,22 @@ export function ProductTiles() {
       <Reveal className="lg:col-span-2" delay={0.05}>
         <Link href="/v1/vps" className={cn(tile, "bg-primary text-primary-foreground")}>
           <Head dark title="Cloud VPS" body="Your own virtual server, with shared CPU or cores reserved for you." />
-          <div aria-hidden className="mt-auto grid grid-cols-4 gap-2 pt-10">
-            {Array.from({ length: 8 }, (_, i) => <span key={i} className={cn("aspect-square rounded-lg border border-primary-foreground/50", i < 4 && "bg-primary-foreground")} />)}
-          </div>
+          <FloatingImage name="vps-chip" parallax={16} sizes="240px" className="mx-auto mt-auto -mb-4 w-[220px]" />
         </Link>
       </Reveal>
       <Reveal className="lg:col-span-3" delay={0.05}>
         <Link href="/v1/domains" className={cn(tile, "border border-border bg-card text-foreground")}>
           <Head title="Domains" body="Register, transfer and renew, with local support in Bangladesh." />
-          <p aria-hidden className="mt-10 flex flex-wrap gap-x-5 gap-y-1 font-heading text-3xl font-semibold text-primary">{defaultTlds.map((t) => <span key={t}>{t}</span>)}</p>
+          <div aria-hidden className="mt-6 flex items-center justify-between gap-4">
+            <p className="grid gap-1 font-heading text-2xl font-semibold text-primary">{defaultTlds.map((t) => <span key={t}>{t}</span>)}</p>
+            <FloatingImage name="domains" glow parallax={16} sizes="250px" className="w-[180px] sm:w-[250px]" />
+          </div>
         </Link>
       </Reveal>
       <Reveal className="lg:col-span-3" delay={0.1}>
         <Link href="/v1/ssl" className={cn(tile, "border border-border bg-card text-foreground")}>
           <Head title="SSL Certificates" body="Sectigo and DigiCert certificates, installed and configured for free." />
-          <p aria-hidden className="mt-10 flex items-center gap-3 rounded-full border border-border bg-muted px-5 py-3 text-foreground"><LockKeyhole className="size-5 shrink-0 text-primary" /> <span className="truncate">https://yourbusiness.com</span></p>
+          <FloatingImage name="ssl-shield" glow parallax={16} sizes="220px" className="mx-auto mt-6 w-[200px]" />
         </Link>
       </Reveal>
     </div>

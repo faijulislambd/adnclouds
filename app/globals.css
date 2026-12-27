@@ -401,6 +401,23 @@
   &::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 99px; border: 6px solid var(--primary); background: var(--background); }
   &::-moz-range-thumb { width: 16px; height: 16px; border-radius: 99px; border: 6px solid var(--primary); background: var(--background); }
 }
+@keyframes float-idle {
+  0%, 100% { transform: translateY(8px); }
+  50% { transform: translateY(-8px); }
+}
+/* Duration (5 to 7s) and delay are set per image in FloatingImage. */
+@utility float-idle {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    animation: float-idle 6s ease-in-out infinite;
+  }
+}
+@utility mint-glow {
+  background: radial-gradient(closest-side, var(--mint-tint), transparent);
+}
+/* Fades the dark globe picture into whatever dark surface it sits on. */
+@utility globe-mask {
+  mask-image: radial-gradient(ellipse 34% 50% at 70% 46%, black 55%, transparent 100%);
+}
 html.lenis { scroll-behavior: auto; }
 
 @media (prefers-reduced-motion: reduce) {

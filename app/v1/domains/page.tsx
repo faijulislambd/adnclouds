@@ -17,7 +17,7 @@ const actions = { register: ["Register a domain", links.domainRegister], transfe
 export default function Domains() {
   return (
     <>
-      <PageIntro title="Find the name your customers will remember" lead="Search for a domain, then register it with local support in Bangladesh." />
+      <PageIntro image="domains" title="Find the name your customers will remember" lead="Search for a domain, then register it with local support in Bangladesh." />
       <section aria-label="Search for a domain" className="pb-16 lg:pb-24">
         <div className="container-site">
           <div className="rounded-[28px] border border-border bg-card p-5 shadow-raised sm:p-8"><DomainSearch version="v1" /></div>

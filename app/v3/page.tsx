@@ -4,9 +4,10 @@ import { FaqAccordion } from "@/components/shared/accordion";
 import { cta } from "@/components/shared/cta";
 import { DomainSearch } from "@/components/shared/domain-search";
 import { Price } from "@/components/shared/price";
+import { Floats } from "@/components/v3/floats";
 import { Section } from "@/components/v3/kit";
 import { PlanColumns } from "@/components/v3/plan-browser";
-import { JourneyStage } from "@/components/v3/scenes";
+import { ChapterImage, JourneyStage } from "@/components/v3/scenes";
 import { cloudFaqs } from "@/lib/data/faq";
 import { securityLayers } from "@/lib/data/features";
 import { pageMeta } from "@/lib/data/nav";
@@ -24,7 +25,8 @@ const products = [
 ];
 const popular = [hostingPlans[1], hostingPlans[3], sharedPlans[1], dedicatedPlans[1]];
 
-const chapter = "container-site flex min-h-svh flex-col justify-end pb-24 lg:justify-center lg:pb-0";
+/* Picture above the text on small screens, beside it on wide ones. */
+const chapter = "container-site relative grid min-h-svh grid-cols-[minmax(0,1fr)] content-end gap-6 pt-20 pb-20 lg:grid-cols-[1.25fr_1fr] lg:content-center lg:items-center lg:gap-10 lg:py-20 lg:[&>:first-child]:order-last";
 const heading = "max-w-2xl font-heading leading-[1.05] font-bold tracking-tight text-balance text-foreground";
 
 export default function Home() {
@@ -32,24 +34,41 @@ export default function Home() {
     <>
       <div className="dark bg-background text-foreground scheme-dark">
         <JourneyStage>
+          <div className="absolute inset-x-0 top-0 h-svh">
+            <Floats items={[
+              { name: "float-cloud", className: "top-[13%] left-[43%] w-[92px]", parallax: 40 },
+              { name: "float-ring", className: "right-[3%] bottom-[20%] w-[64px]", parallax: 20 },
+              { name: "float-cube", className: "bottom-[7%] left-[46%] w-[58px]", parallax: 32 },
+              { name: "float-sphere", className: "top-[17%] left-[6%] w-[46px]", parallax: 12 },
+            ]} />
+          </div>
           <section aria-labelledby="hero" className={chapter}>
-            <h1 id="hero" className={`${heading} text-[42px] sm:text-6xl lg:text-7xl`}>See what your business runs on.</h1>
-            <p className="text-body-lg mt-6 max-w-lg text-foreground/85">Cloud hosting, virtual servers, domains and SSL from ADN DigiNet, with every plan priced in Taka.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/v3/pricing" className={cta("solid", "rounded-none")}>See plans and prices</Link>
-              <Link href="/v3/vps" className={cta("outline", "rounded-none")}>Explore Cloud VPS</Link>
+            <ChapterImage name="hero-rack" poster hero className="lg:scale-125" />
+            <div>
+              <h1 id="hero" className={`${heading} text-[42px] sm:text-6xl lg:text-7xl`}>See what your business runs on.</h1>
+              <p className="text-body-lg mt-6 max-w-lg text-foreground/85">Cloud hosting, virtual servers, domains and SSL from ADN DigiNet, with every plan priced in Taka.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/v3/pricing" className={cta("solid", "rounded-none")}>See plans and prices</Link>
+                <Link href="/v3/vps" className={cta("outline", "rounded-none")}>Explore Cloud VPS</Link>
+              </div>
             </div>
           </section>
           <section aria-labelledby="network" className={chapter}>
-            <h2 id="network" className={`${heading} text-4xl sm:text-6xl`}>Built to stay online.</h2>
-            <p className="text-body-lg mt-6 max-w-lg text-foreground/85">Strategically located data centers keep your site within reach of your customers, with Cloudflare CDN in front.</p>
-            <p className="mt-8 flex items-baseline gap-4"><span className="font-mono text-5xl font-bold text-primary sm:text-6xl">99.9%</span> <span className="max-w-40 text-foreground/85">uptime guarantee by SLA</span></p>
+            <ChapterImage name="hero-globe" poster className="globe-mask w-[58svh] max-w-none -translate-x-[20%] lg:w-[150%] lg:max-w-none lg:-translate-x-[20%]" />
+            <div>
+              <h2 id="network" className={`${heading} text-4xl sm:text-6xl`}>Built to stay online.</h2>
+              <p className="text-body-lg mt-6 max-w-lg text-foreground/85">Strategically located data centers keep your site within reach of your customers, with Cloudflare CDN in front.</p>
+              <p className="mt-8 flex items-baseline gap-4"><span className="font-mono text-5xl font-bold text-primary sm:text-6xl">99.9%</span> <span className="max-w-40 text-foreground/85">uptime guarantee by SLA</span></p>
+            </div>
           </section>
           <section aria-labelledby="security" className={chapter}>
-            <h2 id="security" className={`${heading} text-4xl sm:text-6xl`}>Protected layer by layer.</h2>
-            <dl className="mt-8 max-w-lg">
-              {securityLayers.map((l) => <div key={l.id} className="grid grid-cols-[5.5rem_1fr] gap-4 border-t border-border py-4"><dt className="font-heading text-lg font-semibold text-primary">{l.name}</dt><dd className="text-foreground/85">{l.items.join(", ")}</dd></div>)}
-            </dl>
+            <ChapterImage name="security-layers" className="w-[40svh]" />
+            <div>
+              <h2 id="security" className={`${heading} text-4xl sm:text-6xl`}>Protected layer by layer.</h2>
+              <dl className="mt-8 max-w-lg">
+                {securityLayers.map((l) => <div key={l.id} className="grid grid-cols-[5.5rem_1fr] gap-4 border-t border-border py-4"><dt className="font-heading text-lg font-semibold text-primary">{l.name}</dt><dd className="text-foreground/85">{l.items.join(", ")}</dd></div>)}
+              </dl>
+            </div>
           </section>
         </JourneyStage>
       </div>

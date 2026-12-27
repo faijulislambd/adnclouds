@@ -15,8 +15,13 @@ export default function Support() {
       <PageIntro
         title="Talk to someone who knows the servers"
         lead="Call, email or visit. For quick questions, the answers are below."
-        aside={<ul className="border-t-2 border-foreground">{channels.map((c) => <li key={c.name} className="border-b border-border"><a href={c.href} className="flex min-h-18 items-center gap-4 hover:text-primary"><c.icon aria-hidden className="size-5 shrink-0 text-primary" /><span><span className="block text-sm text-muted-foreground">{c.name}</span><span className="block font-heading text-lg font-semibold">{c.label}</span></span></a></li>)}</ul>}
+        image="support-headset"
       />
+      <section aria-label="Contact details" className="pb-16 lg:pb-24">
+        <ul className="container-site grid gap-4 md:grid-cols-3">
+          {channels.map((c) => <li key={c.name}><a href={c.href} className="flex min-h-22 items-center gap-4 rounded-3xl border border-border bg-card px-6 transition-colors hover:border-primary"><c.icon aria-hidden className="size-5 shrink-0 text-primary" /><span className="min-w-0"><span className="block text-sm text-muted-foreground">{c.name}</span><span className="block font-heading text-lg font-semibold break-words">{c.label}</span></span></a></li>)}
+        </ul>
+      </section>
       <Section id="cloud-faq" muted title="Cloud questions"><TwoPaneFaq items={cloudFaqs} /></Section>
       <Section id="domain-faq" title="Domain questions"><TwoPaneFaq items={domainFaqs} /></Section>
       <Section id="message" muted title="Send us a message">

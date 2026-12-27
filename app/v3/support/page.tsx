@@ -11,8 +11,8 @@ const question = "text-lg sm:text-xl py-5";
 export default function Support() {
   return (
     <>
-      <Band title="People behind the machines." lead="Call or write to our support team in Bangladesh.">
-        <ul className="grid border-t border-border md:grid-cols-3">{Object.values(contact).map((c) => <li key={c.href} className="border-b border-border"><a href={c.href} className="flex min-h-20 items-center font-mono text-xl font-bold text-foreground hover:text-primary">{c.label}</a></li>)}</ul>
+      <Band image="support-headset" title="People behind the machines." lead="Call or write to our support team in Bangladesh.">
+        <ul className="grid border-t border-border ">{Object.values(contact).map((c) => <li key={c.href} className="border-b border-border"><a href={c.href} className="flex min-h-20 items-center font-mono text-xl font-bold text-foreground hover:text-primary">{c.label}</a></li>)}</ul>
       </Band>
       <Section id="message" title="Write to us.">
         <div className="grid gap-14 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
