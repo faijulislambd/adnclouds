@@ -19,7 +19,7 @@ export function Header() {
     <header className="dark fixed inset-x-0 top-0 z-40 scheme-dark">
       <motion.div aria-hidden style={{ opacity: backdrop }} className="absolute inset-0 bg-background" />
       <div className="relative flex h-18 items-center justify-between gap-6 px-5 lg:px-10">
-        <Link href={versionHref("v3")} aria-label="ADN Cloud home" className="flex min-h-11 items-center"><Lockup className="text-xl" /></Link>
+        <Link href={versionHref("v3")} className="flex min-h-11 items-center"><Lockup /><span className="sr-only"> home</span></Link>
         <nav aria-label="Primary" className="ml-auto hidden lg:block">
           <ul className="flex gap-7">
             {nav.map((n) => (
@@ -62,6 +62,7 @@ export function Footer() {
           {offices.map((o) => <address key={o.name} className="not-italic"><span className="mb-1 block font-semibold text-foreground">{o.name}</span>{o.address}</address>)}
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-x-6 text-sm text-muted-foreground">
+          <Link href={versionHref("v3")} className="inline-flex min-h-11 items-center"><Lockup /><span className="sr-only"> home</span></Link>
           <p className="mr-auto">© 2026 ADN DigiNet</p>
           {[["Privacy", links.privacy], ["Refund Policy", links.refund], ["Terms", links.terms]].map(([l, h]) => <a key={l} href={h} className="inline-flex min-h-11 items-center hover:text-foreground">{l}</a>)}
         </div>

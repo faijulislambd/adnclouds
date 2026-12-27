@@ -15,7 +15,7 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-3 z-40 px-3 lg:top-5">
       <div className="mx-auto flex h-15 max-w-[1080px] items-center justify-between gap-3 rounded-full border border-border bg-background/95 pr-2 pl-5 shadow-raised">
-        <Link href={versionHref("v1")} aria-label="ADN Cloud home" className="flex min-h-11 items-center rounded-lg"><Lockup /></Link>
+        <Link href={versionHref("v1")} className="flex min-h-11 items-center rounded-lg"><Lockup /><span className="sr-only"> home</span></Link>
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex">
             {nav.map((n) => (
@@ -44,7 +44,7 @@ export function Footer() {
     <footer className="border-t border-border bg-background">
       <div className="container-site grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.6fr]">
         <div>
-          <Lockup />
+          <Link href={versionHref("v1")} className="inline-flex min-h-11 items-center"><Lockup /><span className="sr-only"> home</span></Link>
           <p className="mt-4 max-w-60 text-sm text-ink-body">Cloud hosting, VPS, domains and SSL by ADN DigiNet, Bangladesh.</p>
         </div>
         <nav aria-label="Footer">

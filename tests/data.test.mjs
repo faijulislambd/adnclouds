@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { hostingPlans, sharedPlans, dedicatedPlans, products, popularIndex, planSize } from "../lib/data/plans.ts";
 import { addOns, storageSteps } from "../lib/data/addons.ts";
 import { parseDomain } from "../lib/domain.ts";
@@ -75,4 +76,11 @@ test("every plan links to its own product in the portal", () => {
   assert.deepEqual(ids("hosting"), [83, 85, 308, 309, 310, 180, 181, 182, 183, 184]);
   assert.deepEqual(ids("shared"), [187, 188, 189, 191, 198]);
   assert.deepEqual(ids("dedicated"), [190, 192, 193, 194, 195, 196, 197]);
+});
+
+test("the light logo differs from ADN's file only in the grey wordmark colour", () => {
+  const [logo, light] = ["adn-logo", "adn-logo-light"].map((n) => readFileSync(new URL(`../public/brand/${n}.svg`, import.meta.url), "utf8"));
+  assert.equal(light.replace(/<!--.*?-->/s, "").replaceAll('fill="#FFFFFF"', 'fill="#4D4D4F"'), logo);
+  assert.equal(light.match(/#01974D/g).length, logo.match(/#01974D/g).length);
+  assert.ok(!light.includes('fill="#4D4D4F"'));
 });

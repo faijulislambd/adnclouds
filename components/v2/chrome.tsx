@@ -15,7 +15,7 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-border bg-background/95">
       <div className="container-site flex h-16 items-center gap-8">
-        <Link href={versionHref("v2")} aria-label="ADN Cloud home" className="flex min-h-11 items-center"><Lockup /></Link>
+        <Link href={versionHref("v2")} className="flex min-h-11 items-center"><Lockup /><span className="sr-only"> home</span></Link>
         <nav aria-label="Primary" className="hidden h-full lg:block">
           <ul className="flex h-full">
             {nav.map((n) => (
@@ -45,7 +45,7 @@ export function Footer() {
     <footer className="border-t border-border bg-muted">
       <div className="container-site py-14">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-          <Lockup className="text-2xl" iconClassName="size-8" />
+          <Link href={versionHref("v2")} className="inline-flex min-h-11 items-center"><Lockup /><span className="sr-only"> home</span></Link>
           <nav aria-label="Footer"><ul className="flex flex-wrap gap-x-6">{nav.map((n) => <li key={n.href}><Link href={n.href} className="inline-flex min-h-11 items-center text-[15px] text-muted-foreground hover:text-foreground">{n.label}</Link></li>)}</ul></nav>
         </div>
         <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border text-sm text-muted-foreground md:grid-cols-3">

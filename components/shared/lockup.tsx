@@ -1,12 +1,15 @@
-import { Cloud } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-/** Text wordmark. Swap for the official ADN logo file when it is supplied. */
-export function Lockup({ className, iconClassName }: { className?: string; iconClassName?: string }) {
+/** Official ADN DigiNet logo, a divider and "Cloud". The light copy shows wherever a `dark` surface surrounds it. */
+export function Lockup({ className }: { className?: string }) {
+  const logo = "h-auto w-[124px] sm:w-[136px]";
   return (
-    <span className={cn("inline-flex items-center gap-2 font-heading text-lg font-semibold tracking-tight whitespace-nowrap text-foreground", className)}>
-      <Cloud aria-hidden className={cn("size-6 text-primary", iconClassName)} strokeWidth={2.25} />
-      <span>ADN <span className="text-primary">Cloud</span></span>
+    <span className={cn("inline-flex items-center gap-2.5 whitespace-nowrap sm:gap-3", className)}>
+      <Image src="/brand/adn-logo.svg" alt="ADN DigiNet" width={236} height={33} unoptimized className={cn(logo, "dark:hidden")} />
+      <Image src="/brand/adn-logo-light.svg" alt="ADN DigiNet" width={236} height={33} unoptimized className={cn(logo, "hidden dark:block")} />
+      <span aria-hidden className="h-5 w-px bg-field-border" />
+      <span className="font-heading text-lg leading-none font-semibold text-foreground">Cloud</span>
     </span>
   );
 }
