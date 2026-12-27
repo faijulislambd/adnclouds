@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
+import { versionTitle } from "@/lib/data/nav";
 import { VersionSwitcher } from "@/components/shared/version-switcher";
 import { Footer, Header } from "@/components/v1/chrome";
+
+/** The three designs are previews: keep them out of search results until one is chosen.
+    Every page sets its own title, so this one only shows on the not-found page. */
+export const metadata: Metadata = { robots: { index: false }, title: versionTitle("v1", "Page not found") };
 
 export default function V1Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -8,7 +14,7 @@ export default function V1Layout({ children }: { children: React.ReactNode }) {
       <Header />
       <main id="main" className="flex-1">{children}</main>
       <Footer />
-      <VersionSwitcher />
+      <VersionSwitcher version="v1" />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { MobileNav } from "@/components/shared/mobile-nav";
 import { useActiveNav } from "@/components/shared/use-active-nav";
 import { Floats } from "./floats";
 import { contact, links, offices } from "@/lib/data/contact";
+import { versionHref } from "@/lib/version";
 
 export function Header() {
   const nav = useActiveNav("v3").slice(1);
@@ -18,7 +19,7 @@ export function Header() {
     <header className="dark fixed inset-x-0 top-0 z-40 scheme-dark">
       <motion.div aria-hidden style={{ opacity: backdrop }} className="absolute inset-0 bg-background" />
       <div className="relative flex h-18 items-center justify-between gap-6 px-5 lg:px-10">
-        <Link href="/v3" aria-label="ADN Cloud home" className="flex min-h-11 items-center"><Lockup className="text-xl" /></Link>
+        <Link href={versionHref("v3")} aria-label="ADN Cloud home" className="flex min-h-11 items-center"><Lockup className="text-xl" /></Link>
         <nav aria-label="Primary" className="ml-auto hidden lg:block">
           <ul className="flex gap-7">
             {nav.map((n) => (

@@ -8,7 +8,7 @@ import { PlanRails } from "@/components/v2/plan-rail";
 import { cloudFaqs } from "@/lib/data/faq";
 import { pageMeta } from "@/lib/data/nav";
 
-export const metadata = pageMeta("");
+export const metadata = pageMeta("v2", "");
 
 export default function Home() {
   return (

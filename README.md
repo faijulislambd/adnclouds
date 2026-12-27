@@ -11,6 +11,11 @@ Three complete designs of the ADN Cloud site, sharing one data layer.
 | `/original` | Previous one-page design, with its own older plan data in `lib/content` |
 
 Each version has a home page plus `hosting`, `vps`, `domains`, `ssl`, `pricing` and `support`.
+Unknown addresses such as `/v2/xyz` show that version's own 404 page.
+
+Short links work too: `/?v=2` opens `/v2`, and `/hosting?v=3` opens `/v3/hosting` (see `proxy.ts`).
+The version switcher is always shown, also in production. To remove it, delete `<VersionSwitcher />` from the three layouts.
+All version pages are `noindex` for now: remove `robots` from the chosen version's `layout.tsx` before launch.
 
 ```bash
 npm install
@@ -23,6 +28,8 @@ npm run build
 ## Where things live
 - `lib/data`: every price, plan, FAQ and contact detail for `/v1`, `/v2` and `/v3`. Edit here only, and update `tests/data.test.mjs` when a price changes.
 - `components/shared`: logic used by all versions (domain search, pricing card, plan picker).
+- `lib/version.ts`: `versionHref("v2", "/pricing")` builds every link inside a version. Do not write `/v2/...` by hand.
+- `lib/data/images.ts` and `components/shared/floating-image.tsx`: the 3D illustrations and their motion. PNG originals are in `public/3D/src`.
 - `components/v1`, `v2`, `v3`: each version's own design.
 
 ## Environment variables
@@ -32,7 +39,6 @@ Set these in `.env.local`. Never commit them.
 |---|---|
 | `WHMCS_API_URL` | WHMCS API address, for example `https://portal.adndiginet.com/includes/api.php` |
 | `WHMCS_IDENTIFIER`, `WHMCS_SECRET` | WHMCS API credentials, used on the server only |
-| `NEXT_PUBLIC_SHOW_VERSION_SWITCHER` | Set to `1` to show the version switcher in a production build |
 
 Without the WHMCS values, domain search only confirms that a name is valid and links to the portal.
 Add rate limiting to `/api/domain/check` before connecting it to WHMCS.

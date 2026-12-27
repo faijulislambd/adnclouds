@@ -7,7 +7,7 @@ import { domainFaqs } from "@/lib/data/faq";
 import { domainServices } from "@/lib/data/features";
 import { pageMeta } from "@/lib/data/nav";
 
-export const metadata = pageMeta("domains");
+export const metadata = pageMeta("v2", "domains");
 const actions = { register: ["Open the portal", links.domainRegister], transfer: ["Start a transfer", links.domainTransfer], renew: ["Log in to renew", links.login] };
 
 export default function Domains() {

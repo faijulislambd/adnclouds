@@ -8,7 +8,7 @@ import { SslBrands } from "@/components/v1/ssl-brands";
 import { pageMeta } from "@/lib/data/nav";
 import { sslHighlights, whySsl } from "@/lib/data/ssl";
 
-export const metadata = pageMeta("ssl");
+export const metadata = pageMeta("v1", "ssl");
 
 export default function Ssl() {
   return (

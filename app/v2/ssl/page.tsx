@@ -4,7 +4,7 @@ import { SslTable } from "@/components/v2/ssl-table";
 import { pageMeta } from "@/lib/data/nav";
 import { sslHighlights, whySsl } from "@/lib/data/ssl";
 
-export const metadata = pageMeta("ssl");
+export const metadata = pageMeta("v2", "ssl");
 
 export default function Ssl() {
   return (

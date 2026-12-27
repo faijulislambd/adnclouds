@@ -7,7 +7,7 @@ import { PlanSizer } from "@/components/v1/plan-sizer";
 import { pageMeta } from "@/lib/data/nav";
 import { dedicatedPlans, sharedPlans } from "@/lib/data/plans";
 
-export const metadata = pageMeta("vps");
+export const metadata = pageMeta("v1", "vps");
 
 export default function Vps() {
   return (

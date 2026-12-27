@@ -6,7 +6,7 @@ import { hostingFeatures, reasons } from "@/lib/data/features";
 import { pageMeta } from "@/lib/data/nav";
 import { hostingPlans, hostingTiers } from "@/lib/data/plans";
 
-export const metadata = pageMeta("hosting");
+export const metadata = pageMeta("v2", "hosting");
 
 export default function Hosting() {
   return (

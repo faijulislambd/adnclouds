@@ -9,6 +9,7 @@ import { contact } from "@/lib/data/contact";
 import { hostingFeatures, reasons, securityLayers } from "@/lib/data/features";
 import type { Plan } from "@/lib/data/plans";
 import { cn } from "@/lib/utils";
+import { versionHref } from "@/lib/version";
 
 export function PlanGrid({ plans, headingLevel }: { plans: Plan[]; headingLevel?: "h3" | "h4" }) {
   return (
@@ -70,7 +71,7 @@ export function TalkToUs({ title = "Not sure which plan fits?", body = "Tell us 
           <div><h2 className="text-h2 text-balance">{title}</h2><p className="text-body-lg mt-2">{body}</p></div>
           <div className="flex shrink-0 flex-wrap gap-3">
             <a href={contact.hotline.href} className={cta("solid", "rounded-full")}><Phone aria-hidden /> {contact.hotline.label}</a>
-            <Link href="/v1/support" className={cta("outline", "rounded-full")}>Contact Sales</Link>
+            <Link href={versionHref("v1", "/support")} className={cta("outline", "rounded-full")}>Contact Sales</Link>
           </div>
         </div>
       </div>

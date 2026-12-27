@@ -5,7 +5,7 @@ import { PlanRails } from "@/components/v2/plan-rail";
 import { VpsCompare } from "@/components/v2/vps-compare";
 import { pageMeta } from "@/lib/data/nav";
 
-export const metadata = pageMeta("vps");
+export const metadata = pageMeta("v2", "vps");
 
 export default function Vps() {
   return (

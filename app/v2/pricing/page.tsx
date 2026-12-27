@@ -6,8 +6,9 @@ import { PlanRail } from "@/components/v2/plan-rail";
 import { pageMeta } from "@/lib/data/nav";
 import { products, type Product } from "@/lib/data/plans";
 import { SSL_PRICE } from "@/lib/data/ssl";
+import { versionHref } from "@/lib/version";
 
-export const metadata = pageMeta("pricing");
+export const metadata = pageMeta("v2", "pricing");
 const keys = Object.keys(products) as Product[];
 
 export default function Pricing() {
@@ -18,7 +19,7 @@ export default function Pricing() {
       </PageIntro>
       {keys.map((k) => <Section key={k} id={k} title={products[k].name} lead={products[k].blurb} className="scroll-mt-16"><PlanRail plans={products[k].plans} label={products[k].name} /></Section>)}
       <Section id="addons" title="Paid add-ons" className="scroll-mt-16"><AddOnsTable look="segment" /></Section>
-      <Section id="ssl" title="SSL certificates" lead={`Sectigo and DigiCert certificates. ${SSL_PRICE}.`}><Link href="/v2/ssl" className={cta("solid", "rounded-md")}>Compare certificates</Link></Section>
+      <Section id="ssl" title="SSL certificates" lead={`Sectigo and DigiCert certificates. ${SSL_PRICE}.`}><Link href={versionHref("v2", "/ssl")} className={cta("solid", "rounded-md")}>Compare certificates</Link></Section>
     </>
   );
 }

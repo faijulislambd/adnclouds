@@ -5,7 +5,7 @@ import { PlanSizer } from "@/components/v1/plan-sizer";
 import { pageMeta } from "@/lib/data/nav";
 import { hostingPlans, hostingTiers } from "@/lib/data/plans";
 
-export const metadata = pageMeta("hosting");
+export const metadata = pageMeta("v1", "hosting");
 
 export default function Hosting() {
   return (

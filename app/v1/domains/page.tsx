@@ -9,7 +9,7 @@ import { defaultTlds, domainServices } from "@/lib/data/features";
 import { domainFaqs } from "@/lib/data/faq";
 import { pageMeta } from "@/lib/data/nav";
 
-export const metadata = pageMeta("domains");
+export const metadata = pageMeta("v1", "domains");
 
 const icons = { register: Search, transfer: ArrowLeftRight, renew: RefreshCw };
 const actions = { register: ["Register a domain", links.domainRegister], transfer: ["Transfer a domain", links.domainTransfer], renew: ["Log in to renew", links.login] };

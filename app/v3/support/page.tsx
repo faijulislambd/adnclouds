@@ -5,7 +5,7 @@ import { contact, offices } from "@/lib/data/contact";
 import { cloudFaqs, domainFaqs } from "@/lib/data/faq";
 import { pageMeta } from "@/lib/data/nav";
 
-export const metadata = pageMeta("support");
+export const metadata = pageMeta("v3", "support");
 const question = "text-lg sm:text-xl py-5";
 
 export default function Support() {

@@ -7,6 +7,7 @@ import { Lockup } from "@/components/shared/lockup";
 import { MobileNav } from "@/components/shared/mobile-nav";
 import { useActiveNav } from "@/components/shared/use-active-nav";
 import { contact, links, offices } from "@/lib/data/contact";
+import { versionHref } from "@/lib/version";
 
 export function Header() {
   const nav = useActiveNav("v1").slice(1);
@@ -14,7 +15,7 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-3 z-40 px-3 lg:top-5">
       <div className="mx-auto flex h-15 max-w-[1080px] items-center justify-between gap-3 rounded-full border border-border bg-background/95 pr-2 pl-5 shadow-raised">
-        <Link href="/v1" aria-label="ADN Cloud home" className="flex min-h-11 items-center rounded-lg"><Lockup /></Link>
+        <Link href={versionHref("v1")} aria-label="ADN Cloud home" className="flex min-h-11 items-center rounded-lg"><Lockup /></Link>
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex">
             {nav.map((n) => (

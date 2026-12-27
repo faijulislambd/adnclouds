@@ -5,7 +5,7 @@ import { ProductBrowser } from "@/components/v3/plan-browser";
 import { pageMeta } from "@/lib/data/nav";
 import { operatingSystems } from "@/lib/data/plans";
 
-export const metadata = pageMeta("vps");
+export const metadata = pageMeta("v3", "vps");
 
 const types = [
   { name: "Shared", body: "Flexible, cost-effective servers. CPU time is shared with other servers on the same host.", points: ["Cost-effective", "Flexible", "Suited to growing websites"] },

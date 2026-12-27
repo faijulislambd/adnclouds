@@ -13,15 +13,16 @@ import { securityLayers } from "@/lib/data/features";
 import { pageMeta } from "@/lib/data/nav";
 import { dedicatedPlans, hostingPlans, sharedPlans } from "@/lib/data/plans";
 import { SSL_PRICE } from "@/lib/data/ssl";
+import { versionHref } from "@/lib/version";
 
-export const metadata = pageMeta("");
+export const metadata = pageMeta("v3", "");
 
 const products = [
-  { name: "Web Hosting", href: "/v3/hosting", body: "2 GB to 320 GB of SSD storage", plan: hostingPlans[0] },
-  { name: "Shared VPS", href: "/v3/vps", body: "Your own server, with shared CPU", plan: sharedPlans[0] },
-  { name: "Dedicated VPS", href: "/v3/vps", body: "CPU cores reserved for you", plan: dedicatedPlans[0] },
-  { name: "Domains", href: "/v3/domains", body: "Register, transfer and renew", note: "Prices on the portal" },
-  { name: "SSL", href: "/v3/ssl", body: "Sectigo and DigiCert certificates", note: SSL_PRICE },
+  { name: "Web Hosting", href: versionHref("v3", "/hosting"), body: "2 GB to 320 GB of SSD storage", plan: hostingPlans[0] },
+  { name: "Shared VPS", href: versionHref("v3", "/vps"), body: "Your own server, with shared CPU", plan: sharedPlans[0] },
+  { name: "Dedicated VPS", href: versionHref("v3", "/vps"), body: "CPU cores reserved for you", plan: dedicatedPlans[0] },
+  { name: "Domains", href: versionHref("v3", "/domains"), body: "Register, transfer and renew", note: "Prices on the portal" },
+  { name: "SSL", href: versionHref("v3", "/ssl"), body: "Sectigo and DigiCert certificates", note: SSL_PRICE },
 ];
 const popular = [hostingPlans[1], hostingPlans[3], sharedPlans[1], dedicatedPlans[1]];
 
@@ -48,8 +49,8 @@ export default function Home() {
               <h1 id="hero" className={`${heading} text-[42px] sm:text-6xl lg:text-7xl`}>See what your business runs on.</h1>
               <p className="text-body-lg mt-6 max-w-lg text-foreground/85">Cloud hosting, virtual servers, domains and SSL from ADN DigiNet, with every plan priced in Taka.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/v3/pricing" className={cta("solid", "rounded-none")}>See plans and prices</Link>
-                <Link href="/v3/vps" className={cta("outline", "rounded-none")}>Explore Cloud VPS</Link>
+                <Link href={versionHref("v3", "/pricing")} className={cta("solid", "rounded-none")}>See plans and prices</Link>
+                <Link href={versionHref("v3", "/vps")} className={cta("outline", "rounded-none")}>Explore Cloud VPS</Link>
               </div>
             </div>
           </section>
@@ -89,7 +90,7 @@ export default function Home() {
       </Section>
       <Section id="popular" title="Popular plans." className="pt-0! lg:pt-0!">
         <PlanColumns plans={popular} />
-        <Link href="/v3/pricing" className={cta("text", "mt-10")}>See all 22 plans <ArrowRight aria-hidden /></Link>
+        <Link href={versionHref("v3", "/pricing")} className={cta("text", "mt-10")}>See all 22 plans <ArrowRight aria-hidden /></Link>
       </Section>
       <Section id="domain" title="Now give it a name." className="bg-muted"><DomainSearch version="v3" className="max-w-4xl" /></Section>
       <Section id="faq" title="Before you ask."><FaqAccordion items={cloudFaqs} className="border-t-2 border-foreground" questionClassName="text-lg sm:text-2xl py-5" /></Section>

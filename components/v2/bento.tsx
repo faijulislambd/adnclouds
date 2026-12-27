@@ -10,6 +10,7 @@ import { defaultTlds, securityLayers } from "@/lib/data/features";
 import { dedicatedPlans, hostingPlans, hostingTiers, sharedPlans } from "@/lib/data/plans";
 import { cn } from "@/lib/utils";
 import { Glow } from "./glow";
+import { versionHref } from "@/lib/version";
 
 const pad = "flex h-full flex-col p-6";
 const linkClass = cn(pad, "group focus-visible:outline-offset-[-3px]");
@@ -35,7 +36,7 @@ export function Bento() {
       {Tile({
         className: "sm:col-span-2 lg:row-span-2",
         children: (
-          <Link href="/v2/hosting" className={linkClass}>
+          <Link href={versionHref("v2", "/hosting")} className={linkClass}>
             <Title link>Web Hosting</Title>
             <p className="mt-1 max-w-[55%] text-muted-foreground">Ten yearly plans in four tiers.</p>
             <FloatingImage name="hosting" parallax={16} sizes="150px" className="absolute! top-1 right-12 w-[112px] sm:w-[150px]" />
@@ -58,7 +59,7 @@ export function Bento() {
       {Tile({
         className: "sm:col-span-2",
         children: (
-          <Link href="/v2/domains" className={linkClass}>
+          <Link href={versionHref("v2", "/domains")} className={linkClass}>
             <Title link>Domains</Title>
             <p className="mt-1 max-w-[58%] text-muted-foreground">Register, transfer or renew with local support.</p>
             <FloatingImage name="domains" parallax={16} sizes="190px" className={side} />
@@ -69,7 +70,7 @@ export function Bento() {
       {Tile({
         className: "sm:col-span-2",
         children: (
-          <Link href="/v2/vps" className={linkClass}>
+          <Link href={versionHref("v2", "/vps")} className={linkClass}>
             <Title link>Cloud VPS</Title>
             <p className="mt-1 max-w-[58%] text-muted-foreground">Ubuntu, CentOS or Debian, with shared or reserved CPU.</p>
             <FloatingImage name="vps-chip" parallax={16} sizes="190px" className={side} />
@@ -97,7 +98,7 @@ export function Bento() {
           </div>
         ),
       })}
-      {Tile({ children: <Link href="/v2/ssl" className={linkClass}><Title link>SSL</Title><p className="mt-1 text-muted-foreground">Sectigo and DigiCert, installed free.</p><FloatingImage name="ssl-shield" parallax={10} sizes="104px" className="mt-auto ml-auto w-[96px]" /></Link> })}
+      {Tile({ children: <Link href={versionHref("v2", "/ssl")} className={linkClass}><Title link>SSL</Title><p className="mt-1 text-muted-foreground">Sectigo and DigiCert, installed free.</p><FloatingImage name="ssl-shield" parallax={10} sizes="104px" className="mt-auto ml-auto w-[96px]" /></Link> })}
       {Tile({
         className: "sm:col-span-2",
         children: (

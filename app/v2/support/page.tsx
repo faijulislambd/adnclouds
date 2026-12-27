@@ -5,7 +5,7 @@ import { contact, offices } from "@/lib/data/contact";
 import { cloudFaqs, domainFaqs } from "@/lib/data/faq";
 import { pageMeta } from "@/lib/data/nav";
 
-export const metadata = pageMeta("support");
+export const metadata = pageMeta("v2", "support");
 const channels = [["Hotline", contact.hotline], ["Mobile", contact.mobile], ["Email", contact.email]] as const;
 
 export default function Support() {

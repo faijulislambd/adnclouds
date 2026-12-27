@@ -13,13 +13,14 @@ import { TwoPaneFaq } from "@/components/v1/two-pane-faq";
 import { cloudFaqs } from "@/lib/data/faq";
 import { pageMeta } from "@/lib/data/nav";
 import { dedicatedPlans, hostingPlans, sharedPlans } from "@/lib/data/plans";
+import { versionHref } from "@/lib/version";
 
-export const metadata = pageMeta("");
+export const metadata = pageMeta("v1", "");
 
 const starting = [
-  { name: "Web Hosting", plan: hostingPlans[0], href: "/v1/hosting" },
-  { name: "Shared VPS", plan: sharedPlans[0], href: "/v1/vps" },
-  { name: "Dedicated VPS", plan: dedicatedPlans[0], href: "/v1/vps" },
+  { name: "Web Hosting", plan: hostingPlans[0], href: versionHref("v1", "/hosting") },
+  { name: "Shared VPS", plan: sharedPlans[0], href: versionHref("v1", "/vps") },
+  { name: "Dedicated VPS", plan: dedicatedPlans[0], href: versionHref("v1", "/vps") },
 ];
 
 export default function Home() {
@@ -54,7 +55,7 @@ export default function Home() {
       <Section id="products" title="Everything your site runs on"><ProductTiles /></Section>
       <Section id="size" muted title="Slide to the size you need" lead="Each stop is a real plan with its real price.">
         <PlanSizer />
-        <Link href="/v1/pricing" className={cta("text", "mt-6")}>See every plan on one page <ArrowRight aria-hidden /></Link>
+        <Link href={versionHref("v1", "/pricing")} className={cta("text", "mt-6")}>See every plan on one page <ArrowRight aria-hidden /></Link>
       </Section>
       <Section id="cpu" title="Shared or dedicated CPU?" lead="Both give you your own virtual server. The difference is who else uses the processor."><CoreToggle /></Section>
       <Section id="why" title="Why businesses choose ADN Cloud" className="pt-0! lg:pt-0!">

@@ -6,8 +6,9 @@ import { PageIntro, Section } from "@/components/v1/kit";
 import { pageMeta } from "@/lib/data/nav";
 import { products, type Product } from "@/lib/data/plans";
 import { SSL_PRICE } from "@/lib/data/ssl";
+import { versionHref } from "@/lib/version";
 
-export const metadata = pageMeta("pricing");
+export const metadata = pageMeta("v1", "pricing");
 const keys = Object.keys(products) as Product[];
 
 export default function Pricing() {
@@ -18,7 +19,7 @@ export default function Pricing() {
         <Section key={k} id={k} muted={i % 2 === 0} title={products[k].name} lead={products[k].blurb} className="scroll-mt-16"><PlanGrid plans={products[k].plans} /></Section>
       ))}
       <Section id="addons" title="Paid add-ons" className="scroll-mt-16"><AddOnsTable look="pill" /></Section>
-      <Section id="ssl" muted title="SSL certificates" lead={`Sectigo and DigiCert certificates. ${SSL_PRICE}.`}><Link href="/v1/ssl" className={cta("solid", "rounded-full")}>Compare certificates</Link></Section>
+      <Section id="ssl" muted title="SSL certificates" lead={`Sectigo and DigiCert certificates. ${SSL_PRICE}.`}><Link href={versionHref("v1", "/ssl")} className={cta("solid", "rounded-full")}>Compare certificates</Link></Section>
       <div className="pt-16 lg:pt-24"><TalkToUs /></div>
     </>
   );

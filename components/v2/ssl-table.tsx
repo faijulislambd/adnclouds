@@ -6,6 +6,7 @@ import { cta } from "@/components/shared/cta";
 import { SlidingTabs } from "@/components/shared/sliding-tabs";
 import { SSL_PRICE, sslBrands } from "@/lib/data/ssl";
 import { Console } from "./kit";
+import { versionHref } from "@/lib/version";
 
 export function SslTable() {
   const [id, setId] = useState<(typeof sslBrands)[number]["id"]>("sectigo");
@@ -20,7 +21,7 @@ export function SslTable() {
               <h3 className="font-semibold">{t.name}</h3>
               <p className="text-muted-foreground">{t.body}</p>
               <p className="font-mono text-sm text-foreground">{SSL_PRICE}</p>
-              <Link href="/v2/support" className={cta("outline", "rounded-md")}>Contact Sales<span className="sr-only"> about {brand.name} {t.name}</span></Link>
+              <Link href={versionHref("v2", "/support")} className={cta("outline", "rounded-md")}>Contact Sales<span className="sr-only"> about {brand.name} {t.name}</span></Link>
             </li>
           ))}
         </ul>

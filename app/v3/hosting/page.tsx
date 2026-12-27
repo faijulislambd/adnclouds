@@ -5,7 +5,7 @@ import { TierBrowser } from "@/components/v3/plan-browser";
 import { hostingFeatures, reasons } from "@/lib/data/features";
 import { pageMeta } from "@/lib/data/nav";
 
-export const metadata = pageMeta("hosting");
+export const metadata = pageMeta("v3", "hosting");
 
 export default function Hosting() {
   return (
