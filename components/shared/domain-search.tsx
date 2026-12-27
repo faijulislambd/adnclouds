@@ -96,12 +96,12 @@ export function DomainSearch({ version, className, label = "Domain name", dark =
             className={cn("col-span-2 h-13 w-full min-w-0 border border-field-border px-4 text-base text-foreground placeholder:text-muted-foreground aria-invalid:border-destructive md:col-span-1", s.field)}
           />
           <Select value={tld} onValueChange={(v) => { if (v) { setTld(v); invalidate(); } }}>
-            <SelectTrigger aria-label="Domain extension" className={cn("h-13! w-full min-w-30 border-field-border px-4 text-base text-foreground", s.select)}><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Domain extension" className={cn("h-13! w-full min-w-0 border-field-border px-3.5 text-base text-foreground", s.select)}><SelectValue /></SelectTrigger>
             <SelectContent className={dark ? "dark scheme-dark" : undefined}>
               {tlds.map((t) => <SelectItem key={t} value={t} className="min-h-11 px-3">{t}</SelectItem>)}
             </SelectContent>
           </Select>
-          <button type="submit" disabled={loading} aria-busy={loading} className={cta("solid", cn("h-13 min-w-42 disabled:opacity-70", s.button))}>
+          <button type="submit" disabled={loading} aria-busy={loading} className={cta("solid", cn("h-13 min-w-40 px-4 disabled:opacity-70", s.button))}>
             {loading ? <LoaderCircle aria-hidden className="animate-spin" /> : <Search aria-hidden />}
             {loading ? "Checking…" : "Search Domain"}
           </button>

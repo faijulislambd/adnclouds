@@ -38,7 +38,7 @@ export function PricingCard({ plan, version, className, headingLevel: H = "h3" }
   const s = looks[version];
   const Icon = productIcons[plan.product];
   return (
-    <article className={cn("flex h-full flex-col text-card-foreground", s.card, plan.popular && s.popular, className)}>
+    <article className={cn("relative flex h-full flex-col text-card-foreground", s.card, plan.popular && s.popular, className)}>
       <div className="flex items-start justify-between gap-3">
         <span className={cn("inline-flex items-center justify-center", s.tile)}><Icon aria-hidden className="size-5" /></span>
         {plan.popular && <span className={cn("text-xs font-semibold", s.badge)}>Popular</span>}
