@@ -68,6 +68,13 @@
   --color-grid-line: var(--grid-line);
   --color-on-dark: #ffffff;
   --color-field-border: var(--field-border);
+  --color-on-green: var(--teal-900);
+  --color-adn-line: var(--adn-line);
+  --color-adn-teal: var(--adn-teal);
+  --color-row-a: var(--row-a);
+  --color-row-b: var(--row-b);
+  --color-check: var(--check);
+  --color-on-check: var(--on-primary);
 
   /* Radius — fixed values from the design system */
   --radius-sm: 6px;
@@ -110,6 +117,12 @@
   /* Added for /v1, /v2, /v3 */
   --grid-line: rgb(0 57 64 / 0.06);
   --field-border: #7b8a99;
+  /* ADN pricing design, from the live site */
+  --adn-line: #e5e7eb;
+  --adn-teal: #004050;
+  --row-a: #d7eee2;
+  --row-b: #eef8f3;
+  --check: #007e40;
 
   /* shadcn mapping */
   --background: var(--surface);
@@ -173,6 +186,12 @@
   /* Added for /v1, /v2, /v3 */
   --grid-line: rgb(255 255 255 / 0.07);
   --field-border: #7b8a99;
+  /* ADN pricing design in dark */
+  --adn-line: rgb(255 255 255 / 0.14);
+  --adn-teal: #0a5563;
+  --row-a: #16383b;
+  --row-b: #122d31;
+  --check: #0cc56a;
 
   /* shadcn mapping */
   --background: var(--surface);

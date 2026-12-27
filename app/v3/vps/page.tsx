@@ -1,7 +1,7 @@
-import { AddOnsTable } from "@/components/shared/addons-table";
+import { AddonsTable } from "@/components/shared/addons-table";
 import { cta } from "@/components/shared/cta";
 import { Band, Section } from "@/components/v3/kit";
-import { ProductBrowser } from "@/components/v3/plan-browser";
+import { ProductPlans } from "@/components/shared/plan-sections";
 import { pageMeta } from "@/lib/data/nav";
 import { operatingSystems } from "@/lib/data/plans";
 
@@ -22,8 +22,8 @@ export default function Vps() {
         </div>
         <p className="text-body-lg mt-12 text-ink-body">Runs {operatingSystems.join(", ")} and more. Storage expansion takes minutes, with zero data loss.</p>
       </Section>
-      <Section id="plans" title="Pick your size." className="scroll-mt-10 pt-0! lg:pt-0!"><ProductBrowser only={["shared", "dedicated"]} initial="shared" /></Section>
-      <Section id="addons" title="Add more when you need it." className="bg-muted"><AddOnsTable look="line" /></Section>
+      <Section id="plans" title="Pick your size." className="scroll-mt-10 bg-muted"><ProductPlans only={["shared", "dedicated"]} /></Section>
+      <Section id="addons" title="Add more when you need it."><AddonsTable /></Section>
     </>
   );
 }

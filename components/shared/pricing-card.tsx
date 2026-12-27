@@ -1,65 +1,55 @@
-import { CircleCheck } from "lucide-react";
+import { Check } from "lucide-react";
 import type { Plan } from "@/lib/data/plans";
-import type { Version } from "@/lib/version";
 import { cn } from "@/lib/utils";
-import { cta } from "./cta";
 import { productIcons } from "./icons";
 import { Price } from "./price";
 
-/** Same structure in every version. Only these classes differ. */
-const looks: Record<Version, { card: string; popular: string; tile: string; badge: string; price: string; button: string }> = {
-  v1: {
-    card: "rounded-3xl border border-border bg-card p-6",
-    popular: "border-2 border-primary shadow-raised",
-    tile: "size-11 rounded-xl bg-accent text-accent-foreground",
-    badge: "rounded-full bg-primary px-3 py-1 text-primary-foreground",
-    price: "text-[32px]",
-    button: "rounded-full",
-  },
-  v2: {
-    card: "rounded-lg border border-border bg-card p-6",
-    popular: "border-primary",
-    tile: "size-10 rounded-md border border-border bg-background text-primary",
-    badge: "rounded-sm border border-primary px-2 py-0.5 font-mono text-primary",
-    price: "text-[30px]",
-    button: "rounded-md",
-  },
-  v3: {
-    card: "rounded-none border-t-2 border-foreground bg-background pt-6 pb-2",
-    popular: "border-t-4 border-primary bg-muted px-5 pb-6",
-    tile: "size-11 rounded-full bg-foreground text-background",
-    badge: "rounded-none bg-foreground px-2.5 py-1 text-background",
-    price: "text-[36px]",
-    button: "rounded-none",
-  },
-};
-
-export function PricingCard({ plan, version, className, headingLevel: H = "h3" }: { plan: Plan; version: Version; className?: string; headingLevel?: "h2" | "h3" | "h4" }) {
-  const s = looks[version];
+/**
+ * ADN's pricing card, measured from adndiginet.com on 2026-12-27. Identical in every version: change it here only.
+ * The one difference from the live site is text contrast: dark teal on green fills, and strong green on white.
+ */
+export function PricingCard({ plan, className, headingLevel: H = "h3" }: { plan: Plan; className?: string; headingLevel?: "h2" | "h3" | "h4" }) {
   const Icon = productIcons[plan.product];
   return (
-    <article className={cn("relative flex h-full flex-col text-card-foreground", s.card, plan.popular && s.popular, className)}>
-      <div className="flex items-start justify-between gap-3">
-        <span className={cn("inline-flex items-center justify-center", s.tile)}><Icon aria-hidden className="size-5" /></span>
-        {plan.popular && <span className={cn("text-xs font-semibold", s.badge)}>Popular</span>}
+    <article className={cn("relative flex h-full flex-col gap-4 bg-card p-5 text-left text-card-foreground md:p-8 lg:p-10", plan.popular && "border-2 border-brand-green", className)}>
+      {plan.popular && <p className="mx-auto rounded-xl bg-brand-green px-3 py-2 font-heading text-sm font-medium text-on-green shadow-sm md:absolute md:top-5 md:right-5">Popular</p>}
+      <div className={"flex items-center gap-4 sm:gap-6"}>
+        <span className="flex size-[72px] shrink-0 items-center justify-center rounded-xl bg-accent text-primary"><Icon aria-hidden className="size-9" strokeWidth={1.5} /></span>
+        <H className="min-w-0 font-heading">
+          <span className={cn("block text-base font-normal text-muted-foreground", plan.popular && "md:pr-12")}>{plan.label}</span>
+          <span className="block text-xl leading-7 font-semibold text-foreground">{plan.tier}</span>
+        </H>
       </div>
-      <H className="mt-5">
-        <span className="block font-sans text-sm font-medium text-muted-foreground">{plan.label}</span>
-        <span className="mt-0.5 block font-heading text-xl font-semibold text-foreground">{plan.tier}</span>
-      </H>
-      <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5">
-        <Price value={plan.price} className={cn("leading-tight text-foreground", s.price)} />
-        <span className="text-sm text-muted-foreground">/{plan.period}</span>
+      <p className="mt-6 flex flex-wrap items-baseline gap-x-2 font-heading text-foreground">
+        <Price value={plan.price} brand className="text-3xl leading-tight lg:text-4xl" /> /{plan.period}
       </p>
-      <a href={plan.href} className={cta(plan.popular ? "solid" : "outline", cn("mt-5 w-full", s.button))}>
-        Get Started <span className="sr-only">with {plan.label}, {plan.tier}</span>
-      </a>
-      <p className="mt-6 text-sm font-semibold text-foreground">What&apos;s included</p>
-      <ul className="mt-3 space-y-2.5 text-sm text-foreground/85">
+      <p className="font-heading font-bold text-foreground">What&apos;s included</p>
+      <ul className="grow space-y-3 pb-2 font-heading text-base leading-6 text-foreground">
         {plan.included.map((f) => (
-          <li key={f} className="flex gap-2.5"><CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" /> {f}</li>
+          <li key={f} className="flex gap-3">
+            <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-check text-on-check"><Check className="size-3.5" strokeWidth={3} /></span>
+            {f}
+          </li>
         ))}
       </ul>
+      <a
+        href={plan.href}
+        className={cn(
+          "mt-auto flex min-h-[68px] items-center justify-center rounded-md border-2 border-brand-green px-5 text-center font-heading font-bold transition-colors duration-150 hover:border-teal-800 hover:bg-teal-800 hover:text-on-dark",
+          plan.popular ? "bg-brand-green text-on-green" : "text-primary",
+        )}
+      >
+        Get Started <span className="sr-only">with {plan.label}, {plan.tier}</span>
+      </a>
     </article>
+  );
+}
+
+/** Three cards per row on desktop, with any leftovers centred, like the live site. */
+export function PlanGrid({ plans, headingLevel }: { plans: readonly Plan[]; headingLevel?: "h3" | "h4" }) {
+  return (
+    <ul className="flex flex-wrap justify-center gap-8">
+      {plans.map((p) => <li key={p.id} className="w-full md:w-[calc(50%-1rem)] xl:w-[calc((100%-4rem)/3)]"><PricingCard plan={p} headingLevel={headingLevel} /></li>)}
+    </ul>
   );
 }

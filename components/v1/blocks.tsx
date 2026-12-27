@@ -3,21 +3,10 @@ import { Phone } from "lucide-react";
 import { cta } from "@/components/shared/cta";
 import { FloatingImage } from "@/components/shared/floating-image";
 import { featureIcons, reasonIcons } from "@/components/shared/icons";
-import { PricingCard } from "@/components/shared/pricing-card";
 import { Reveal } from "@/components/site/reveal";
 import { contact } from "@/lib/data/contact";
 import { hostingFeatures, reasons, securityLayers } from "@/lib/data/features";
-import type { Plan } from "@/lib/data/plans";
-import { cn } from "@/lib/utils";
 import { versionHref } from "@/lib/version";
-
-export function PlanGrid({ plans, headingLevel }: { plans: Plan[]; headingLevel?: "h3" | "h4" }) {
-  return (
-    <ul className={cn("grid gap-4 sm:grid-cols-2", plans.length === 7 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
-      {plans.map((p, i) => <Reveal as="li" key={p.id} delay={(i % 3) * 0.04}><PricingCard plan={p} version="v1" headingLevel={headingLevel} /></Reveal>)}
-    </ul>
-  );
-}
 
 export function Reasons() {
   return (

@@ -1,29 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import { addOns, addOnsNote, CALL_FOR_PRICE } from "@/lib/data/addons";
+import { addOns, addOnsNote, addOnTabs, CALL_FOR_PRICE } from "@/lib/data/addons";
 import { contact } from "@/lib/data/contact";
+import { PlanTabs } from "./plan-tabs";
 import { Price } from "./price";
-import { SlidingTabs } from "./sliding-tabs";
 
-/** Opens on Dedicated because that is the tab with published prices. */
-export function AddOnsTable({ look }: { look: "pill" | "segment" | "line" }) {
-  const [tab, setTab] = useState<"shared" | "dedicated">("dedicated");
+/** ADN's add-ons table, measured from the live site. Identical in every version. */
+export function AddonsTable({ initial = "shared" }: { initial?: "shared" | "dedicated" }) {
+  const [tab, setTab] = useState<"shared" | "dedicated">(initial);
   return (
-    <SlidingTabs look={look} label="Add-on type" value={tab} onChange={setTab} items={[{ value: "shared", label: "Shared add-ons" }, { value: "dedicated", label: "Dedicated add-ons" }]}>
-      <ul className="border-t border-border">
-        {addOns.map((a) => (
-          <li key={a.item} className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-border py-3">
-            <span className="text-foreground">{a.item}</span>
-            {a[tab] === CALL_FOR_PRICE ? (
-              <a href={contact.hotline.href} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">{CALL_FOR_PRICE}</a>
-            ) : (
-              <Price value={a[tab]} className="text-lg text-foreground" />
-            )}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 text-sm text-muted-foreground">{addOnsNote}</p>
-    </SlidingTabs>
+    <PlanTabs label="Add-on type" value={tab} onChange={setTab} items={addOnTabs}>
+      <p className="mx-auto max-w-3xl text-center font-heading text-base text-muted-foreground lg:text-xl">{addOnsNote}</p>
+      <table className="mt-10 w-full border-collapse border border-adn-line text-left font-heading">
+        <caption className="sr-only">{addOnTabs.find((t) => t.value === tab)!.label}</caption>
+        <thead className="bg-adn-teal text-sm text-on-dark">
+          <tr><th scope="col" className="w-1/2 px-3 py-4 font-bold sm:px-6 lg:w-[38%]">Item</th><th scope="col" className="px-3 py-4 font-bold sm:px-6">Price per Month (Items can be added from the cart)</th></tr>
+        </thead>
+        <tbody>
+          {addOns.map((a) => (
+            <tr key={a.item} className="border-t border-adn-line odd:bg-row-a even:bg-row-b">
+              <th scope="row" className="px-3 py-2.5 text-sm font-normal text-foreground/85 sm:px-6">{a.item}</th>
+              <td className="px-3 py-2.5 font-semibold text-foreground sm:px-6">
+                {a[tab] === CALL_FOR_PRICE ? <a href={contact.hotline.href} className="underline-offset-4 hover:underline">{CALL_FOR_PRICE}</a> : <Price value={a[tab]} brand />}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </PlanTabs>
   );
 }

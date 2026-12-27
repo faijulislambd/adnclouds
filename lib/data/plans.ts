@@ -1,5 +1,5 @@
 /**
- * ADN Cloud plans: the single source of truth for /v1, /v2 and /v3.
+ * ADN Cloud plans: the single source of truth for every design version.
  * Prices are display strings on purpose: South Asian grouping (৳1,90,939), never recomputed.
  */
 export const CART_URL = "https://portal.adndiginet.com/cart.php";
@@ -70,13 +70,13 @@ export const hostingPlans: Plan[] = [
   hosting("Hosting Basic", "2GB SSD Storage", 2, "৳2,300", "512 MB", 0.5, [DDOS, SEO, MIGRATION], { pid: 83 }),
   hosting("Hosting Basic", "5 GB SSD Storage", 5, "৳4,000", "1 GB", 1, [SEO, FIREWALL, LITESPEED, RESTORE], { pid: 85, popular: true }),
   hosting("Hosting Basic", "10 GB SSD Storage", 10, "৳6,400", "1 GB", 1, [SEO, FIREWALL, LITESPEED, RESTORE], { pid: 308 }),
-  hosting("Hosting Standard", "15 GB SSD Storage", 15, "৳8,000", "1.5 GB", 1.5, [PARKING, DDOS, SEO, MIGRATION], { popular: true }),
-  hosting("Hosting Standard", "20 GB SSD Storage", 20, "৳9,600", "2 GB", 2, [SEO, FIREWALL, LITESPEED, RESTORE]),
-  hosting("Hosting Business", "Easy 25 GB", 25, "৳15,083", "2.5 GB", 2.5, [PARKING, DDOS, SEO, MIGRATION]),
-  hosting("Hosting Business", "Easy 50 GB", 50, "৳30,344", "5 GB", 5, [SEO, FIREWALL, LITESPEED, RESTORE], { popular: true }),
-  hosting("Hosting Business", "Easy 80GB", 80, "৳47,734", "8 GB", 8, [SEO, FIREWALL, RESTORE]),
-  hosting("Hosting Enterprise", "Easy 160 GB", 160, "৳97,065", "8 GB", 8, [SEO, FIREWALL, RESTORE], { popular: true }),
-  hosting("Hosting Enterprise", "Easy 320 GB", 320, "৳1,90,939", "8 GB", 8, [SEO, FIREWALL, RESTORE]),
+  hosting("Hosting Standard", "15 GB SSD Storage", 15, "৳8,000", "1.5 GB", 1.5, [PARKING, DDOS, SEO, MIGRATION], { pid: 309, popular: true }),
+  hosting("Hosting Standard", "20 GB SSD Storage", 20, "৳9,600", "2 GB", 2, [SEO, FIREWALL, LITESPEED, RESTORE], { pid: 310 }),
+  hosting("Hosting Business", "Easy 25 GB", 25, "৳15,083", "2.5 GB", 2.5, [PARKING, DDOS, SEO, MIGRATION], { pid: 180 }),
+  hosting("Hosting Business", "Easy 50 GB", 50, "৳30,344", "5 GB", 5, [SEO, FIREWALL, LITESPEED, RESTORE], { pid: 181, popular: true }),
+  hosting("Hosting Business", "Easy 80GB", 80, "৳47,734", "8 GB", 8, [SEO, FIREWALL, RESTORE], { pid: 182 }),
+  hosting("Hosting Enterprise", "Easy 160 GB", 160, "৳97,065", "8 GB", 8, [SEO, FIREWALL, RESTORE], { pid: 183, popular: true }),
+  hosting("Hosting Enterprise", "Easy 320 GB", 320, "৳1,90,939", "8 GB", 8, [SEO, FIREWALL, RESTORE], { pid: 184 }),
 ];
 
 const vps = (
@@ -105,7 +105,7 @@ const vps = (
       { key: "storage", label: "Storage", value: `${storage}GB`, amount: storage },
       { key: "bandwidth", label: "Bandwidth", value: `${bandwidth}TB`, amount: bandwidth },
     ],
-    included: [`${ram}GB RAM`, `${cpu} ${cpuLabel}`, `${storage}GB Storage`, `${bandwidth}TB Bandwidth`],
+    included: [`RAM: ${ram}GB`, `${cpuLabel}: ${cpu}`, `Storage: ${storage}GB`, `Bandwidth: ${bandwidth}TB`],
   };
 };
 
@@ -118,39 +118,54 @@ export const sharedPlans: Plan[] = [
 ];
 
 export const dedicatedPlans: Plan[] = [
-  vps("dedicated", 4, "Basic", "৳6,383", 2, 80, 4),
-  vps("dedicated", 8, "Standard", "৳14,317", 4, 160, 5, { popular: true }),
-  vps("dedicated", 16, "Advanced", "৳28,355", 8, 320, 6),
-  vps("dedicated", 32, "Pro", "৳56,429", 16, 640, 7),
-  vps("dedicated", 64, "Enterprise", "৳1,12,579", 32, 1280, 8),
-  vps("dedicated", 96, "Elite", "৳1,68,728", 48, 1920, 9),
-  vps("dedicated", 128, "Ultimate", "৳2,24,877", 50, 2500, 10),
+  vps("dedicated", 4, "Basic", "৳6,383", 2, 80, 4, { pid: 190 }),
+  vps("dedicated", 8, "Standard", "৳14,317", 4, 160, 5, { pid: 192, popular: true }),
+  vps("dedicated", 16, "Advanced", "৳28,355", 8, 320, 6, { pid: 193 }),
+  vps("dedicated", 32, "Pro", "৳56,429", 16, 640, 7, { pid: 194 }),
+  vps("dedicated", 64, "Enterprise", "৳1,12,579", 32, 1280, 8, { pid: 195 }),
+  vps("dedicated", 96, "Elite", "৳1,68,728", 48, 1920, 9, { pid: 196 }),
+  vps("dedicated", 128, "Ultimate", "৳2,24,877", 50, 2500, 10, { pid: 197 }),
 ];
 
-export const products: Record<Product, { name: string; short: string; plans: Plan[]; blurb: string }> = {
+export const products: Record<Product, { name: string; short: string; plans: Plan[]; blurb: string; tagline: string }> = {
   hosting: {
     name: "Web Hosting",
     short: "Hosting",
     plans: hostingPlans,
     blurb: "Billed yearly. Every plan includes a free basic SSL certificate and unlimited bandwidth.",
+    tagline: "Billed yearly, with free basic SSL and unlimited bandwidth",
   },
   shared: {
-    name: "Cloud VPS: Shared",
+    name: "Cloud VPS – Shared",
     short: "Shared VPS",
     plans: sharedPlans,
     blurb: "Billed monthly. Flexible, cost-effective virtual servers with shared CPU.",
+    tagline: "Shared Hosting offers flexible, cost-effective solutions with reliable performance and easy management for your business needs",
   },
   dedicated: {
-    name: "Cloud VPS: Dedicated",
+    name: "Cloud VPS – Dedicated",
     short: "Dedicated VPS",
     plans: dedicatedPlans,
     blurb: "Billed monthly. High-performance resources with CPU cores reserved for you.",
+    tagline: "Cloud VPS Dedicated offers high-performance resources, full control, and unmatched scalability for your business.",
   },
 };
 
+export const productKeys = Object.keys(products) as Product[];
+export const allPlans: Plan[] = productKeys.flatMap((k) => products[k].plans);
+
+/** Where a slider starts: the product's first Popular plan. */
+export const popularIndex = (product: Product) => Math.max(products[product].plans.findIndex((p) => p.popular), 0);
+
+/** What the plan slider measures: SSD storage for hosting, RAM for VPS. */
+export const planSize = (plan: Plan) => ({ amount: plan.specs[0].amount, unit: plan.product === "hosting" ? "SSD" : "RAM" });
+
+/** "Shared 2 GB, Small Business, ৳2,619 per month" */
+export const planText = (plan: Plan) => `${plan.label}, ${plan.tier}, ${plan.price} per ${plan.period === "Year" ? "year" : "month"}`;
+
 export const operatingSystems = ["Ubuntu", "CentOS", "Debian"] as const;
 
-const byId = (id: string) => [...hostingPlans, ...sharedPlans, ...dedicatedPlans].find((p) => p.id === id)!;
+const byId = (id: string) => allPlans.find((p) => p.id === id)!;
 
 /** "What are you building?" suggestions. The pairing is our recommendation; plan data comes from above. */
 export const useCases = [

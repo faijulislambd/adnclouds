@@ -1,4 +1,4 @@
-import { AddOnsTable } from "@/components/shared/addons-table";
+import { AddonsTable } from "@/components/shared/addons-table";
 import { Configurator } from "@/components/v2/configurator";
 import { PageIntro, Section } from "@/components/v2/kit";
 import { PlanRails } from "@/components/v2/plan-rail";
@@ -13,7 +13,7 @@ export default function Vps() {
       <PageIntro title="Cloud VPS, sized by you" lead="Three choices decide your server. The price updates with each one."><h2 className="sr-only">Configure a Cloud VPS</h2><Configurator /></PageIntro>
       <Section id="compare" title="Shared or dedicated CPU?" lead="A dedicated core is a physical CPU core reserved exclusively for your hosting needs."><VpsCompare /></Section>
       <Section id="plans" title="Every VPS plan"><PlanRails only={["shared", "dedicated"]} initial="shared" /></Section>
-      <Section id="addons" title="Paid add-ons" lead="Extra storage, load balancing and cPanel accounts."><AddOnsTable look="segment" /></Section>
+      <Section id="addons" title="Paid add-ons" lead="Extra storage, load balancing and cPanel accounts."><AddonsTable /></Section>
     </>
   );
 }

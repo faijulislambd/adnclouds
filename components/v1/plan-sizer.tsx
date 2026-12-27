@@ -25,7 +25,7 @@ export function PlanSizer({ initial = "hosting", only, headingLevel }: { initial
         <div aria-hidden className="flex justify-between text-sm text-muted-foreground"><span>{plans[0].label}</span><span>{plans[plans.length - 1].label}</span></div>
         <div className="mt-10 lg:my-auto lg:pt-6"><SpecBars large={plan.specs.length < 3} plan={plan} range={plans} /></div>
       </div>
-      <div className={cn(product === "hosting" && "lg:min-h-[590px]")}><PricingCard plan={plan} version="v1" headingLevel={headingLevel} /></div>
+      <div className={cn(product === "hosting" && "lg:min-h-[590px]")}><PricingCard plan={plan} headingLevel={headingLevel} /></div>
     </div>
   );
   if (keys.length === 1) return body;

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hostingPlans, sharedPlans, dedicatedPlans } from "../lib/data/plans.ts";
-import { addOns } from "../lib/data/addons.ts";
+import { hostingPlans, sharedPlans, dedicatedPlans, products, popularIndex, planSize } from "../lib/data/plans.ts";
+import { addOns, storageSteps } from "../lib/data/addons.ts";
 import { parseDomain } from "../lib/domain.ts";
 
 // Typed out separately from lib/data, straight from the approved brief.
@@ -59,4 +59,20 @@ test("domain parsing", () => {
     if (bad === "brand.") ok(bad, "brand.com");
     else assert.ok("error" in parseDomain(bad, ".com"), bad);
   }
+});
+
+test("slider steps are the real plan sizes and start on a Popular plan", () => {
+  const sizes = (k) => products[k].plans.map((p) => planSize(p).amount);
+  assert.deepEqual(sizes("hosting"), [2, 5, 10, 15, 20, 25, 50, 80, 160, 320]);
+  assert.deepEqual(sizes("shared"), [1, 2, 4, 8, 16]);
+  assert.deepEqual(sizes("dedicated"), [4, 8, 16, 32, 64, 96, 128]);
+  assert.deepEqual(["hosting", "shared", "dedicated"].map((k) => products[k].plans[popularIndex(k)].price), ["৳4,000", "৳2,619", "৳14,317"]);
+  assert.deepEqual(storageSteps.map((s) => [s.amount, s.dedicated, s.shared]), [[10, "৳156", "Call for Updated Price"], [20, "৳310", "Call for Updated Price"], [50, "৳774", "Call for Updated Price"]]);
+});
+
+test("every plan links to its own product in the portal", () => {
+  const ids = (k) => products[k].plans.map((p) => Number(new URL(p.href).searchParams.get("pid")));
+  assert.deepEqual(ids("hosting"), [83, 85, 308, 309, 310, 180, 181, 182, 183, 184]);
+  assert.deepEqual(ids("shared"), [187, 188, 189, 191, 198]);
+  assert.deepEqual(ids("dedicated"), [190, 192, 193, 194, 195, 196, 197]);
 });

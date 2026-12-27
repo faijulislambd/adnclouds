@@ -1,9 +1,9 @@
 import { cta } from "@/components/shared/cta";
-import { FeatureGrid, PlanGrid, TalkToUs } from "@/components/v1/blocks";
+import { HostingPlans } from "@/components/shared/plan-sections";
+import { FeatureGrid, TalkToUs } from "@/components/v1/blocks";
 import { PageIntro, Section } from "@/components/v1/kit";
 import { PlanSizer } from "@/components/v1/plan-sizer";
 import { pageMeta } from "@/lib/data/nav";
-import { hostingPlans, hostingTiers } from "@/lib/data/plans";
 
 export const metadata = pageMeta("v1", "hosting");
 
@@ -18,11 +18,7 @@ export default function Hosting() {
       />
       <section aria-label="Size your plan" className="pb-16 lg:pb-24"><div className="container-site"><PlanSizer headingLevel="h2" only={["hosting"]} /></div></section>
       <Section id="plans" muted title="All hosting plans" className="scroll-mt-16" lead="Billed yearly. Every plan includes a free basic SSL certificate, unlimited bandwidth, CloudLinux OS and a 99.9% uptime guarantee by SLA.">
-        <div className="grid gap-14">
-          {hostingTiers.map((t) => (
-            <div key={t}><h3 className="text-h3 mb-5">{t}</h3><PlanGrid plans={hostingPlans.filter((p) => p.tier === t)} headingLevel="h4" /></div>
-          ))}
-        </div>
+        <HostingPlans />
       </Section>
       <Section id="features" title="Tools for running your website"><FeatureGrid /></Section>
       <TalkToUs />
