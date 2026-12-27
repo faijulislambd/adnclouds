@@ -3,6 +3,12 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Version 5's pinned scroll story. The same query is in components/v5/scroll.ts. */
+@custom-variant story {
+  @media (min-width: 1024px) and (min-height: 680px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
 
 @theme inline {
   /* Fonts — loaded via next/font/google in app/layout.tsx */
@@ -466,6 +472,14 @@
   html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, fill 0.2s ease !important;
   }
+}
+/* Version 5 headline: each line rises out of its own edge. */
+@keyframes kinetic {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+@utility kinetic {
+  animation: kinetic 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 html.lenis { scroll-behavior: auto; }
 

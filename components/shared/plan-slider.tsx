@@ -131,10 +131,10 @@ export function PlanSlider({ only = productKeys, initial = only[0], both, headin
   cardFooter?: (plan: Plan) => React.ReactNode;
 }) {
   const [showBoth, setShowBoth] = useState(false);
-  const last = usePlanState().product;
+  const { product: last, vps } = usePlanState();
   const panel = { headingLevel, cardFooter };
   if (only.length === 1) return <SliderPanel product={only[0]} {...panel} />;
-  const product = only.includes(last) ? last : initial;
+  const product = only.includes(last) ? last : only[0] === "hosting" ? initial : vps;
   const items: { value: Product | "both"; label: string }[] = only.map((k) => ({ value: k, label: products[k].short }));
   if (both) items.push({ value: "both", label: "Show both" });
   return (

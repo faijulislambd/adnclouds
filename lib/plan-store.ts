@@ -7,6 +7,8 @@ import { allPlans, popularIndex, productKeys, products, type Plan, type Product 
 export type PlanState = {
   /** Product tab the visitor last opened on a slider. */
   product: Product;
+  /** Kind of VPS last looked at. It stays put while the visitor changes a hosting plan. */
+  vps: "shared" | "dedicated";
   /** Slider position per product. */
   index: Record<Product, number>;
   /** Products whose slider the visitor has actually moved. */
@@ -25,6 +27,7 @@ export const COMPARE_MAX = 3;
 const KEY = "adn-choices-v1";
 const initial: PlanState = {
   product: "hosting",
+  vps: "shared",
   index: { hosting: popularIndex("hosting"), shared: popularIndex("shared"), dedicated: popularIndex("dedicated") },
   chosen: [],
   picked: null,
@@ -48,6 +51,7 @@ function parse(raw: string | null): PlanState {
     }
     return {
       product: productKeys.find((k) => k === saved.product) ?? initial.product,
+      vps: saved.vps === "dedicated" ? "dedicated" : "shared",
       index,
       chosen: productKeys.filter((k) => Array.isArray(saved.chosen) && saved.chosen.includes(k)),
       picked: isPlan(saved.picked) ? saved.picked : null,
@@ -79,7 +83,8 @@ const subscribe = (l: () => void) => {
 
 export function updatePlans(change: Partial<PlanState> | ((s: PlanState) => Partial<PlanState>)) {
   const s = read();
-  state = { ...s, ...(typeof change === "function" ? change(s) : change) };
+  const next = typeof change === "function" ? change(s) : change;
+  state = { ...s, ...(next.product && next.product !== "hosting" && { vps: next.product }), ...next };
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
@@ -102,6 +107,9 @@ export function usePlan(product: Product): { plan: Plan; plans: Plan[]; index: n
     setIndex: (i) => choosePlan(plans[Math.min(Math.max(i, 0), plans.length - 1)]),
   };
 }
+
+/** Version 5's "Start over": forgets the build, but not Version 4's compare list. */
+export const resetBuild = () => updatePlans((s) => ({ ...initial, compare: s.compare }));
 
 export function choosePlan(plan: Plan) {
   updatePlans((s) => ({

@@ -23,7 +23,7 @@ export function PlanTabs<T extends string>({ value, onChange, items, label, clas
           <Tabs.Tab
             key={t.value}
             value={t.value}
-            className="flex min-h-13 min-w-0 flex-col items-center justify-center rounded-xl px-1.5 py-2 text-center font-heading text-foreground transition-colors duration-200 hover:bg-accent data-active:bg-adn-teal data-active:text-on-dark sm:px-4 lg:px-7 lg:py-3"
+            className="flex min-h-13 min-w-0 flex-col items-center justify-center rounded-xl px-1.5 py-2 text-center font-heading text-foreground transition-colors duration-200 not-data-active:hover:bg-accent data-active:bg-adn-teal data-active:text-on-dark sm:px-4 lg:px-7 lg:py-3"
           >
             <span className={cn("text-sm leading-5 font-semibold sm:text-lg sm:leading-6", items.length > 3 ? "lg:text-xl" : "lg:text-2xl lg:leading-8")}>{t.label}</span>
             {t.tagline && <span className="mt-1 hidden max-w-md text-sm leading-5 opacity-90 lg:block">{t.tagline}</span>}
