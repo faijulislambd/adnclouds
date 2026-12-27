@@ -88,23 +88,30 @@ function Shields({ pose }: { pose: () => Pose }) {
   );
 }
 
-const e = (n: number) => (Math.abs(n) < 1e-10 ? 0 : n);
-const cameraCss = (m: THREE.Matrix4) => `matrix3d(${m.elements.map((n, i) => e(i % 4 === 1 ? -n : n)).join()})`;
-const objectCss = (m: THREE.Matrix4) => `translate(-50%,-50%) matrix3d(${m.elements.map((n, i) => e((i < 4 || (i > 7 && i < 12) ? n : i < 8 ? -n : n * PX) / PX)).join()})`;
+const css = (n: number) => (Math.abs(n) < 1e-9 ? 0 : n);
 
 /**
- * Places the page's own HTML exactly over the 3D screen, with the same maths as drei's <Html transform>.
- * drei renders into a separate React root outside the page order. Keeping the element in the page keeps
- * keyboard order, screen readers and shared state working normally.
+ * Places the page's own HTML exactly over the 3D screen.
+ * drei's <Html transform> renders into a separate React root outside the page order. Keeping the element in the
+ * page keeps keyboard order, screen readers and shared state working normally.
+ *
+ * The position is one flat matrix, not nested CSS perspective and preserve-3d: with those, Chrome stretches the
+ * blinking text cursor into a wide black box whenever the screen faces the viewer.
  */
 function PlaceScreen({ anchor, layerRef }: { anchor: React.RefObject<THREE.Group | null>; layerRef: React.RefObject<HTMLDivElement | null> }) {
-  const tmp = useMemo(() => ({ normal: new THREE.Vector3(), at: new THREE.Vector3() }), []);
+  const tmp = useMemo(() => ({
+    normal: new THREE.Vector3(),
+    at: new THREE.Vector3(),
+    matrix: new THREE.Matrix4(),
+    toStage: new THREE.Matrix4(),
+    // Page pixels, from the top left corner, to the screen's own units.
+    fromPage: new THREE.Matrix4().set(1 / PX, 0, 0, -SCREEN.width / 2 / PX, 0, -1 / PX, 0, SCREEN.height / 2 / PX, 0, 0, 1, 0, 0, 0, 0, 1),
+  }), []);
   useFrame(({ camera, size }) => {
     const outer = layerRef.current;
     const a = anchor.current;
     if (!outer || !a) return;
-    const world = outer.firstElementChild as HTMLElement;
-    const screen = world.firstElementChild as HTMLElement;
+    const screen = outer.firstElementChild as HTMLElement;
     a.updateWorldMatrix(true, false);
     camera.updateMatrixWorld();
     // Hidden once the screen is too edge-on to read, or folded shut.
@@ -114,10 +121,11 @@ function PlaceScreen({ anchor, layerRef }: { anchor: React.RefObject<THREE.Group
     const shown = THREE.MathUtils.smoothstep(facing, 0.3, 0.55);
     outer.style.visibility = shown > 0 ? "visible" : "hidden";
     outer.style.opacity = `${shown}`;
-    const fov = camera.projectionMatrix.elements[5] * (size.height / 2);
-    outer.style.perspective = `${fov}px`;
-    world.style.transform = `translateZ(${fov}px)${cameraCss(camera.matrixWorldInverse)}translate(${size.width / 2}px,${size.height / 2}px)`;
-    screen.style.transform = objectCss(a.matrixWorld);
+    const { width: w, height: h } = size;
+    tmp.toStage.set(w / 2, 0, 0, w / 2, 0, -h / 2, 0, h / 2, 0, 0, 1, 0, 0, 0, 0, 1);
+    const t = tmp.matrix.copy(tmp.toStage).multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse).multiply(a.matrixWorld).multiply(tmp.fromPage).elements;
+    const at = (i: number) => css(t[i] / t[15]);
+    screen.style.transform = `matrix3d(${at(0)},${at(1)},0,${at(3)},${at(4)},${at(5)},0,${at(7)},0,0,1,0,${at(12)},${at(13)},0,1)`;
     // Seen from the side, the glass frame in front hides a sliver of the screen. The HTML is cut by the same amount.
     const m = a.matrixWorld.elements;
     const side = (i: number) => (tmp.at.x * m[i] + tmp.at.y * m[i + 1] + tmp.at.z * m[i + 2]) / Math.hypot(m[i], m[i + 1], m[i + 2]);
