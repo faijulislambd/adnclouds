@@ -17,7 +17,7 @@ export function VersionSwitcher() {
     <nav aria-label="Design version" className="fixed right-4 bottom-4 z-40 flex items-center rounded-full bg-teal-900 pr-1 pl-4 text-sm text-on-dark shadow-raised ring-1 ring-on-dark/25">
       <span className="mr-1">Version:</span>
       {versions.map((v, i) => (
-        <Link key={v} href={pathname.replace(/^\/v[123]/, `/${v}`)} aria-label={`Version ${i + 1}`} aria-current={pathname.startsWith(`/${v}`) ? "true" : undefined} className="flex size-11 items-center justify-center rounded-full font-mono font-bold aria-[current]:text-brand-green aria-[current]:underline aria-[current]:underline-offset-4">
+        <Link key={v} prefetch={false} href={pathname.replace(/^\/v[123]/, `/${v}`)} aria-label={`Version ${i + 1}`} aria-current={pathname.startsWith(`/${v}`) ? "true" : undefined} className="flex size-11 items-center justify-center rounded-full font-mono font-bold aria-[current]:text-brand-green aria-[current]:underline aria-[current]:underline-offset-4">
           {i + 1}
         </Link>
       ))}

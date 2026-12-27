@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ADN Cloud website
 
-## Getting Started
+Three complete designs of the ADN Cloud site, sharing one data layer.
 
-First, run the development server:
+| Route | Design |
+|---|---|
+| `/` | Chooser |
+| `/v1` | Light, product-led |
+| `/v2` | Dark console |
+| `/v3` | Immersive 3D |
+| `/original` | Previous one-page design, with its own older plan data in `lib/content` |
+
+Each version has a home page plus `hosting`, `vps`, `domains`, `ssl`, `pricing` and `support`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm test        # checks prices against the approved brief, and domain parsing
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things live
+- `lib/data`: every price, plan, FAQ and contact detail for `/v1`, `/v2` and `/v3`. Edit here only, and update `tests/data.test.mjs` when a price changes.
+- `components/shared`: logic used by all versions (domain search, pricing card, plan picker).
+- `components/v1`, `v2`, `v3`: each version's own design.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
+Set these in `.env.local`. Never commit them.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Name | Purpose |
+|---|---|
+| `WHMCS_API_URL` | WHMCS API address, for example `https://portal.adndiginet.com/includes/api.php` |
+| `WHMCS_IDENTIFIER`, `WHMCS_SECRET` | WHMCS API credentials, used on the server only |
+| `NEXT_PUBLIC_SHOW_VERSION_SWITCHER` | Set to `1` to show the version switcher in a production build |
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Without the WHMCS values, domain search only confirms that a name is valid and links to the portal.
+Add rate limiting to `/api/domain/check` before connecting it to WHMCS.
