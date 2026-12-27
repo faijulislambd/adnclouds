@@ -91,7 +91,7 @@ export default function Stage() {
           <SceneBoundary><Device kind="laptop" pose={(size, time) => storyPose(story.current.c, size, time)} layer={layer} events={stage} active={inView && visible} onReady={() => setReady(true)} /></SceneBoundary>
         </div>
         {/* Before the screen, so Tab goes from a chapter straight into its controls. */}
-        <nav aria-label="Chapters" className="absolute bottom-4 left-6 z-20">
+        <nav aria-label="Chapters" className={cn("absolute bottom-4 left-6 z-20", process.env.NODE_ENV === "development" && "left-18" /* clear of the Next.js badge */)}>
           <ol className="flex items-center rounded-full border border-border bg-background/90 px-1.5 shadow-raised">
             {chapters.map((c, i) => <li key={c.id}><button type="button" aria-current={i === chapter ? "step" : undefined} onClick={() => go.current(i)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm font-medium text-ink-body transition-colors hover:text-foreground aria-[current]:font-semibold aria-[current]:text-foreground aria-[current]:underline aria-[current]:decoration-primary aria-[current]:decoration-2 aria-[current]:underline-offset-6">{c.label}</button></li>)}
             <li className="ml-1 border-l border-border pl-1"><button type="button" onClick={() => { window.scrollTo({ top: 0 }); setSimpleView(true); }} className="min-h-11 rounded-full px-3 text-sm font-medium text-ink-body hover:text-foreground">Simple view</button></li>

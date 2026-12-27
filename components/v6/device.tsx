@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, PerformanceMonitor, RoundedBox } from "@react-three/drei";
+import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import { usePalette } from "@/components/shared/three/palette";
 import { damp } from "@/components/shared/three/parts";
@@ -38,7 +38,7 @@ function Lights() {
     <>
       <hemisphereLight args={[c.white, c.soft, 0.55]} />
       <directionalLight position={[-4, 7, 8]} intensity={0.9} color={c.white} />
-      <Environment resolution={128} frames={1} environmentIntensity={0.95}>
+      <Environment resolution={128} frames={1} environmentIntensity={0.98}>
         <color attach="background" args={[c.silverDeep]} />
         <Lightformer form="rect" intensity={1.5} color={c.white} position={[0, 6, 3]} scale={[12, 5, 1]} />
         <Lightformer form="rect" intensity={1.1} color={c.white} position={[7, 1, 3]} rotation-y={-Math.PI / 2} scale={[6, 5, 1]} />
@@ -47,6 +47,26 @@ function Lights() {
       </Environment>
     </>
   );
+}
+
+/** Flat plate with round corners and soft edges, like a milled aluminium case. Lies in X and Y, `t` thick. */
+function Slab({ w, h, t, r, children, ...mesh }: { w: number; h: number; t: number; r: number; children: React.ReactNode } & React.ComponentProps<"mesh">) {
+  const geometry = useMemo(() => {
+    const b = Math.min(t * 0.4, 0.035);
+    const x = w / 2 - b;
+    const y = h / 2 - b;
+    const c = r - b;
+    const s = new THREE.Shape();
+    s.moveTo(-x + c, -y);
+    s.lineTo(x - c, -y).absarc(x - c, -y + c, c, -Math.PI / 2, 0, false);
+    s.lineTo(x, y - c).absarc(x - c, y - c, c, 0, Math.PI / 2, false);
+    s.lineTo(-x + c, y).absarc(-x + c, y - c, c, Math.PI / 2, Math.PI, false);
+    s.lineTo(-x, -y + c).absarc(-x + c, -y + c, c, Math.PI, Math.PI * 1.5, false);
+    const g = new THREE.ExtrudeGeometry(s, { depth: t - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 5, curveSegments: 14 });
+    return g.translate(0, 0, b - t / 2);
+  }, [w, h, t, r]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <mesh geometry={geometry} {...mesh}>{children}</mesh>;
 }
 
 const ROWS = 5;
@@ -107,7 +127,7 @@ function Laptop({ pose, anchor }: { pose: () => Pose; anchor: React.RefObject<TH
   const metal = { roughness: 0.3, metalness: 0.7 };
   return (
     <group ref={body}>
-      <RoundedBox args={[W + 0.3, 0.1, 2.24]} radius={0.05} smoothness={4}><meshStandardMaterial color={c.silver} {...metal} /></RoundedBox>
+      <Slab w={W + 0.3} h={2.24} t={0.1} r={0.14} rotation-x={-Math.PI / 2}><meshStandardMaterial color={c.silver} {...metal} /></Slab>
       <mesh position={[0, 0.052, -0.36]} rotation-x={-Math.PI / 2}><planeGeometry args={[2.78, 0.98]} /><meshStandardMaterial color={c.silverDeep} roughness={0.5} metalness={0.5} /></mesh>
       <Keys />
       <mesh position={[0, 0.052, 0.6]} rotation-x={-Math.PI / 2}><planeGeometry args={[1.15, 0.7]} /><meshStandardMaterial color={c.silverDeep} roughness={0.35} metalness={0.6} /></mesh>
@@ -115,7 +135,7 @@ function Laptop({ pose, anchor }: { pose: () => Pose; anchor: React.RefObject<TH
       <mesh position={[0, 0.05, HINGE]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.045, 0.045, 2.6, 16]} /><meshStandardMaterial color={c.silverDeep} roughness={0.4} metalness={0.7} /></mesh>
       <group ref={lid} position={[0, 0.06, HINGE]}>
         <group position-y={LID}>
-          <RoundedBox args={[W + 0.3, H + 0.28, 0.06]} radius={0.03} smoothness={4}><meshStandardMaterial color={c.silver} {...metal} /></RoundedBox>
+          <Slab w={W + 0.3} h={H + 0.28} t={0.06} r={0.14}><meshStandardMaterial color={c.silver} {...metal} /></Slab>
           <Bezel><group ref={anchor} position-z={0.045} /></Bezel>
         </group>
       </group>
@@ -129,10 +149,10 @@ function Monitor({ anchor }: { anchor: React.RefObject<THREE.Group | null> }) {
   const metal = { roughness: 0.3, metalness: 0.7 };
   return (
     <group>
-      <RoundedBox args={[W + 0.24, H + 0.42, 0.1]} radius={0.05} smoothness={4} position={[0, -0.09, -0.03]}><meshStandardMaterial color={c.silver} {...metal} /></RoundedBox>
+      <Slab w={W + 0.24} h={H + 0.42} t={0.1} r={0.12} position={[0, -0.09, -0.03]}><meshStandardMaterial color={c.silver} {...metal} /></Slab>
       <Bezel><group ref={anchor} position-z={0.045} /></Bezel>
-      <RoundedBox args={[0.7, 0.95, 0.08]} radius={0.03} position={[0, -1.4, -0.3]} rotation-x={0.2}><meshStandardMaterial color={c.silver} {...metal} /></RoundedBox>
-      <RoundedBox args={[1.35, 0.06, 0.95]} radius={0.03} position={[0, -1.8, -0.05]}><meshStandardMaterial color={c.silver} {...metal} /></RoundedBox>
+      <Slab w={0.7} h={0.95} t={0.08} r={0.05} position={[0, -1.4, -0.3]} rotation-x={0.2}><meshStandardMaterial color={c.silver} {...metal} /></Slab>
+      <Slab w={1.35} h={0.95} t={0.06} r={0.12} position={[0, -1.8, -0.05]} rotation-x={-Math.PI / 2}><meshStandardMaterial color={c.silver} {...metal} /></Slab>
       <Shadow y={-1.84} width={3.4} depth={2.2} />
     </group>
   );
@@ -220,8 +240,10 @@ const DRAG = 0.26;
 function Rig({ kind, pose, layer, onReady }: { kind: Kind; pose: (size: { width: number; height: number }, time: number) => Pose; layer: React.RefObject<HTMLDivElement | null>; onReady: () => void }) {
   const root = useRef<THREE.Group>(null);
   const anchor = useRef<THREE.Group>(null);
+  const near = useRef<THREE.Group>(null);
   const now = useRef<Pose>({ width: 1, x: 0, y: 0, yaw: 0, pitch: 0, lid: 0, shields: 0 });
   const drag = useRef({ on: false, px: 0, py: 0, x: 0, y: 0, atX: 0, atY: 0 });
+  const c = usePalette();
   const el = useThree((s) => s.gl.domElement);
   const first = useRef(true);
 
@@ -247,7 +269,7 @@ function Rig({ kind, pose, layer, onReady }: { kind: Kind; pose: (size: { width:
     };
   }, [el]);
 
-  useFrame(({ size, clock }, delta) => {
+  useFrame(({ size, clock, gl, scene, camera }, delta) => {
     const p = (now.current = pose(size, clock.elapsedTime));
     const g = root.current;
     if (!g) return;
@@ -257,9 +279,11 @@ function Rig({ kind, pose, layer, onReady }: { kind: Kind; pose: (size: { width:
     const unit = VIEW / size.height;
     g.scale.setScalar((p.width * unit) / W);
     g.position.set(p.x * unit, -p.y * unit, 0);
+    near.current?.children.forEach((l, i) => ((l as THREE.PointLight).intensity = (i ? 8 : 11) * (1 - p.lid * 0.85)));
     g.rotation.set(p.pitch + d.atY, p.yaw + d.atX, 0);
     if (first.current) {
       first.current = false;
+      gl.compile(scene, camera); // includes the hidden shields, so they appear later without a pause
       onReady();
     }
   }, -1);
@@ -274,6 +298,11 @@ function Rig({ kind, pose, layer, onReady }: { kind: Kind; pose: (size: { width:
         document.documentElement.style.userSelect = "none";
       }}
     >
+      {/* Near lights: a soft falloff across the closed lid. They dim as it opens, so the frame stays visible against the pale page. */}
+      <group ref={near}>
+        <pointLight position={[1.6, 2.2, 1.6]} color={c.white} />
+        <pointLight position={[-2.6, 1.2, 2.6]} color={c.soft} />
+      </group>
       {kind === "laptop" ? <Laptop pose={() => now.current} anchor={anchor} /> : <Monitor anchor={anchor} />}
       <Shields pose={() => now.current} />
       <PlaceScreen anchor={anchor} layerRef={layer} />

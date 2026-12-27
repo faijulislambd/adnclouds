@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export function Wash({ name = "light-wash-hero", className }: { name?: ImageName; className?: string }) {
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}>
-      <Image src={images[name].src} alt="" fill sizes="100vw" className="drift object-cover" />
+      <Image src={images[name].src} alt="" fill sizes="100vw" unoptimized loading="eager" className="drift object-cover" />
     </div>
   );
 }
@@ -21,8 +21,8 @@ export function Still({ name, hero, className, sizes = "(min-width: 1024px) 640p
 export function Floor({ glow }: { glow: boolean }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
-      <Image src={images["light-radial"].src} alt="" width={1254} height={1254} sizes="900px" className={cn("still-mask absolute bottom-[-24svh] left-1/2 w-[90svh] max-w-none -translate-x-1/2 transition-opacity duration-400", glow ? "opacity-80" : "opacity-0")} />
-      <Image src={images["floor-reflection-light"].src} alt="" fill sizes="100vw" className="top-auto! h-[30svh]! mask-t-from-20% object-cover opacity-70" />
+      <Image src={images["light-radial"].src} alt="" width={1254} height={1254} sizes="900px" unoptimized loading="eager" className={cn("still-mask absolute bottom-[-24svh] left-1/2 w-[90svh] max-w-none -translate-x-1/2 transition-opacity duration-400", glow ? "opacity-80" : "opacity-0")} />
+      <Image src={images["floor-reflection-light"].src} alt="" fill sizes="100vw" unoptimized loading="eager" className="top-auto! h-[30svh]! mask-t-from-20% object-cover opacity-70" />
     </div>
   );
 }

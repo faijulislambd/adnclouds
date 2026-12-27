@@ -26,7 +26,7 @@ function keys(s: Size): { at: number; until?: number; pose: Pose }[] {
   const low = s.height * 0.2 + HEADER + small * 0.335 - s.height / 2;
   const base: Pose = { width: big, x: 0, y: top, yaw: 0, pitch: 0.1, lid: 1, shields: 0 };
   return [
-    { at: 0, until: 0.22, pose: { ...base, width: Math.min(s.width * 0.38, s.height * 0.62), y: s.height * 0.29, yaw: rad(-24), pitch: 0.62, lid: 0 } },
+    { at: 0, until: 0.22, pose: { ...base, ...closed(s), yaw: rad(-20), pitch: 0.5, lid: 0 } },
     { at: 0.72, until: 1.28, pose: { ...base, width: small, y: low } },
     { at: 1.58, pose: { ...base, x: side * 0.7, yaw: rad(-35), width: big * 0.92 } },
     { at: 1.76, until: 2.24, pose: { ...base, x: side, yaw: rad(-9) } },
@@ -35,6 +35,15 @@ function keys(s: Size): { at: number; until?: number; pose: Pose }[] {
     { at: 3.74, until: 4.26, pose: { ...base, width: small * 1.02, y: low, shields: 1 } },
     { at: 4.74, until: 5, pose: { ...base, width: small * 0.98, y: low } },
   ];
+}
+
+/** Closed laptop: as large as fits between the intro text and the window's bottom edge, at any angle of its slow turn. */
+function closed(s: Size): Pick<Pose, "width" | "y"> {
+  const font = Math.min(Math.max(44, Math.min(s.width * 0.1, s.height * 0.155)), 160);
+  const top = 96 + font * 1.92 + 116 + 16; // same sizes as IntroText
+  const room = s.height - 20 - top;
+  const width = Math.min(s.width * 0.4, (room / 1.85) * 3);
+  return { width, y: top + room / 2 - s.height / 2 };
 }
 
 const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
@@ -51,8 +60,8 @@ export function storyPose(c: number, size: Size, time: number): Pose {
   const pose = { ...a.pose };
   if (b) for (const k of Object.keys(pose) as (keyof Pose)[]) pose[k] += (b.pose[k] - pose[k]) * t;
   const idle = 1 - pose.lid;
-  pose.yaw += Math.sin(time * 0.35) * 0.35 * idle;
-  pose.y += Math.sin(time * 0.9) * 8 * idle;
+  pose.yaw += Math.sin(time * 0.35) * 0.2 * idle;
+  pose.y += Math.sin(time * 0.9) * 5 * idle;
   return pose;
 }
 

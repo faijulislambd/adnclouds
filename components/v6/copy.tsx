@@ -62,7 +62,7 @@ export function Side({ id }: { id: CopyId }) {
 export function IntroText() {
   return (
     <div data-headline={0} className="px-5 pt-[104px] text-center sm:pt-[96px]">
-      <h1 className={cn(display, "text-[clamp(44px,min(10vw,17svh),160px)] leading-[0.96] max-sm:text-[15vw]")}>Your business, <br />in the cloud.</h1>
+      <h1 className={cn(display, "text-[clamp(44px,min(10vw,15.5svh),160px)] leading-[0.96] max-sm:text-[15vw]")}>Your business, <br />in the cloud.</h1>
       <p className="mx-auto mt-5 max-w-md text-base leading-7 text-ink-body">Hosting, servers, domains and SSL from ADN DigiNet, priced in Taka.</p>
       <p aria-hidden className="mt-3 inline-flex items-center gap-2 text-[15px] font-medium text-teal-900"><ArrowDown className="size-4" /> Scroll to start</p>
     </div>
