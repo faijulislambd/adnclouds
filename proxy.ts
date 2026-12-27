@@ -12,7 +12,7 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    { source: "/", has: [{ type: "query", key: "v", value: "[123]" }] },
-    { source: "/(hosting|vps|domains|ssl|pricing|support)", has: [{ type: "query", key: "v", value: "[123]" }] },
+    { source: "/", has: [{ type: "query", key: "v", value: "[1-5]" }] },
+    { source: "/(hosting|vps|domains|ssl|pricing|support)", has: [{ type: "query", key: "v", value: "[1-5]" }] },
   ],
 };
