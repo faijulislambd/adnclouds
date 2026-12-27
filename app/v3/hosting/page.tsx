@@ -1,5 +1,6 @@
 import { cta } from "@/components/shared/cta";
 import { featureIcons } from "@/components/shared/icons";
+import { PlanSlider } from "@/components/shared/plan-slider";
 import { Band, Section } from "@/components/v3/kit";
 import { HostingPlans } from "@/components/shared/plan-sections";
 import { hostingFeatures, reasons } from "@/lib/data/features";
@@ -11,7 +12,8 @@ export default function Hosting() {
   return (
     <>
       <Band accent="storage" title="Room for your site to grow." lead="SSD web hosting from 2 GB to 320 GB, billed yearly, with free SSL and unlimited bandwidth."><a href="#plans" className={cta("solid", "rounded-none")}>See hosting plans</a></Band>
-      <Section id="plans" title="Four tiers, ten plans." className="scroll-mt-10 bg-muted"><HostingPlans /></Section>
+      <Section id="size" title="Find your size." className="bg-muted"><PlanSlider only={["hosting"]} /></Section>
+      <Section id="plans" title="Four tiers, ten plans." className="scroll-mt-10 bg-muted pt-0! lg:pt-0!"><HostingPlans /></Section>
       <Section id="features" title="What you can do with it.">
         <ul className="grid gap-x-10 border-t-2 border-foreground sm:grid-cols-2 lg:grid-cols-3">
           {hostingFeatures.map((f) => { const Icon = featureIcons[f.id]; return <li key={f.id} className="flex gap-4 border-b border-border py-6"><Icon aria-hidden className="mt-0.5 size-6 shrink-0 text-primary" strokeWidth={1.75} /><div><h3 className="text-lg font-semibold">{f.title}</h3><p className="mt-1 text-ink-body">{f.body}</p></div></li>; })}

@@ -6,7 +6,7 @@ import { DomainSearch } from "@/components/shared/domain-search";
 import { Price } from "@/components/shared/price";
 import { Floats } from "@/components/v3/floats";
 import { Section } from "@/components/v3/kit";
-import { PlanGrid } from "@/components/shared/pricing-card";
+import { PlanSlider } from "@/components/shared/plan-slider";
 import { ChapterImage, JourneyStage } from "@/components/v3/scenes";
 import { cloudFaqs } from "@/lib/data/faq";
 import { securityLayers } from "@/lib/data/features";
@@ -24,7 +24,6 @@ const products = [
   { name: "Domains", href: versionHref("v3", "/domains"), body: "Register, transfer and renew", note: "Prices on the portal" },
   { name: "SSL", href: versionHref("v3", "/ssl"), body: "Sectigo and DigiCert certificates", note: SSL_PRICE },
 ];
-const popular = [hostingPlans[1], sharedPlans[1], dedicatedPlans[1]];
 
 /* Picture above the text on small screens, beside it on wide ones. */
 const chapter = "container-site relative grid min-h-svh grid-cols-[minmax(0,1fr)] content-end gap-6 pt-20 pb-20 lg:grid-cols-[1.25fr_1fr] lg:content-center lg:items-center lg:gap-10 lg:py-20 lg:[&>:first-child]:order-last";
@@ -88,8 +87,8 @@ export default function Home() {
           ))}
         </ul>
       </Section>
-      <Section id="popular" title="Popular plans." className="bg-muted">
-        <PlanGrid plans={popular} />
+      <Section id="size" title="Find your size." className="bg-muted">
+        <PlanSlider />
         <Link href={versionHref("v3", "/pricing")} className={cta("text", "mt-10")}>See all 22 plans <ArrowRight aria-hidden /></Link>
       </Section>
       <Section id="domain" title="Now give it a name."><DomainSearch version="v3" className="max-w-4xl" /></Section>

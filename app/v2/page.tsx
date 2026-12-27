@@ -1,10 +1,10 @@
 import { FaqAccordion } from "@/components/shared/accordion";
 import { DomainSearch } from "@/components/shared/domain-search";
 import { FloatingImage } from "@/components/shared/floating-image";
+import { PlanSlider } from "@/components/shared/plan-slider";
 import { Bento } from "@/components/v2/bento";
 import { Configurator } from "@/components/v2/configurator";
 import { Section } from "@/components/v2/kit";
-import { PlanRails } from "@/components/v2/plan-rail";
 import { cloudFaqs } from "@/lib/data/faq";
 import { pageMeta } from "@/lib/data/nav";
 
@@ -27,7 +27,7 @@ export default function Home() {
         </div>
       </section>
       <Section id="platform" title="One platform, one dashboard" lead="Hosting, servers, names and certificates from ADN DigiNet, managed in one place."><Bento /></Section>
-      <Section id="pricing" title="Pick a plan" lead="Published prices, in Taka, with no set-up fee."><PlanRails /></Section>
+      <Section id="pricing" title="Find your size" lead="Every stop is a plan you can order, at its published price in Taka."><PlanSlider /></Section>
       <Section id="faq" title="Common questions"><FaqAccordion items={cloudFaqs} /></Section>
     </>
   );

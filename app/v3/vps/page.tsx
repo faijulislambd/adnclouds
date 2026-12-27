@@ -1,5 +1,7 @@
 import { AddonsTable } from "@/components/shared/addons-table";
 import { cta } from "@/components/shared/cta";
+import { PlanSlider } from "@/components/shared/plan-slider";
+import { StorageSlider } from "@/components/shared/storage-slider";
 import { Band, Section } from "@/components/v3/kit";
 import { ProductPlans } from "@/components/shared/plan-sections";
 import { pageMeta } from "@/lib/data/nav";
@@ -22,8 +24,9 @@ export default function Vps() {
         </div>
         <p className="text-body-lg mt-12 text-ink-body">Runs {operatingSystems.join(", ")} and more. Storage expansion takes minutes, with zero data loss.</p>
       </Section>
-      <Section id="plans" title="Pick your size." className="scroll-mt-10 bg-muted"><ProductPlans only={["shared", "dedicated"]} /></Section>
-      <Section id="addons" title="Add more when you need it."><AddonsTable /></Section>
+      <Section id="size" title="Find your size." className="bg-muted"><PlanSlider only={["shared", "dedicated"]} both /></Section>
+      <Section id="plans" title="Every VPS plan." className="scroll-mt-10 bg-muted pt-0! lg:pt-0!"><ProductPlans only={["shared", "dedicated"]} /></Section>
+      <Section id="addons" title="Add more when you need it."><div className="mb-10"><StorageSlider /></div><AddonsTable /></Section>
     </>
   );
 }

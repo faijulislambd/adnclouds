@@ -130,7 +130,7 @@ export const dedicatedPlans: Plan[] = [
 export const products: Record<Product, { name: string; short: string; plans: Plan[]; blurb: string; tagline: string }> = {
   hosting: {
     name: "Web Hosting",
-    short: "Hosting",
+    short: "Web Hosting",
     plans: hostingPlans,
     blurb: "Billed yearly. Every plan includes a free basic SSL certificate and unlimited bandwidth.",
     tagline: "Billed yearly, with free basic SSL and unlimited bandwidth",

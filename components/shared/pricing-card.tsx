@@ -11,7 +11,7 @@ import { Price } from "./price";
 export function PricingCard({ plan, className, headingLevel: H = "h3" }: { plan: Plan; className?: string; headingLevel?: "h2" | "h3" | "h4" }) {
   const Icon = productIcons[plan.product];
   return (
-    <article className={cn("relative flex h-full flex-col gap-4 bg-card p-5 text-left text-card-foreground md:p-8 lg:p-10", plan.popular && "border-2 border-brand-green", className)}>
+    <article data-popular={plan.popular || undefined} className={cn("relative flex h-full flex-col gap-4 bg-card p-5 text-left text-card-foreground md:p-8 lg:p-10", plan.popular && "border-2 border-brand-green", className)}>
       {plan.popular && <p className="mx-auto rounded-xl bg-brand-green px-3 py-2 font-heading text-sm font-medium text-on-green shadow-sm md:absolute md:top-5 md:right-5">Popular</p>}
       <div className={"flex items-center gap-4 sm:gap-6"}>
         <span className="flex size-[72px] shrink-0 items-center justify-center rounded-xl bg-accent text-primary"><Icon aria-hidden className="size-9" strokeWidth={1.5} /></span>

@@ -2,12 +2,12 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cta } from "@/components/shared/cta";
 import { FloatingImage } from "@/components/shared/floating-image";
+import { PlanSlider } from "@/components/shared/plan-slider";
 import { Price } from "@/components/shared/price";
 import { Reasons, SecurityLayers, TalkToUs } from "@/components/v1/blocks";
 import { CommandPanel } from "@/components/v1/command-panel";
 import { CoreToggle } from "@/components/v1/core-toggle";
 import { Section } from "@/components/v1/kit";
-import { PlanSizer } from "@/components/v1/plan-sizer";
 import { ProductTiles } from "@/components/v1/product-tiles";
 import { TwoPaneFaq } from "@/components/v1/two-pane-faq";
 import { cloudFaqs } from "@/lib/data/faq";
@@ -54,7 +54,7 @@ export default function Home() {
 
       <Section id="products" title="Everything your site runs on"><ProductTiles /></Section>
       <Section id="size" muted title="Slide to the size you need" lead="Each stop is a real plan with its real price.">
-        <PlanSizer />
+        <PlanSlider />
         <Link href={versionHref("v1", "/pricing")} className={cta("text", "mt-6")}>See every plan on one page <ArrowRight aria-hidden /></Link>
       </Section>
       <Section id="cpu" title="Shared or dedicated CPU?" lead="Both give you your own virtual server. The difference is who else uses the processor."><CoreToggle /></Section>

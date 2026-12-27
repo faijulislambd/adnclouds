@@ -1,5 +1,6 @@
 import { cta } from "@/components/shared/cta";
 import { featureIcons, reasonIcons } from "@/components/shared/icons";
+import { PlanSlider } from "@/components/shared/plan-slider";
 import { Console, PageIntro, Section } from "@/components/v2/kit";
 import { PlanRail } from "@/components/v2/plan-rail";
 import { hostingFeatures, reasons } from "@/lib/data/features";
@@ -14,6 +15,7 @@ export default function Hosting() {
       <PageIntro title="Web hosting from 2 GB to 320 GB" lead="SSD storage on CloudLinux OS, with free SSL and unlimited bandwidth on every plan.">
         <div className="flex flex-wrap justify-center gap-2">{hostingTiers.map((t) => <a key={t} href={`#${t.split(" ")[1].toLowerCase()}`} className={cta("outline", "rounded-md")}>{t.replace("Hosting ", "")}</a>)}</div>
       </PageIntro>
+      <Section id="size" title="Find your size" lead="Every stop is a plan you can order, at its published price in Taka."><PlanSlider only={["hosting"]} /></Section>
       {hostingTiers.map((t) => <Section key={t} id={t.split(" ")[1].toLowerCase()} title={t} className="scroll-mt-16 py-12! lg:py-16!"><PlanRail plans={hostingPlans.filter((p) => p.tier === t)} label={t} /></Section>)}
       <Section id="features" title="Included tools" lead="Everything you need to run, protect and grow a website.">
         <Console title="Hosting features">

@@ -123,6 +123,7 @@
   --row-a: #d7eee2;
   --row-b: #eef8f3;
   --check: #007e40;
+  --adn-rail: #7fb39a;
 
   /* shadcn mapping */
   --background: var(--surface);
@@ -192,6 +193,7 @@
   --row-a: #16383b;
   --row-b: #122d31;
   --check: #0cc56a;
+  --adn-rail: #4d7b7c;
 
   /* shadcn mapping */
   --background: var(--surface);
@@ -408,17 +410,21 @@
 @utility glow {
   background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%);
 }
-/* Native range input with a 44px touch area */
+/* Native range input. The thumb is a full 44px square; only its centre is painted. */
 @utility plan-range {
+  --thumb: radial-gradient(circle, var(--background) 0 7px, var(--primary) 7.5px 14px, transparent 14.5px);
+  --rail: linear-gradient(var(--adn-rail), var(--adn-rail)) center / calc(100% - 32px) 6px no-repeat;
   appearance: none;
   width: 100%;
   height: 44px;
-  background: transparent;
+  background: var(--rail);
+  border-radius: 99px;
   cursor: pointer;
-  &::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: var(--accent); }
-  &::-moz-range-track { height: 6px; border-radius: 99px; background: var(--accent); }
-  &::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 99px; border: 6px solid var(--primary); background: var(--background); }
-  &::-moz-range-thumb { width: 16px; height: 16px; border-radius: 99px; border: 6px solid var(--primary); background: var(--background); }
+  touch-action: pan-y;
+  &::-webkit-slider-runnable-track { height: 44px; background: transparent; }
+  &::-moz-range-track { height: 44px; background: transparent; }
+  &::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; border: 0; background: var(--thumb); cursor: grab; }
+  &::-moz-range-thumb { width: 44px; height: 44px; border: 0; border-radius: 0; background: var(--thumb); cursor: grab; }
 }
 @keyframes float-idle {
   0%, 100% { transform: translateY(8px); }
