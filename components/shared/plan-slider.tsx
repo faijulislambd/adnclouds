@@ -77,8 +77,10 @@ function Neighbour({ plan, dir, onClick }: { plan?: Plan; dir: "smaller" | "bigg
 }
 
 /** One product's slider: readout, steps, shortcuts, spec bars, and the matching card (or `aside`). */
-export function SliderPanel({ product, headingLevel, aside, stacked, bars = true, cardFooter }: {
+export function SliderPanel({ product, scene, headingLevel, aside, stacked, bars = true, cardFooter }: {
   product: Product;
+  /** Picture above the slider that reacts to it. */
+  scene?: React.ReactNode;
   headingLevel?: "h2" | "h3" | "h4";
   /** Replaces the pricing card. `null` leaves it out. */
   aside?: React.ReactNode;
@@ -93,6 +95,7 @@ export function SliderPanel({ product, headingLevel, aside, stacked, bars = true
   return (
     <div data-plan-slider={product} className={cn("grid gap-x-12 gap-y-8", aside !== null && !stacked && "lg:grid-cols-[1fr_380px] lg:items-center")}>
       <div className="min-w-0 text-left">
+        {scene}
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <p className="font-mono font-bold tracking-tight whitespace-nowrap text-foreground">
             <Flip id={`${product}-${amount}`} className="text-6xl leading-none sm:text-7xl">{amount}</Flip>
@@ -122,18 +125,20 @@ export function SliderPanel({ product, headingLevel, aside, stacked, bars = true
 }
 
 /** The plan slider. Snaps to real plans only. Every slider on the site shares each product's position. */
-export function PlanSlider({ only = productKeys, initial = only[0], both, headingLevel, cardFooter }: {
+export function PlanSlider({ only = productKeys, initial = only[0], both, scene, headingLevel, cardFooter }: {
   only?: Product[];
   initial?: Product;
   /** Adds a "Show both" view with Shared and Dedicated side by side. */
   both?: boolean;
+  /** Picture above the slider that reacts to it. Left out of the side-by-side view. */
+  scene?: React.ReactNode;
   headingLevel?: "h2" | "h3" | "h4";
   cardFooter?: (plan: Plan) => React.ReactNode;
 }) {
   const [showBoth, setShowBoth] = useState(false);
   const { product: last, vps } = usePlanState();
   const panel = { headingLevel, cardFooter };
-  if (only.length === 1) return <SliderPanel product={only[0]} {...panel} />;
+  if (only.length === 1) return <SliderPanel product={only[0]} scene={scene} {...panel} />;
   const product = only.includes(last) ? last : only[0] === "hosting" ? initial : vps;
   const items: { value: Product | "both"; label: string }[] = only.map((k) => ({ value: k, label: products[k].short }));
   if (both) items.push({ value: "both", label: "Show both" });
@@ -152,7 +157,7 @@ export function PlanSlider({ only = productKeys, initial = only[0], both, headin
           {(["shared", "dedicated"] as const).map((k) => <SliderPanel key={k} product={k} stacked {...panel} />)}
         </div>
       ) : (
-        <SliderPanel product={product} {...panel} />
+        <SliderPanel product={product} scene={scene} {...panel} />
       )}
     </PlanTabs>
   );

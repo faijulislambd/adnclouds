@@ -1,11 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import type { MotionValue } from "motion/react";
 import * as THREE from "three";
+import { ProductRack, type RackUnit } from "./objects";
 import { usePalette } from "./palette";
+import { damp, Light, NetworkGlobe } from "./parts";
 
 /* Stations along -z: rack at 0, network at -22. For the security chapter the camera pulls back,
    leaving the globe glowing far behind the shield illustration. */
@@ -90,71 +92,25 @@ function Rack({ x, live }: { x: number; live: boolean }) {
   );
 }
 
-const NODES = 170;
-const ARCS = 18;
-const RADIUS = 2.7;
-
+/** Network chapter: turns slowly and leans toward the cursor. */
 function Network() {
-  const c = usePalette();
   const group = useRef<THREE.Group>(null);
-  const nodes = useRef<THREE.InstancedMesh>(null);
-  const packets = useRef<THREE.InstancedMesh>(null);
-  const { points, mesh, arcs, arcLines } = useMemo(() => {
-    const points = Array.from({ length: NODES }, (_, i) => {
-      const y = 1 - (2 * (i + 0.5)) / NODES;
-      const a = i * Math.PI * (3 - Math.sqrt(5));
-      const r = Math.sqrt(1 - y * y);
-      return v(Math.cos(a) * r, y, Math.sin(a) * r).multiplyScalar(RADIUS);
-    });
-    const links: THREE.Vector3[] = [];
-    points.forEach((p, i) => points.forEach((q, j) => { if (j > i && p.distanceTo(q) < 0.86) links.push(p, q); }));
-    const arcs = Array.from({ length: ARCS }, (_, i) => {
-      const a = points[(i * 9 + 5) % NODES];
-      const b = points[(i * 29 + 60) % NODES];
-      return new THREE.QuadraticBezierCurve3(a, a.clone().add(b).setLength(RADIUS * 1.6), b);
-    });
-    const arcPoints = arcs.flatMap((curve) => { const p = curve.getPoints(28); return p.slice(1).flatMap((q, k) => [p[k], q]); });
-    return { points, arcs, mesh: new THREE.BufferGeometry().setFromPoints(links), arcLines: new THREE.BufferGeometry().setFromPoints(arcPoints) };
-  }, []);
-
-  useLayoutEffect(() => {
-    const m = new THREE.Matrix4();
-    points.forEach((p, i) => nodes.current!.setMatrixAt(i, m.makeTranslation(p.x, p.y, p.z)));
-    nodes.current!.instanceMatrix.needsUpdate = true;
-    return () => { mesh.dispose(); arcLines.dispose(); };
-  }, [points, mesh, arcLines]);
-
-  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), p: new THREE.Vector3() }), []);
-  useFrame(({ clock }, delta) => {
-    if (group.current) group.current.rotation.y += Math.min(delta, 0.1) * 0.08;
-    if (!packets.current) return;
-    arcs.forEach((curve, i) => {
-      curve.getPoint((clock.elapsedTime * 0.22 + i * 0.37) % 1, tmp.p);
-      packets.current!.setMatrixAt(i, tmp.m.makeTranslation(tmp.p.x, tmp.p.y, tmp.p.z));
-    });
-    packets.current.instanceMatrix.needsUpdate = true;
+  useFrame(({ clock, pointer }, delta) => {
+    if (!group.current) return;
+    group.current.rotation.y = damp(group.current.rotation.y, clock.elapsedTime * 0.08 + pointer.x * 0.35, 3, delta);
+    group.current.rotation.x = damp(group.current.rotation.x, -pointer.y * 0.2, 3, delta);
   });
-
-  return (
-    <group ref={group} position={NET}>
-      <mesh><sphereGeometry args={[RADIUS * 0.94, 32, 24]} /><meshBasicMaterial color={c.bg} transparent opacity={0.88} /></mesh>
-      <lineSegments geometry={mesh}><lineBasicMaterial color={c.glow} transparent opacity={0.4} /></lineSegments>
-      <lineSegments geometry={arcLines}><lineBasicMaterial color={c.glow} /></lineSegments>
-      <instancedMesh ref={nodes} args={[undefined, undefined, NODES]}><sphereGeometry args={[0.032, 8, 6]} /><meshBasicMaterial color={c.glow} /></instancedMesh>
-      <instancedMesh ref={packets} frustumCulled={false} args={[undefined, undefined, ARCS]}><sphereGeometry args={[0.062, 10, 8]} /><meshBasicMaterial color={c.ink} /></instancedMesh>
-    </group>
-  );
+  return <group ref={group} position={NET}><NetworkGlobe /></group>;
 }
 
-function World({ progress }: { progress: MotionValue<number> }) {
+function World({ progress, rack }: { progress: MotionValue<number>; rack: RackProps }) {
   const c = usePalette();
   return (
     <>
       <fog attach="fog" args={[c.bg, 10.5, 23]} />
-      <hemisphereLight args={[c.soft, c.deep, 1.5]} />
-      <directionalLight position={[5, 6, 8]} intensity={2.2} color={c.ink} />
+      <Light />
       <pointLight position={[2, 1, 4]} intensity={14} color={c.glow} />
-      <Rack x={0} live />
+      <Suspense fallback={null}><ProductRack {...rack} /></Suspense>
       <Rack x={-2.7} live={false} />
       <Rack x={-5.4} live={false} />
       <Network />
@@ -163,10 +119,13 @@ function World({ progress }: { progress: MotionValue<number> }) {
   );
 }
 
-export default function Journey({ progress, active, onReady }: { progress: MotionValue<number>; active: boolean; onReady: () => void }) {
+type RackProps = { units: RackUnit[]; active: string | null; onHover: (name: string | null) => void; onOpen: (href: string) => void; enabled: boolean };
+
+/** `events` is the element that holds the text above the canvas, so the rack still feels the mouse there. */
+export default function Journey({ progress, active, onReady, rack, events }: { progress: MotionValue<number>; active: boolean; onReady: () => void; rack: RackProps; events: React.RefObject<HTMLElement | null> }) {
   return (
-    <Canvas flat dpr={[1, 1.5]} frameloop={active ? "always" : "never"} camera={{ fov: 42, near: 0.1, far: 40 }} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }} onCreated={onReady}>
-      <World progress={progress} />
+    <Canvas flat dpr={[1, 1.5]} frameloop={active ? "always" : "never"} eventSource={events as React.RefObject<HTMLElement>} eventPrefix="client" camera={{ fov: 42, near: 0.1, far: 40 }} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }} onCreated={onReady}>
+      <World progress={progress} rack={rack} />
     </Canvas>
   );
 }

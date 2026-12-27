@@ -1,6 +1,7 @@
 import { cta } from "@/components/shared/cta";
 import { featureIcons } from "@/components/shared/icons";
 import { PlanSlider } from "@/components/shared/plan-slider";
+import { LiveServerScene } from "@/components/shared/three/scene";
 import { Band, Section } from "@/components/v3/kit";
 import { HostingPlans } from "@/components/shared/plan-sections";
 import { hostingFeatures, reasons } from "@/lib/data/features";
@@ -12,7 +13,7 @@ export default function Hosting() {
   return (
     <>
       <Band accent="storage" title="Room for your site to grow." lead="SSD web hosting from 2 GB to 320 GB, billed yearly, with free SSL and unlimited bandwidth."><a href="#plans" className={cta("solid", "rounded-none")}>See hosting plans</a></Band>
-      <Section id="size" title="Find your size." className="bg-muted"><PlanSlider only={["hosting"]} /></Section>
+      <Section id="size" title="Find your size." className="bg-muted"><PlanSlider scene={<LiveServerScene product="hosting" poster="float-server" imageClassName="w-[180px] lg:w-[240px]" className="mb-6 h-[160px] md:h-[240px]" />} only={["hosting"]} /></Section>
       <Section id="plans" title="Four tiers, ten plans." className="scroll-mt-10 bg-muted pt-0! lg:pt-0!"><HostingPlans /></Section>
       <Section id="features" title="What you can do with it.">
         <ul className="grid gap-x-10 border-t-2 border-foreground sm:grid-cols-2 lg:grid-cols-3">

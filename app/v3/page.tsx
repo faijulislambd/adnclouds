@@ -7,6 +7,7 @@ import { Price } from "@/components/shared/price";
 import { Floats } from "@/components/v3/floats";
 import { Section } from "@/components/v3/kit";
 import { PlanSlider } from "@/components/shared/plan-slider";
+import { LiveServerScene } from "@/components/shared/three/scene";
 import { ChapterImage, JourneyStage } from "@/components/v3/scenes";
 import { cloudFaqs } from "@/lib/data/faq";
 import { securityLayers } from "@/lib/data/features";
@@ -88,7 +89,7 @@ export default function Home() {
         </ul>
       </Section>
       <Section id="size" title="Find your size." className="bg-muted">
-        <PlanSlider />
+        <PlanSlider scene={<LiveServerScene poster="float-server" imageClassName="w-[180px] lg:w-[240px]" className="mb-6 h-[160px] md:h-[240px]" />} />
         <Link href={versionHref("v3", "/pricing")} className={cta("text", "mt-10")}>See all 22 plans <ArrowRight aria-hidden /></Link>
       </Section>
       <Section id="domain" title="Now give it a name."><DomainSearch version="v3" className="max-w-4xl" /></Section>

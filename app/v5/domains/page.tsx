@@ -5,6 +5,7 @@ import { Opening, Section } from "@/components/v5/kit";
 import { links } from "@/lib/data/contact";
 import { domainFaqs } from "@/lib/data/faq";
 import { domainServices } from "@/lib/data/features";
+import { GlobeScene } from "@/components/shared/three/scene";
 import { pageMeta } from "@/lib/data/nav";
 
 export const metadata = pageMeta("v5", "domains");
@@ -13,7 +14,7 @@ const actions = { register: links.domainRegister, transfer: links.domainTransfer
 export default function Domains() {
   return (
     <>
-      <Opening title="Say your name" lead="Search for a domain, then register it with local support in Bangladesh." image="domains"><div className="rounded-3xl bg-background p-5 sm:p-7"><DomainSearch version="v5" /></div></Opening>
+      <Opening title="Say your name" lead="Search for a domain, then register it with local support in Bangladesh." scene={<GlobeScene hero className="h-[260px] lg:h-[420px]" />}><div className="rounded-3xl bg-background p-5 sm:p-7"><DomainSearch version="v5" /></div></Opening>
       <Section id="services" title="After you find it" lead="Prices vary by domain extension and are shown on the portal.">
         <ul className="border-t-2 border-foreground">
           {domainServices.map((s) => (

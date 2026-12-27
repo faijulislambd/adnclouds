@@ -5,15 +5,16 @@ import { cn } from "@/lib/utils";
 const wrap = "mx-auto w-full max-w-[1320px] px-5 lg:px-10";
 
 /** Editorial opening: an oversized title on a mint field, with the picture breaking out of its bottom edge. */
-export function Opening({ title, lead, image, children }: { title: string; lead: string; image?: ImageName; children?: React.ReactNode }) {
+export function Opening({ title, lead, image, scene, children }: { title: string; lead: string; image?: ImageName; /** Interactive picture instead of `image`. */ scene?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section className={cn("bg-accent", image && "lg:mb-10")}>
-      <div className={cn(wrap, "relative py-12 lg:py-20", image && "lg:min-h-[480px]")}>
-        <h1 className={cn("font-heading text-[44px] leading-[0.98] font-bold tracking-[-0.035em] text-balance text-accent-foreground sm:text-7xl lg:text-[104px]", image && "lg:max-w-[78%]")}>{title}</h1>
-        <div className={cn("mt-8 lg:mt-12", image && "lg:max-w-[54%]")}>
+      <div className={cn(wrap, "relative py-12 lg:py-20", image && "lg:min-h-[480px]", scene && "lg:min-h-[600px]")}>
+        <h1 className={cn("font-heading text-[44px] leading-[0.98] font-bold tracking-[-0.035em] text-balance text-accent-foreground sm:text-7xl lg:text-[104px]", image && "lg:max-w-[78%]", scene && "lg:max-w-[56%]")}>{title}</h1>
+        <div className={cn("mt-8 lg:mt-12", (image || scene) && "lg:max-w-[54%]")}>
           <p className="max-w-xl text-xl leading-8 text-accent-foreground">{lead}</p>
           {children && <div className="mt-8">{children}</div>}
         </div>
+        {scene && <div className="mt-8 lg:absolute lg:top-1/2 lg:right-10 lg:mt-0 lg:w-[min(40vw,540px)] lg:-translate-y-1/2">{scene}</div>}
         {image && <FloatingImage name={image} hero parallax={24} sizes="(min-width: 1024px) 460px, 240px" className="mx-auto mt-8 w-[240px] lg:absolute lg:right-10 lg:-bottom-10 lg:mt-0 lg:w-[min(36vw,460px)]" />}
       </div>
     </section>

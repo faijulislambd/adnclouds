@@ -11,6 +11,7 @@ import { FloatingImage } from "@/components/shared/floating-image";
 import { PlanTabs } from "@/components/shared/plan-tabs";
 import { SliderPanel } from "@/components/shared/plan-slider";
 import { Price } from "@/components/shared/price";
+import { LiveServerScene, ShieldScene } from "@/components/shared/three/scene";
 import { securityLayers } from "@/lib/data/features";
 import type { ImageName } from "@/lib/data/images";
 import { dedicatedPlans, hostingPlans, products, sharedPlans, type Plan } from "@/lib/data/plans";
@@ -21,7 +22,7 @@ import { versionHref } from "@/lib/version";
 import { BrowserMock } from "./browser-mock";
 import { BuildLine } from "./build-line";
 import { LaunchBoard } from "./launch-board";
-import { STORY } from "./scroll";
+import { assembled, STORY } from "./scroll";
 import { useBuild } from "./use-build";
 
 const Director = dynamic(() => import("./director"), { ssr: false });
@@ -115,8 +116,8 @@ function PowerChapter() {
         </PlanTabs>
       </div>
       <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <FloatingImage name="hero-rack" sizes="(min-width: 1024px) 480px, 300px" className="mx-auto w-[280px] lg:w-[min(44svh,480px)]" />
-        <p className="relative mx-auto -mt-2 w-fit max-w-full truncate rounded-full border border-primary bg-background px-5 py-2 text-center font-mono text-sm">{domain}</p>
+        <LiveServerScene product="vps" label={domain} className="peer h-[290px] lg:h-[min(44svh,440px)]" imageClassName="w-[280px] lg:w-[min(42svh,420px)]" />
+        <p className="relative mx-auto mt-2 w-fit peer-data-ready:invisible max-w-full truncate rounded-full border border-primary bg-background px-5 py-2 text-center font-mono text-sm">{domain}</p>
         <dl className="mt-6 grid grid-cols-4 gap-x-3 border-y border-border py-3">
           {vps.specs.map((s) => <div key={s.key}><dt className="text-xs text-muted-foreground">{s.label}</dt><dd className="font-mono text-lg font-bold">{s.value}</dd></div>)}
         </dl>
@@ -145,8 +146,8 @@ function ProtectionChapter() {
         </fieldset>
       </div>
       <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <FloatingImage name="security-layers" sizes="(min-width: 1024px) 460px, 90vw" className="mx-auto w-full max-w-[min(420px,52svh)]" />
-        <p data-lock className="mx-auto flex w-fit max-w-full items-center gap-3 rounded-full bg-teal-900 px-5 py-3 font-mono text-on-dark shadow-raised"><LockKeyhole aria-hidden className="size-5 shrink-0 text-brand-green" /><span className="truncate"><span className="text-brand-green">https://</span>{domain}</span></p>
+        <ShieldScene assembled={assembled} className="h-[300px] lg:h-[min(38svh,360px)]" imageClassName="w-[260px] lg:w-[min(36svh,340px)]" />
+        <p data-lock className="mx-auto mt-4 flex w-fit max-w-full items-center gap-3 rounded-full bg-teal-900 px-5 py-3 font-mono text-on-dark shadow-raised"><LockKeyhole aria-hidden className="size-5 shrink-0 text-brand-green" /><span className="truncate"><span className="text-brand-green">https://</span>{domain}</span></p>
         <dl className="mt-6 grid gap-2.5">
           {securityLayers.map((l) => <div key={l.id} data-layer className="grid grid-cols-[4.5rem_1fr] gap-4 rounded-2xl bg-background px-5 py-3"><dt className="font-heading font-semibold text-primary">{l.name}</dt><dd className="text-[15px] leading-6 text-foreground/85">{l.items.join(", ")}</dd></div>)}
         </dl>

@@ -4,6 +4,7 @@ import { FloatingImage } from "@/components/shared/floating-image";
 import { Price } from "@/components/shared/price";
 import { PageIntro, Section } from "@/components/v4/kit";
 import { SslPanels } from "@/components/v4/ssl-table";
+import { ShieldScene } from "@/components/shared/three/scene";
 import { pageMeta } from "@/lib/data/nav";
 import { sslHighlights, whySsl } from "@/lib/data/ssl";
 
@@ -12,7 +13,7 @@ export const metadata = pageMeta("v4", "ssl");
 export default function Ssl() {
   return (
     <>
-      <PageIntro title="Switch on the padlock" lead="An SSL certificate confirms your website's identity and encrypts what visitors send you." image="ssl-shield"><a href="#certificates" className={cta("solid", "rounded-md")}>Compare certificates</a></PageIntro>
+      <PageIntro title="Switch on the padlock" lead="An SSL certificate confirms your website's identity and encrypts what visitors send you." scene={<ShieldScene hero className="h-[240px] lg:h-[330px]" />}><a href="#certificates" className={cta("solid", "rounded-md")}>Compare certificates</a></PageIntro>
       <Section id="certificates" title="Two brands, side by side" lead={<>SSL is also a yearly add-on for Dedicated VPS at <Price value="৳4,640" className="text-foreground" /> /Year.</>}><SslPanels /></Section>
       <Section id="included" title="With every certificate" className="border-t border-border bg-card dark:bg-muted">
         <div className="grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">

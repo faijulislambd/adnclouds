@@ -16,15 +16,16 @@ export function Section({ id, title, lead, children, className }: { id: string; 
   );
 }
 
-export function PageIntro({ title, lead, image, children }: { title: string; lead: string; image?: ImageName; children?: React.ReactNode }) {
+export function PageIntro({ title, lead, image, scene, children }: { title: string; lead: string; image?: ImageName; /** Interactive picture instead of `image`. */ scene?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section className="border-b border-border bg-card">
-      <div className={cn(wrap, "grid items-center gap-8 py-10 lg:py-14", image && "md:grid-cols-[1.4fr_1fr]")}>
+      <div className={cn(wrap, "grid items-center gap-8 py-10 lg:py-14", image && "md:grid-cols-[1.4fr_1fr]", scene && "lg:grid-cols-[1.15fr_1fr]")}>
         <div className="max-w-2xl">
           <h1 className="text-h1 text-balance">{title}</h1>
           <p className="text-body-lg mt-4 text-ink-body">{lead}</p>
           {children && <div className="mt-7">{children}</div>}
         </div>
+        {scene}
         {image && <FloatingImage name={image} hero glow sizes="(min-width: 768px) 340px, 220px" className="mx-auto w-[220px] md:-my-4 md:w-[340px]" />}
       </div>
     </section>

@@ -5,6 +5,7 @@ import { ProductPlans } from "@/components/shared/plan-sections";
 import { PlanSlider } from "@/components/shared/plan-slider";
 import { StorageSlider } from "@/components/shared/storage-slider";
 import { Opening, Section } from "@/components/v5/kit";
+import { ChipScene } from "@/components/shared/three/scene";
 import { pageMeta } from "@/lib/data/nav";
 import { operatingSystems, products } from "@/lib/data/plans";
 
@@ -13,7 +14,7 @@ export const metadata = pageMeta("v5", "vps");
 export default function Vps() {
   return (
     <>
-      <Opening title="A whole server, your way" lead={`Twelve servers from 1 GB to 128 GB of RAM. Run ${operatingSystems.join(", ")} and more.`} image="vps-chip"><a href="#size" className={cta("solid", "rounded-full px-7")}>Pick your memory</a></Opening>
+      <Opening title="A whole server, your way" lead={`Twelve servers from 1 GB to 128 GB of RAM. Run ${operatingSystems.join(", ")} and more.`} scene={<ChipScene hero className="h-[260px] lg:h-[420px]" />}><a href="#size" className={cta("solid", "rounded-full px-7")}>Pick your memory</a></Opening>
       <Section id="size" title="How much memory?" lead="See one kind of server, or both side by side." wide><PlanSlider only={["shared", "dedicated"]} both /></Section>
       <Section id="cpu" title="Share the cores, or keep them" className="bg-muted">
         <div className="grid gap-x-12 gap-y-14 md:grid-cols-2">

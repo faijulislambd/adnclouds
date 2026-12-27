@@ -1,11 +1,17 @@
 import { cn } from "@/lib/utils";
 import { FloatingImage } from "@/components/shared/floating-image";
 import type { ImageName } from "@/lib/data/images";
-import { AccentStage } from "./scenes";
-import type { AccentKind } from "./three/accents";
+import { ChipScene, GlobeScene, LiveServerScene, ShieldScene } from "@/components/shared/three/scene";
+
+const accents = {
+  storage: <LiveServerScene product="hosting" poster="hosting" hero className="h-[300px] lg:h-[460px]" />,
+  cores: <ChipScene hero className="h-[280px] lg:h-[380px]" />,
+  tlds: <GlobeScene hero className="h-[300px] lg:h-[460px]" />,
+  lock: <ShieldScene hero className="h-[300px] lg:h-[420px]" />,
+};
 
 /** Dark opening band. Pages with a 3D accent pass `accent`; Pricing and Support stay flat. */
-export function Band({ title, lead, accent, image, children }: { title: string; lead: string; accent?: AccentKind; image?: ImageName; children?: React.ReactNode }) {
+export function Band({ title, lead, accent, image, children }: { title: string; lead: string; accent?: keyof typeof accents; image?: ImageName; children?: React.ReactNode }) {
   return (
     <section className="dark overflow-hidden bg-background text-foreground scheme-dark">
       <div className={cn("container-site grid items-center gap-x-12 gap-y-6 pt-28 pb-14 lg:pt-36 lg:pb-24", (accent || image) && "lg:grid-cols-[1.15fr_1fr] lg:pt-28 lg:pb-14")}>
@@ -14,7 +20,7 @@ export function Band({ title, lead, accent, image, children }: { title: string; 
           <p className="text-body-lg mt-6 max-w-xl text-foreground/80">{lead}</p>
           {children && <div className="mt-8">{children}</div>}
         </div>
-        {accent && <AccentStage kind={accent} />}
+        {accent && accents[accent]}
         {image && <FloatingImage name={image} hero sizes="(min-width: 1024px) 460px, 280px" className="mx-auto w-[280px] lg:w-[460px]" />}
       </div>
     </section>

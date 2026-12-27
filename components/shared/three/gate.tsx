@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, useEffect, useState } from "react";
+import { Component, useEffect, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "motion/react";
 
 /** Rules out reduced data, low-power hardware and browsers without fast WebGL. */
@@ -16,35 +16,35 @@ function deviceCanRender3D() {
   }
 }
 
-/**
- * True once the 3D code should load. Desktop waits for the page to finish loading.
- * Phones wait for the first touch or scroll, so the first view stays fast and light on data.
- */
+/** Phones and touch screens keep the pictures: lighter, and dragging there means scrolling. */
+const DESKTOP = "(min-width: 768px) and (hover: hover) and (pointer: fine)";
+
+/** True once the 3D code should load: on capable computers, after the page itself has finished loading. */
 export function useSceneGate() {
   const reduce = useReducedMotion();
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || !window.matchMedia(DESKTOP).matches) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const events = ["scroll", "touchstart", "pointerdown", "keydown"] as const;
-    const stop = () => {
-      events.forEach((e) => window.removeEventListener(e, start));
-      window.removeEventListener("load", start);
-    };
-    function start() {
-      stop();
+    const start = () => {
       timer = setTimeout(() => setReady(deviceCanRender3D()), 200);
-    }
-    if (window.matchMedia("(max-width: 767px), (pointer: coarse)").matches) events.forEach((e) => window.addEventListener(e, start, { passive: true }));
-    else if (document.readyState === "complete") start();
-    else window.addEventListener("load", start);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
     return () => {
-      stop();
+      window.removeEventListener("load", start);
       clearTimeout(timer);
     };
   }, [reduce]);
   return ready && !reduce;
 }
+
+const subscribe = (cb: () => void) => {
+  document.addEventListener("visibilitychange", cb);
+  return () => document.removeEventListener("visibilitychange", cb);
+};
+/** False while the tab is in the background, so scenes stop drawing. */
+export const useTabVisible = () => useSyncExternalStore(subscribe, () => !document.hidden, () => true);
 
 /** If a scene fails, the static drawing underneath simply stays visible. */
 export class SceneBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {

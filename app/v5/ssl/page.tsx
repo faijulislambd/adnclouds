@@ -4,6 +4,7 @@ import { cta } from "@/components/shared/cta";
 import { FloatingImage } from "@/components/shared/floating-image";
 import { Price } from "@/components/shared/price";
 import { Opening, Section } from "@/components/v5/kit";
+import { ShieldScene } from "@/components/shared/three/scene";
 import { pageMeta } from "@/lib/data/nav";
 import { SSL_PRICE, sslBrands, sslHighlights, whySsl } from "@/lib/data/ssl";
 import { versionHref } from "@/lib/version";
@@ -13,7 +14,7 @@ export const metadata = pageMeta("v5", "ssl");
 export default function Ssl() {
   return (
     <>
-      <Opening title="Keep it between you two" lead="An SSL certificate confirms your website's identity and encrypts what visitors send you." image="ssl-shield"><a href="#sectigo" className={cta("solid", "rounded-full px-7")}>See the certificates</a></Opening>
+      <Opening title="Keep it between you two" lead="An SSL certificate confirms your website's identity and encrypts what visitors send you." scene={<ShieldScene hero className="h-[260px] lg:h-[420px]" />}><a href="#sectigo" className={cta("solid", "rounded-full px-7")}>See the certificates</a></Opening>
       {sslBrands.map((b, i) => (
         <Section key={b.id} id={b.id} title={b.name} lead={b.body} className={i ? "pt-0! lg:pt-0!" : undefined}>
           <ul className="border-t-2 border-foreground">

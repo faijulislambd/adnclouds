@@ -7,6 +7,7 @@ import { links } from "@/lib/data/contact";
 import { defaultTlds } from "@/lib/data/features";
 import { parseDomain, type DomainCheckResponse } from "@/lib/domain";
 import { updatePlans } from "@/lib/plan-store";
+import { setTypedName } from "@/lib/typed-name";
 import type { Version } from "@/lib/version";
 import { cn } from "@/lib/utils";
 import { cta } from "./cta";
@@ -74,6 +75,7 @@ export function DomainSearch({ version, className, label = "Domain name", dark =
   const reset = () => {
     invalidate();
     setQuery("");
+    setTypedName("");
     input.current?.focus();
   };
   const loading = state.kind === "loading";
@@ -94,7 +96,7 @@ export function DomainSearch({ version, className, label = "Domain name", dark =
             spellCheck={false}
             placeholder="yourdomain"
             value={query}
-            onChange={(e) => { setQuery(e.target.value); invalidate(); }}
+            onChange={(e) => { setQuery(e.target.value); setTypedName(e.target.value); invalidate(); }}
             aria-invalid={!!error}
             aria-describedby={error ? `${id}-error` : undefined}
             className={cn("col-span-2 h-13 w-full min-w-0 border border-field-border px-4 text-base text-foreground placeholder:text-muted-foreground aria-invalid:border-destructive md:col-span-1", s.field)}
