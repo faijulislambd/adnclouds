@@ -41,7 +41,7 @@ export function VersionSwitcher({ version }: { version: Version }) {
   return (
     <nav aria-label="Design version" className="fixed right-4 bottom-[calc(1rem+var(--bar,0px))] z-40 flex items-center rounded-full bg-teal-900 text-sm text-on-dark shadow-raised ring-1 ring-on-dark/25 print:hidden">
       <button type="button" aria-expanded={!collapsed} aria-label={collapsed ? `Version ${versionNumber(version)}. Show the version list` : "Version list: hide"} onClick={() => write(!collapsed)} className={`${button} ${collapsed ? "px-4" : "pr-1 pl-3"}`}>
-        {collapsed ? <><Layers aria-hidden className="size-4" /><span className="font-mono font-bold">{versionNumber(version)}</span></> : <><ChevronRight aria-hidden className="size-4" />Version</>}
+        {collapsed ? <><Layers aria-hidden className="size-4" /><span className="font-mono font-bold">{versionNumber(version)}</span></> : <><ChevronRight aria-hidden className="size-4" /><span className="max-sm:sr-only">Version</span></>}
       </button>
       {!collapsed && (
         <ul className="flex pr-1">

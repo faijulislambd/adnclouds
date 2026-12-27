@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useThree } from "@react-three/fiber";
 
-const tokens = { bg: "--background", glow: "--brand-green", soft: "--mint-tint", body: "--surface-raised", deep: "--teal-900", mid: "--teal-800", ink: "--ink", rail: "--adn-rail", white: "--color-on-dark" };
+const tokens = { bg: "--background", glow: "--brand-green", soft: "--mint-tint", body: "--surface-raised", deep: "--teal-900", mid: "--teal-800", ink: "--ink", rail: "--adn-rail", white: "--color-on-dark", silver: "--silver", silverDeep: "--silver-deep", key: "--key" };
 type Palette = Record<keyof typeof tokens, string>;
 
 const read = (el: Element) => {

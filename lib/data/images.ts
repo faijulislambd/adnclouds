@@ -16,6 +16,15 @@ export const images = {
   "float-ring": { src: "/3D/float-ring.webp", width: 383, height: 402, alt: "" },
   "float-server": { src: "/3D/float-server.webp", width: 507, height: 317, alt: "" },
   "float-cloud": { src: "/3D/float-cloud.webp", width: 508, height: 368, alt: "" },
+  "laptop-closed-light": { src: "/3D/v6/laptop-closed-light.webp", width: 1536, height: 1024, alt: "" },
+  "laptop-open-front-light": { src: "/3D/v6/laptop-open-front-light.webp", width: 1536, height: 1024, alt: "" },
+  "laptop-open-angle-light": { src: "/3D/v6/laptop-open-angle-light.webp", width: 1536, height: 1024, alt: "" },
+  "laptop-open-side-light": { src: "/3D/v6/laptop-open-side-light.webp", width: 1536, height: 1024, alt: "" },
+  "monitor-desk-light": { src: "/3D/v6/monitor-desk-light.webp", width: 1536, height: 1024, alt: "" },
+  "light-wash-hero": { src: "/3D/v6/light-wash-hero.webp", width: 1536, height: 1024, alt: "" },
+  "light-wash-alt": { src: "/3D/v6/light-wash-alt.webp", width: 1536, height: 1024, alt: "" },
+  "light-radial": { src: "/3D/v6/light-radial.webp", width: 1254, height: 1254, alt: "" },
+  "floor-reflection-light": { src: "/3D/v6/floor-reflection-light.webp", width: 2172, height: 724, alt: "" },
   "objects-sheet": { src: "/3D/objects-sheet.webp", width: 1536, height: 1024, alt: "" },
 } as const satisfies Record<string, SiteImage>;
 

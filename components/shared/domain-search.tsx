@@ -22,6 +22,7 @@ const looks: Record<Version, { field: string; select: string; button: string; re
   v1: { field: "rounded-2xl bg-background", select: "rounded-2xl bg-background", button: "rounded-2xl", result: "rounded-2xl", dark: false },
   v2: { field: "rounded-md bg-background font-mono", select: "rounded-md bg-background font-mono", button: "rounded-md", result: "rounded-md", dark: true },
   v4: { field: "rounded-md bg-background", select: "rounded-md bg-background", button: "rounded-md", result: "rounded-md", dark: false },
+  v6: { field: "rounded-xl bg-background", select: "rounded-xl bg-background", button: "rounded-xl", result: "rounded-xl", dark: false },
   v5: { field: "rounded-full bg-background px-6", select: "rounded-full bg-background md:px-5", button: "rounded-full px-6", result: "rounded-3xl", dark: false },
   v3: { field: "rounded-none bg-background", select: "rounded-none bg-background", button: "rounded-none", result: "rounded-none", dark: false },
 };

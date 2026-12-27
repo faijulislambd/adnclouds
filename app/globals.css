@@ -140,6 +140,11 @@
   --paper-muted: #4b5f63;
   --paper-line: #8fa5a4;
 
+  /* Version 6 laptop */
+  --silver: #e3e8e8;
+  --silver-deep: #b9c5c4;
+  --key: #37494d;
+
   /* shadcn mapping */
   --background: var(--surface);
   --foreground: var(--ink);
@@ -480,6 +485,18 @@
 }
 @utility kinetic {
   animation: kinetic 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+/* Version 6: background light drifts very slowly behind everything. */
+@keyframes drift {
+  from { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+  to { transform: scale(1.14) translate3d(1.5%, 1.5%, 0); }
+}
+@utility drift {
+  animation: drift 24s ease-in-out infinite alternate;
+}
+/* Fades the edges of a still picture into the page. */
+@utility still-mask {
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 62%, transparent 100%);
 }
 html.lenis { scroll-behavior: auto; }
 
