@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { links } from "@/lib/data/contact";
 import { defaultTlds } from "@/lib/data/features";
 import { parseDomain, type DomainCheckResponse } from "@/lib/domain";
+import { updatePlans } from "@/lib/plan-store";
 import type { Version } from "@/lib/version";
 import { cn } from "@/lib/utils";
 import { cta } from "./cta";
@@ -19,6 +20,7 @@ const registerUrl = (domain: string) => `${links.domainRegister}&query=${encodeU
 const looks: Record<Version, { field: string; select: string; button: string; result: string; dark: boolean }> = {
   v1: { field: "rounded-2xl bg-background", select: "rounded-2xl bg-background", button: "rounded-2xl", result: "rounded-2xl", dark: false },
   v2: { field: "rounded-md bg-background font-mono", select: "rounded-md bg-background font-mono", button: "rounded-md", result: "rounded-md", dark: true },
+  v4: { field: "rounded-md bg-background", select: "rounded-md bg-background", button: "rounded-md", result: "rounded-md", dark: false },
   v3: { field: "rounded-none bg-background", select: "rounded-none bg-background", button: "rounded-none", result: "rounded-none", dark: false },
 };
 
@@ -50,6 +52,7 @@ export function DomainSearch({ version, className, label = "Domain name", dark =
       return;
     }
     const { sld, tld: ext, domain } = parsed;
+    updatePlans({ domain });
     const request = ++latest.current;
     setQuery(sld);
     setTld(ext);

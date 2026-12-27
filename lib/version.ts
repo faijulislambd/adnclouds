@@ -1,4 +1,4 @@
-export const versions = ["v1", "v2", "v3"] as const;
+export const versions = ["v1", "v2", "v3", "v4"] as const;
 export type Version = (typeof versions)[number];
 
 /** The only way to build a link inside a version: `versionHref("v2", "/pricing")` → `/v2/pricing`; no path is that version's home. */

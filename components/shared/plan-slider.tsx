@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { planSize, planText, productKeys, products, type Plan, type Product } from "@/lib/data/plans";
-import { usePlan } from "@/lib/plan-store";
+import { updatePlans, usePlan, usePlanState } from "@/lib/plan-store";
 import { cn } from "@/lib/utils";
 import { PlanTabs } from "./plan-tabs";
 import { Price } from "./price";
@@ -77,7 +77,7 @@ function Neighbour({ plan, dir, onClick }: { plan?: Plan; dir: "smaller" | "bigg
 }
 
 /** One product's slider: readout, steps, shortcuts, spec bars, and the matching card (or `aside`). */
-export function SliderPanel({ product, headingLevel, aside, stacked, bars = true }: {
+export function SliderPanel({ product, headingLevel, aside, stacked, bars = true, cardFooter }: {
   product: Product;
   headingLevel?: "h2" | "h3" | "h4";
   /** Replaces the pricing card. `null` leaves it out. */
@@ -85,6 +85,8 @@ export function SliderPanel({ product, headingLevel, aside, stacked, bars = true
   /** Puts the card under the slider, for two sliders side by side. */
   stacked?: boolean;
   bars?: boolean;
+  /** Extra controls under the card. The card itself never changes. */
+  cardFooter?: (plan: Plan) => React.ReactNode;
 }) {
   const { plan, plans, index, setIndex } = usePlan(product);
   const { amount, unit } = planSize(plan);
@@ -114,31 +116,43 @@ export function SliderPanel({ product, headingLevel, aside, stacked, bars = true
         {bars && <div className="mt-8"><SpecBars plan={plan} range={plans} /></div>}
       </div>
       {/* Hosting plans list 8 or 9 features: the fixed height keeps the page still while sliding. */}
-      {aside === undefined ? <div className={cn(product === "hosting" ? "min-h-[760px]" : "min-h-[560px]", "grid")}><PricingCard key={plan.id} plan={plan} headingLevel={headingLevel} className="page-in" /></div> : aside}
+      {aside === undefined ? <div className={cn(product === "hosting" ? "min-h-[760px]" : "min-h-[560px]", "grid grid-rows-[1fr_auto]")}><PricingCard key={plan.id} plan={plan} headingLevel={headingLevel} className="page-in" />{cardFooter?.(plan)}</div> : aside}
     </div>
   );
 }
 
-/** The plan slider. Snaps to real plans only. Each product remembers its own position across the whole site. */
-export function PlanSlider({ only = productKeys, initial = only[0], both, headingLevel }: {
+/** The plan slider. Snaps to real plans only. Every slider on the site shares each product's position. */
+export function PlanSlider({ only = productKeys, initial = only[0], both, headingLevel, cardFooter }: {
   only?: Product[];
   initial?: Product;
   /** Adds a "Show both" view with Shared and Dedicated side by side. */
   both?: boolean;
   headingLevel?: "h2" | "h3" | "h4";
+  cardFooter?: (plan: Plan) => React.ReactNode;
 }) {
-  const [view, setView] = useState<Product | "both">(initial);
-  if (only.length === 1) return <SliderPanel product={only[0]} headingLevel={headingLevel} />;
+  const [showBoth, setShowBoth] = useState(false);
+  const last = usePlanState().product;
+  const panel = { headingLevel, cardFooter };
+  if (only.length === 1) return <SliderPanel product={only[0]} {...panel} />;
+  const product = only.includes(last) ? last : initial;
   const items: { value: Product | "both"; label: string }[] = only.map((k) => ({ value: k, label: products[k].short }));
   if (both) items.push({ value: "both", label: "Show both" });
   return (
-    <PlanTabs label="Product" value={view} onChange={setView} items={items}>
-      {view === "both" ? (
+    <PlanTabs
+      label="Product"
+      value={showBoth ? "both" : product}
+      onChange={(v) => {
+        setShowBoth(v === "both");
+        if (v !== "both") updatePlans({ product: v });
+      }}
+      items={items}
+    >
+      {showBoth ? (
         <div className="grid gap-x-12 gap-y-16 lg:grid-cols-2">
-          {(["shared", "dedicated"] as const).map((k) => <SliderPanel key={k} product={k} stacked headingLevel={headingLevel} />)}
+          {(["shared", "dedicated"] as const).map((k) => <SliderPanel key={k} product={k} stacked {...panel} />)}
         </div>
       ) : (
-        <SliderPanel product={view} headingLevel={headingLevel} />
+        <SliderPanel product={product} {...panel} />
       )}
     </PlanTabs>
   );

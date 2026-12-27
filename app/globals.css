@@ -74,6 +74,10 @@
   --color-row-a: var(--row-a);
   --color-row-b: var(--row-b);
   --color-check: var(--check);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-muted: var(--paper-muted);
+  --color-paper-line: var(--paper-line);
   --color-on-check: var(--on-primary);
 
   /* Radius — fixed values from the design system */
@@ -124,6 +128,11 @@
   --row-b: #eef8f3;
   --check: #007e40;
   --adn-rail: #7fb39a;
+  /* Version 4 receipt paper */
+  --paper: #ffffff;
+  --paper-ink: #10272a;
+  --paper-muted: #4b5f63;
+  --paper-line: #8fa5a4;
 
   /* shadcn mapping */
   --background: var(--surface);
@@ -194,6 +203,11 @@
   --row-b: #122d31;
   --check: #0cc56a;
   --adn-rail: #4d7b7c;
+  /* Version 4 receipt paper, under night light */
+  --paper: #d5e6dd;
+  --paper-ink: #0a1c1f;
+  --paper-muted: #38504f;
+  --paper-line: #6f8a85;
 
   /* shadcn mapping */
   --background: var(--surface);
@@ -442,6 +456,16 @@
 /* Fades the dark globe picture into whatever dark surface it sits on. */
 @utility globe-mask {
   mask-image: radial-gradient(ellipse 34% 50% at 70% 46%, black 55%, transparent 100%);
+}
+/* Torn, perforated top and bottom edges for the Version 4 receipt */
+@utility receipt-edge {
+  mask: radial-gradient(circle at 8px 0, transparent 5px, black 5.5px) 0 0 / 16px 51% repeat-x, radial-gradient(circle at 8px 100%, transparent 5px, black 5.5px) 0 100% / 16px 51% repeat-x;
+}
+/* Only while the Version 4 theme is being switched */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, fill 0.2s ease !important;
+  }
 }
 html.lenis { scroll-behavior: auto; }
 

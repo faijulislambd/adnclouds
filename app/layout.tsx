@@ -40,6 +40,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
+      // Version 4 sets its light or dark class before React starts.
+      suppressHydrationWarning
       className={`${poppins.variable} ${inter.variable} ${jetbrains.variable} ${taka.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

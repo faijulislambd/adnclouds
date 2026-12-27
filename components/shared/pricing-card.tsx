@@ -46,10 +46,10 @@ export function PricingCard({ plan, className, headingLevel: H = "h3" }: { plan:
 }
 
 /** Three cards per row on desktop, with any leftovers centred, like the live site. */
-export function PlanGrid({ plans, headingLevel }: { plans: readonly Plan[]; headingLevel?: "h3" | "h4" }) {
+export function PlanGrid({ plans, headingLevel, footer }: { plans: readonly Plan[]; headingLevel?: "h3" | "h4"; footer?: (plan: Plan) => React.ReactNode }) {
   return (
     <ul className="flex flex-wrap justify-center gap-8">
-      {plans.map((p) => <li key={p.id} className="w-full md:w-[calc(50%-1rem)] xl:w-[calc((100%-4rem)/3)]"><PricingCard plan={p} headingLevel={headingLevel} /></li>)}
+      {plans.map((p) => <li key={p.id} className="flex w-full flex-col md:w-[calc(50%-1rem)] xl:w-[calc((100%-4rem)/3)]"><PricingCard plan={p} headingLevel={headingLevel} className={footer && "h-auto grow"} />{footer?.(p)}</li>)}
     </ul>
   );
 }

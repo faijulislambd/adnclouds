@@ -5,6 +5,8 @@ import { allPlans, popularIndex, productKeys, products, type Plan, type Product 
 
 /** Everything a visitor has chosen. One store, so sliders, receipts, 3D scenes and summaries always agree. */
 export type PlanState = {
+  /** Product tab the visitor last opened on a slider. */
+  product: Product;
   /** Slider position per product. */
   index: Record<Product, number>;
   /** Products whose slider the visitor has actually moved. */
@@ -22,6 +24,7 @@ export type PlanState = {
 export const COMPARE_MAX = 3;
 const KEY = "adn-choices-v1";
 const initial: PlanState = {
+  product: "hosting",
   index: { hosting: popularIndex("hosting"), shared: popularIndex("shared"), dedicated: popularIndex("dedicated") },
   chosen: [],
   picked: null,
@@ -44,6 +47,7 @@ function parse(raw: string | null): PlanState {
       if (Number.isInteger(n) && n! >= 0 && n! < products[k].plans.length) index[k] = n!;
     }
     return {
+      product: productKeys.find((k) => k === saved.product) ?? initial.product,
       index,
       chosen: productKeys.filter((k) => Array.isArray(saved.chosen) && saved.chosen.includes(k)),
       picked: isPlan(saved.picked) ? saved.picked : null,
@@ -101,6 +105,7 @@ export function usePlan(product: Product): { plan: Plan; plans: Plan[]; index: n
 
 export function choosePlan(plan: Plan) {
   updatePlans((s) => ({
+    product: plan.product,
     index: { ...s.index, [plan.product]: products[plan.product].plans.indexOf(plan) },
     chosen: [...new Set([...s.chosen, plan.product])],
     picked: plan.id,
