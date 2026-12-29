@@ -42,7 +42,7 @@ export function HostingScreen({ device }: ScreenProps) {
         <SliderPanel product="hosting" aside={null} stacked bars={!device} />
       </div>
       {/* The compact padding is the card's own phone layout. Zoom only scales it to the screen. */}
-      <div className={device ? "grid h-[694px] [zoom:0.84]" : "grid min-h-[660px]"}><PricingCard key={plan.id} plan={plan} className={cn("page-in", device && "p-5!")} /></div>
+      <div className={device ? "grid h-[694px] [zoom:0.84]" : "grid min-h-[660px]"}><PricingCard key={plan.id} variant="flip" plan={plan} className="page-in" /></div>
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { planSize, planText, productKeys, products, type Plan, type Product } from "@/lib/data/plans";
 import { updatePlans, usePlan, usePlanState } from "@/lib/plan-store";
 import { cn } from "@/lib/utils";
-import { CardStyleSwitch } from "./card-style-switch";
 import { Flip } from "./flip";
 import { PlanTabs } from "./plan-tabs";
 import { Price } from "./price";
@@ -103,8 +102,7 @@ export function SliderPanel({ product, scene, headingLevel, aside, stacked, bars
       </div>
       {/* Hosting plans list 8 or 9 features: the fixed height keeps the page still while sliding. */}
       {aside === undefined ? (
-        <div className={cn(product === "hosting" ? "min-h-[812px]" : "min-h-[612px]", "grid grid-rows-[auto_1fr_auto]")}>
-          <CardStyleSwitch className="mb-3 justify-end" />
+        <div className={cn(product === "hosting" ? "min-h-[812px]" : "min-h-[612px]", "grid grid-rows-[1fr_auto]")}>
           <PricingCard key={plan.id} plan={plan} headingLevel={headingLevel} className="page-in" />
           {cardFooter?.(plan)}
         </div>

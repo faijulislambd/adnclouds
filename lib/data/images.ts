@@ -4,6 +4,7 @@ export type SiteImage = { src: string; width: number; height: number; alt: "" };
 export const images = {
   "hero-rack": { src: "/3D/hero-rack.webp", width: 1254, height: 1254, alt: "" },
   "hero-globe": { src: "/3D/hero-globe.webp", width: 1536, height: 1024, alt: "" },
+  "hero-globe-light": { src: "/3D/hero-globe-light.webp", width: 1254, height: 1254, alt: "" },
   "hosting": { src: "/3D/hosting.webp", width: 1254, height: 1254, alt: "" },
   "vps-chip": { src: "/3D/vps-chip.webp", width: 1254, height: 1254, alt: "" },
   "domains": { src: "/3D/domains.webp", width: 1254, height: 1254, alt: "" },

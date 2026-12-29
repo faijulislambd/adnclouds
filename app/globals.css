@@ -508,21 +508,7 @@
 }
 html.lenis { scroll-behavior: auto; }
 
-/* ── Pricing cards (Classic+, Flip, Live Spec) ── */
-/* A slow light that runs along the Popular card's border only. */
-@keyframes card-sheen {
-  0%, 55% { background-position: 160% 0; }
-  100% { background-position: -60% 0; }
-}
-@utility card-sheen {
-  padding: 2px;
-  background: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 0.9) 50%, transparent 62%) 0 0 / 260% 100% no-repeat;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  /* Twice, then again on hover or focus: an endless sheen repaints the card on every frame. */
-  animation: card-sheen 6s ease-in-out 2;
-  :is(:hover, :focus-within) > & { animation: card-sheen 3s ease-in-out infinite; }
-}
+/* ── Pricing cards ── */
 /* Checklist rows rise in one after another once the list is in view (data-in is set by the card). */
 @keyframes row-in {
   from { opacity: 0; transform: translateY(6px); }
