@@ -6,7 +6,7 @@ import type Lenis from "lenis";
    GSAP scenes (Versions 5 and 6) calls `driveWithGsap`: Lenis then steps inside `gsap.ticker`, and every Lenis scroll
    updates ScrollTrigger in the same frame, so the scenes never fall a frame behind the page. */
 
-type Ticker = { add: (fn: (time: number) => void) => void; remove: (fn: (time: number) => void) => void; lagSmoothing: (threshold: number, adjusted?: number) => void };
+type Ticker = { add: (fn: (time: number) => void, once?: boolean, prioritize?: boolean) => void; remove: (fn: (time: number) => void) => void; lagSmoothing: (threshold: number, adjusted?: number) => void };
 type Gsap = { ticker: Ticker };
 
 let lenis: Lenis | null = null;
@@ -29,7 +29,8 @@ function stopDriving() {
 function drive() {
   stopDriving();
   if (!lenis) return;
-  if (gsap) gsap.gsap.ticker.add(tick);
+  // First in GSAP's frame, so scenes that also step in it (the Version 6 laptop) read the new position, never the last.
+  if (gsap) gsap.gsap.ticker.add(tick, false, true);
   else raf = requestAnimationFrame(loop);
 }
 

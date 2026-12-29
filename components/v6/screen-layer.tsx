@@ -10,8 +10,8 @@ export function ScreenLayer({ ref, ready, children }: { ref: React.Ref<HTMLDivEl
       <div data-screen style={{ width: SCREEN.width, height: SCREEN.height, borderRadius: SCREEN.radius }} className={cn("absolute top-0 left-0 origin-top-left isolate overflow-hidden bg-background text-foreground", ready && "pointer-events-auto")}>
         {children}
         {/* Glass: a faint diagonal reflection, and a shade where the frame stands in front of the screen. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] shadow-[inset_0_1px_5px_rgb(0_0_0/0.16)]">
-          <div className="absolute -inset-x-full inset-y-0 translate-x-[var(--glare,0%)] bg-[linear-gradient(115deg,transparent_42%,rgb(255_255_255/0.07)_46%,rgb(255_255_255/0.04)_54%,transparent_54.4%)]" />
+        <div aria-hidden data-glass className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] shadow-[inset_0_1px_5px_rgb(0_0_0/0.16)]">
+          <div data-glare className="absolute -inset-x-full inset-y-0 will-change-transform bg-[linear-gradient(115deg,transparent_42%,rgb(255_255_255/0.07)_46%,rgb(255_255_255/0.04)_54%,transparent_54.4%)]" />
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { advance, Canvas, events as pointerEvents, useFrame, useThree, type RootState } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import { usePalette } from "@/components/shared/three/palette";
@@ -92,6 +92,14 @@ function Shields({ pose }: { pose: () => Pose }) {
 
 const css = (n: number) => (Math.abs(n) < 1e-9 ? 0 : n);
 
+/** Writes an inline style only when it changed. An unchanged write still makes the browser restyle the element,
+    and this runs on every frame. */
+function put(el: HTMLElement, last: Record<string, string>, prop: string, value: string) {
+  if (last[prop] === value) return;
+  last[prop] = value;
+  el.style.setProperty(prop, value);
+}
+
 /**
  * Places the page's own HTML exactly over the 3D screen.
  * drei's <Html transform> renders into a separate React root outside the page order. Keeping the element in the
@@ -109,11 +117,16 @@ function PlaceScreen({ anchor, layerRef }: { anchor: React.RefObject<THREE.Group
     // Page pixels, from the top left corner, to the screen's own units.
     fromPage: new THREE.Matrix4().set(1 / PX, 0, 0, -SCREEN.width / 2 / PX, 0, -1 / PX, 0, SCREEN.height / 2 / PX, 0, 0, 1, 0, 0, 0, 0, 1),
   }), []);
+  // Last values written, per element.
+  const written = useRef({ outer: {} as Record<string, string>, screen: {} as Record<string, string>, glare: {} as Record<string, string>, glareEl: null as HTMLElement | null });
   useFrame(({ camera, size }) => {
     const outer = layerRef.current;
     const a = anchor.current;
     if (!outer || !a) return;
     const screen = outer.firstElementChild as HTMLElement;
+    const last = written.current;
+    if (!last.glareEl?.isConnected) last.glareEl = screen.querySelector<HTMLElement>(":scope > [data-glass] > [data-glare]");
+    const glare = last.glareEl;
     a.updateWorldMatrix(true, false);
     camera.updateMatrixWorld();
     // Hidden once the screen is too edge-on to read, or folded shut.
@@ -121,22 +134,23 @@ function PlaceScreen({ anchor, layerRef }: { anchor: React.RefObject<THREE.Group
     tmp.at.setFromMatrixPosition(a.matrixWorld).sub(camera.position).normalize();
     const facing = -tmp.normal.dot(tmp.at);
     const shown = THREE.MathUtils.smoothstep(facing, 0.12, 0.32);
-    outer.style.visibility = shown > 0 ? "visible" : "hidden";
-    outer.style.opacity = `${shown}`;
+    put(outer, last.outer, "visibility", shown > 0 ? "visible" : "hidden");
+    put(outer, last.outer, "opacity", shown.toFixed(3));
     const { width: w, height: h } = size;
     tmp.toStage.set(w / 2, 0, 0, w / 2, 0, -h / 2, 0, h / 2, 0, 0, 1, 0, 0, 0, 0, 1);
     const t = tmp.matrix.copy(tmp.toStage).multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse).multiply(a.matrixWorld).multiply(tmp.fromPage).elements;
     const at = (i: number) => css(t[i] / t[15]);
-    screen.style.transform = `matrix3d(${at(0)},${at(1)},0,${at(3)},${at(4)},${at(5)},0,${at(7)},0,0,1,0,${at(12)},${at(13)},0,1)`;
+    put(screen, last.screen, "transform", `matrix3d(${at(0)},${at(1)},0,${at(3)},${at(4)},${at(5)},0,${at(7)},0,0,1,0,${at(12)},${at(13)},0,1)`);
     // Seen from the side, the glass frame in front hides a sliver of the screen. The HTML is cut by the same amount.
     const m = a.matrixWorld.elements;
     const side = (i: number) => (tmp.at.x * m[i] + tmp.at.y * m[i + 1] + tmp.at.z * m[i + 2]) / Math.hypot(m[i], m[i + 1], m[i + 2]);
     const x = (side(0) / Math.max(facing, 0.2)) * INSET * PX;
     const y = (side(4) / Math.max(facing, 0.2)) * INSET * PX;
     const cut = (n: number) => `${Math.max(n, 0).toFixed(2)}px`;
-    screen.style.clipPath = `inset(${cut(-y)} ${cut(-x)} ${cut(y)} ${cut(x)} round ${SCREEN.radius}px)`;
-    // The reflection slides across the glass as the device turns.
-    screen.style.setProperty("--glare", `${(side(0) * 60).toFixed(2)}%`);
+    put(screen, last.screen, "clip-path", `inset(${cut(-y)} ${cut(-x)} ${cut(y)} ${cut(x)} round ${SCREEN.radius}px)`);
+    // The reflection slides across the glass as the device turns. Written on the reflection itself: a variable on the
+    // screen would restyle every page shown inside it, on every frame.
+    if (glare) put(glare, last.glare, "transform", `translate3d(${(side(0) * 60).toFixed(1)}%, 0, 0)`);
   });
   return null;
 }
@@ -228,12 +242,34 @@ export type DeviceProps = {
   onReady: () => void;
   /** Story position, when the scroll story shows the plan chassis beside the laptop. */
   story?: () => number;
+  /** GSAP's ticker, when the page scrolls a GSAP scene: the canvas then draws inside GSAP's frame, right after Lenis
+      and ScrollTrigger, instead of on a loop of its own. One loop, and every style read comes before any write. */
+  ticker?: { add: (fn: (time: number) => void) => void; remove: (fn: (time: number) => void) => void };
 };
 
-export default function Device({ kind, pose, layer, events, active, onReady, story }: DeviceProps) {
+/** The case reacts only to a press (to drag it round). Without hover, wheel and click handlers, the canvas no longer
+    tests the laptop's triangles under the mouse on every wheel step and mouse move while the page scrolls. */
+function pressOnly(store: Parameters<typeof pointerEvents>[0]) {
+  const all = pointerEvents(store);
+  const { onPointerDown, onPointerUp, onPointerCancel, onLostPointerCapture } = all.handlers!;
+  return { ...all, handlers: { onPointerDown, onPointerUp, onPointerCancel, onLostPointerCapture } as typeof all.handlers, update: () => {} };
+}
+
+export default function Device({ kind, pose, layer, events, active, onReady, story, ticker }: DeviceProps) {
   const lower = useRef<(dpr: number) => void>(() => {});
+  const root = useRef<RootState | null>(null);
+  useEffect(() => {
+    if (!ticker || !active) return;
+    // GSAP's time is in seconds, as the canvas clock expects.
+    const tick = (time: number) => {
+      const s = root.current?.get();
+      if (s) advance(time, true, s);
+    };
+    ticker.add(tick);
+    return () => ticker.remove(tick);
+  }, [ticker, active]);
   return (
-    <Canvas flat dpr={[1, 1.5]} frameloop={active ? "always" : "never"} eventSource={events as React.RefObject<HTMLElement>} eventPrefix="client" camera={{ fov: FOV, position: [0, 0, DISTANCE], near: 1, far: 60 }} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }} onCreated={(s) => { lower.current = s.setDpr; }}>
+    <Canvas flat dpr={[1, 1.5]} frameloop={!ticker && active ? "always" : "never"} events={pressOnly} eventSource={events as React.RefObject<HTMLElement>} eventPrefix="client" camera={{ fov: FOV, position: [0, 0, DISTANCE], near: 1, far: 60 }} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }} onCreated={(s) => { lower.current = s.setDpr; root.current = s; }}>
       <PerformanceMonitor onDecline={() => lower.current(1)} />
       <Lights />
       <Rig kind={kind} pose={pose} layer={layer} onReady={onReady} />

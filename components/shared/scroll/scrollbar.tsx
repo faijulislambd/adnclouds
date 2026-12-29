@@ -4,7 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useReduce } from "@/components/shared/use-reduce";
-import { scrollToY } from "./lenis-driver";
+import type Lenis from "lenis";
+import { getLenis, onLenis, scrollToY } from "./lenis-driver";
 import { headerOffset } from "./smooth-scroll";
 import { skins, type SkinName } from "./skins";
 
@@ -22,9 +23,13 @@ const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedi
 
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 
-/** The page's scrollbar: it reads the scroll position, measures the page, and handles dragging and track clicks.
-    The skin only decides how it looks. Position is written into a CSS variable on each frame the page moves
-    (transform only, no layout); React renders only when the page is measured again. */
+/** The page's scrollbar: it follows the scroll position, measures the page, and handles dragging and track clicks.
+    The skin only decides how it looks.
+
+    Scrolling never renders React and never reads layout. The position comes from Lenis's own scroll event (or, without
+    Lenis, one read per frame), and only the thumb's transform is written, only when it moved. Reading
+    `window.scrollY` after the page has written styles makes the browser restyle the whole page on the spot, which on
+    Version 6 cost more than the 3D scene. The page is measured (React renders) only on load and resize. */
 export function CustomScrollbar({ skin }: { skin: SkinName }) {
   const wide = useWide();
   if (!wide) return null;
@@ -37,7 +42,8 @@ function Engine({ name }: { name: SkinName }) {
   const reduce = useReduce();
   const pathname = usePathname();
   const root = useRef<HTMLDivElement>(null);
-  const m = useRef({ max: 1, trackH: 0, thumbH: 0, frame: 0, idle: 0 as ReturnType<typeof setTimeout> | 0 });
+  const thumb = useRef<HTMLElement | null>(null);
+  const m = useRef({ max: 1, trackH: 0, thumbH: 0, y: Number.NaN, scroll: 0, scrolling: false, frame: 0, idle: 0 as ReturnType<typeof setTimeout> | 0 });
   const [place, setPlace] = useState({ top: 0, bottom: 0, thumbH: 0 });
 
   // Hide the native scrollbar only while this one is on screen.
@@ -46,10 +52,16 @@ function Engine({ name }: { name: SkinName }) {
     return () => document.documentElement.removeAttribute("data-custom-scrollbar");
   }, [name]);
 
-  const paint = useCallback(() => {
+  /** Moves the thumb to match a scroll position. Half-pixel steps; nothing is written when it hasn't moved. */
+  const paint = useCallback((scroll: number) => {
     const s = m.current;
-    s.frame = 0;
-    root.current?.style.setProperty("--sb-y", `${(clamp(window.scrollY / s.max) * (s.trackH - s.thumbH)).toFixed(1)}px`);
+    s.scroll = scroll;
+    const y = Math.round(clamp(scroll / s.max) * (s.trackH - s.thumbH) * 2) / 2;
+    if (y === s.y) return;
+    if (!thumb.current?.isConnected) thumb.current = root.current?.querySelector<HTMLElement>("[data-sb-thumb]") ?? null;
+    if (!thumb.current) return;
+    s.y = y;
+    thumb.current.style.transform = `translate3d(0, ${y}px, 0)`;
   }, []);
 
   const measure = useCallback(() => {
@@ -65,7 +77,8 @@ function Engine({ name }: { name: SkinName }) {
     // The thumb's size shows how much of the page fits on screen.
     s.thumbH = Math.round(clamp(s.trackH * (vh / doc), skin.min, s.trackH * skin.maxShare));
     setPlace({ top, bottom, thumbH: s.thumbH });
-    paint();
+    s.y = Number.NaN;
+    paint(window.scrollY);
   }, [skin, paint]);
 
   // Measure on load, on resize, when the page's height changes, and on a new page.
@@ -91,19 +104,42 @@ function Engine({ name }: { name: SkinName }) {
     };
   }, [measure, pathname]);
 
-  // Follow the scroll position on every frame it changes.
+  // Follow the scroll position.
   useEffect(() => {
     const s = m.current;
-    const onScroll = () => {
-      s.frame ||= requestAnimationFrame(paint);
-      const el = root.current;
-      if (!el) return;
-      el.setAttribute("data-scrolling", "");
+    // "Scrolling" shows the Pill; set once when scrolling starts, cleared a moment after it stops.
+    const moving = () => {
+      if (!s.scrolling) {
+        s.scrolling = true;
+        root.current?.setAttribute("data-scrolling", "");
+      }
       clearTimeout(s.idle);
-      s.idle = setTimeout(() => el.removeAttribute("data-scrolling"), 1200);
+      s.idle = setTimeout(() => {
+        s.scrolling = false;
+        root.current?.removeAttribute("data-scrolling");
+      }, 1200);
+    };
+    // With Lenis: its scroll value, inside its own frame (it reports keyboard and native scrolls too).
+    let detach = () => {};
+    const attach = (lenis: Lenis | null) => {
+      detach();
+      detach = lenis ? lenis.on("scroll", (l: Lenis) => { paint(l.scroll); moving(); }) : () => {};
+    };
+    attach(getLenis());
+    const stopWatching = onLenis(attach);
+    // Without Lenis: one read per frame, before anything on the page writes.
+    const onScroll = () => {
+      if (getLenis()) return;
+      s.frame ||= requestAnimationFrame(() => {
+        s.frame = 0;
+        paint(window.scrollY);
+      });
+      moving();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      detach();
+      stopWatching();
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(s.frame);
       clearTimeout(s.idle);

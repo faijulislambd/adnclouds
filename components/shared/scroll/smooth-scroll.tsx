@@ -101,15 +101,20 @@ export function SmoothScroll() {
       if (locked && !lenis.isStopped) lenis.stop();
       else if (!locked && lenis.isStopped) lenis.start();
     };
-    const observer = new MutationObserver(() => {
+    const queue = () => {
       frame ||= requestAnimationFrame(check);
-    });
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-modal", "data-open", "data-lenis-stop"] });
-    // Only the body's and root's own style: the scrollbars write styles on every frame further down.
-    observer.observe(document.body, { attributes: true, attributeFilter: ["style"] });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+    };
+    // Two observers: observing the same element twice with one observer replaces the first options, which silently
+    // dropped the watch for dialogs being added.
+    const popups = new MutationObserver(queue);
+    popups.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-modal", "data-open", "data-lenis-stop"] });
+    // Only the body's and root's own style: scenes and scrollbars write styles on every frame further down.
+    const locks = new MutationObserver(queue);
+    locks.observe(document.body, { attributes: true, attributeFilter: ["style"] });
+    locks.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
     return () => {
-      observer.disconnect();
+      popups.disconnect();
+      locks.disconnect();
       cancelAnimationFrame(frame);
     };
   }, [on]);
