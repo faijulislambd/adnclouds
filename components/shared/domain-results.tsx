@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { CircleAlert, LoaderCircle, Phone, Plus, Search, SearchX } from "lucide-react";
+import { CircleAlert, LoaderCircle, Phone, Plus, Search, SearchX, ShoppingCart } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { BATCH, formatBdt, isPinned, normalise, parseSearch, PINNED_TLDS, type DomainRow, type SearchError, type SearchResponse } from "@/lib/domain";
-import { SUPPORT_PHONE, SUPPORT_PHONE_TEL } from "@/lib/site";
+import { SUPPORT_PHONE, SUPPORT_PHONE_TEL, domainRegisterUrl } from "@/lib/site";
 import type { Version } from "@/lib/version";
 import { cn } from "@/lib/utils";
 import { cta } from "./cta";
@@ -239,8 +239,17 @@ export function DomainResults({ version, query, open, onOpenChange, onSearch }: 
 function CallButton({ inner, domain, className }: { inner: string; domain?: string; className?: string }) {
   return (
     <a href={SUPPORT_PHONE_TEL} className={cta("solid", cn("whitespace-nowrap", inner, className))}>
-      <Phone aria-hidden />Call to buy · {SUPPORT_PHONE}
-      {domain && <span className="sr-only"> for {domain}</span>}
+      <Phone aria-hidden />To inquire, call {SUPPORT_PHONE}
+      {domain && <span className="sr-only"> about {domain}</span>}
+    </a>
+  );
+}
+
+/** Free names (everything but .bd and .com.bd) are bought in the portal's cart, with the name filled in. */
+function RegisterButton({ inner, domain }: { inner: string; domain: string }) {
+  return (
+    <a href={domainRegisterUrl(domain)} className={cta("solid", cn("whitespace-nowrap", inner))}>
+      <ShoppingCart aria-hidden />Register<span className="sr-only"> {domain}</span>
     </a>
   );
 }
@@ -269,7 +278,7 @@ const pill = {
   available: { text: "Available", className: "bg-success-tint text-primary ring-1 ring-primary/30" },
   regthroughus: { text: "Registered (with us)", className: "bg-muted text-muted-foreground" },
   regthroughothers: { text: "Taken", className: "bg-muted text-muted-foreground" },
-  unknown: { text: "Ask us", className: "bg-card text-foreground ring-1 ring-border" },
+  unknown: { text: "Checked at checkout", className: "bg-card text-foreground ring-1 ring-border" },
 } as const;
 
 function Row({ row, yours = false, inner }: { row: DomainRow; yours?: boolean; inner: string }) {
@@ -288,7 +297,7 @@ function Row({ row, yours = false, inner }: { row: DomainRow; yours?: boolean; i
           {row.priceUsd !== null && <span className="text-xs text-muted-foreground">${row.priceUsd.toFixed(2)}</span>}
         </p>
       )}
-      {buy && <CallButton inner={inner} domain={row.domain} />}
+      {buy && <RegisterButton inner={inner} domain={row.domain} />}
     </li>
   );
 }
