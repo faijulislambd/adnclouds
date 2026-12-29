@@ -565,3 +565,6 @@ html.lenis { scroll-behavior: auto; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Version 2 in light mode: teal headings on white and mint ── */
+html:not(.dark) [data-version="v2"] :is(h1, h2, h3) { color: var(--teal-900); }

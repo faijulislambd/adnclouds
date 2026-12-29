@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { cta } from "@/components/shared/cta";
 import { Lockup } from "@/components/shared/lockup";
 import { MobileNav } from "@/components/shared/mobile-nav";
+import { ThemeToggle } from "@/components/shared/version-theme";
 import { useActiveNav } from "@/components/shared/use-active-nav";
 import { contact, links, offices } from "@/lib/data/contact";
 import { versionHref } from "@/lib/version";
@@ -32,7 +33,8 @@ export function Header() {
           <a href={contact.hotline.href} className="hidden min-h-11 items-center px-2 font-mono text-sm text-muted-foreground hover:text-foreground xl:flex">{contact.hotline.label}</a>
           <a href={links.login} className={cta("outline", "hidden rounded-md lg:inline-flex")}>Login</a>
           <a href={links.order} className={cta("solid", "hidden rounded-md sm:inline-flex")}>Get Started</a>
-          <MobileNav version="v2" dark className="rounded-md" />
+          <ThemeToggle />
+          <MobileNav version="v2" className="rounded-md" />
         </div>
       </div>
     </header>

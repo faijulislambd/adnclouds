@@ -1,60 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useSyncExternalStore } from "react";
-import { ThemeProvider, useTheme } from "next-themes";
-import { Moon, Sun } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { VersionTheme } from "@/components/shared/version-theme";
 
-const noop = () => () => {};
-export const useMounted = () => useSyncExternalStore(noop, () => true, () => false);
+export { ThemeToggle, useMounted, useThemeSwitch } from "@/components/shared/version-theme";
 
-/** next-themes puts the class on <html>. Take it off when leaving Version 4, so it cannot darken another version. */
-function CleanUp() {
-  useLayoutEffect(() => {
-    const html = document.documentElement;
-    return () => {
-      html.classList.remove("light", "dark", "theme-fade");
-      html.style.colorScheme = "";
-    };
-  }, []);
-  return null;
-}
-
+/** Version 4 follows the computer's setting until the visitor picks one. */
 export function V4Theme({ children }: { children: React.ReactNode }) {
-  return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      storageKey="adn-v4-theme"
-      // The script only has to run in the server HTML. This type keeps React quiet when it renders in the browser.
-      scriptProps={typeof window === "undefined" ? undefined : { type: "application/json" }}
-    >
-      <CleanUp />
-      {children}
-    </ThemeProvider>
-  );
-}
-
-export function useThemeSwitch() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const mounted = useMounted();
-  const dark = mounted && resolvedTheme === "dark";
-  const toggle = () => {
-    const html = document.documentElement;
-    html.classList.add("theme-fade");
-    setTheme(dark ? "light" : "dark");
-    setTimeout(() => html.classList.remove("theme-fade"), 260);
-  };
-  return { label: !mounted ? "Switch between light and dark mode" : dark ? "Switch to light mode" : "Switch to dark mode", toggle };
-}
-
-export function ThemeToggle({ className }: { className?: string }) {
-  const { label, toggle } = useThemeSwitch();
-  return (
-    <button type="button" aria-label={label} title={label} onClick={toggle} className={cn("inline-flex size-11 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-accent", className)}>
-      <Moon aria-hidden className="size-5 dark:hidden" />
-      <Sun aria-hidden className="hidden size-5 dark:block" />
-    </button>
-  );
+  return <VersionTheme storageKey="adn-v4-theme" defaultTheme="system" enableSystem>{children}</VersionTheme>;
 }
