@@ -9,7 +9,10 @@ const pricing = { markupPercent: 30, usdToBdt: 130 };
 
 describe("config", () => {
   it("lists every missing variable at once", () => {
-    assert.throws(() => readConfig({}), /RESELLER_AUTH_USERID is required[\s\S]*RESELLER_API_KEY is required[\s\S]*API_ACCESS_KEY is required/);
+    assert.throws(() => readConfig({}), /RESELLER_AUTH_USERID is required[\s\S]*RESELLER_API_KEY is required/);
+  });
+  it("treats the access key as optional", () => {
+    assert.equal(readConfig({ RESELLER_AUTH_USERID: "1", RESELLER_API_KEY: "k" }).accessKey, "");
   });
   it("applies defaults and rejects short access keys", () => {
     const c = readConfig({ RESELLER_AUTH_USERID: "1", RESELLER_API_KEY: "k", API_ACCESS_KEY: "x".repeat(16) });

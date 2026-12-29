@@ -30,7 +30,8 @@ export function readConfig(env = process.env) {
   const config = {
     authUserId: required("RESELLER_AUTH_USERID"),
     apiKey: required("RESELLER_API_KEY"),
-    accessKey: required("API_ACCESS_KEY"),
+    // Optional: when empty, the API is open (protect it at the server, see README → Access).
+    accessKey: env.API_ACCESS_KEY?.trim() ?? "",
     baseUrl: url(env.RESELLER_BASE_URL, "https://httpapi.com/api", "RESELLER_BASE_URL", errors),
     domainCheckUrl: url(env.RESELLER_DOMAINCHECK_URL, "https://domaincheck.httpapi.com/api", "RESELLER_DOMAINCHECK_URL", errors),
     port: number(env.PORT, 4000, "PORT", errors),

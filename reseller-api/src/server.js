@@ -15,6 +15,9 @@ try {
   process.exit(1);
 }
 
+if (!config.accessKey) {
+  console.warn("API_ACCESS_KEY is empty: /v1 routes are open to anyone who can reach this server.");
+}
 const app = createApp({ config, reseller: createResellerClient(config) });
 // Passenger (cPanel) passes its own PORT; locally the default is 4000.
 app.listen(config.port, () => console.log(`Reseller API listening on port ${config.port}`));

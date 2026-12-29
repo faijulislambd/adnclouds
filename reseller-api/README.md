@@ -16,11 +16,11 @@ It cannot register, renew, transfer or change anything. Every route is a `GET`.
 ## How it works
 
 ```
-your app ──(X-API-Key)──▶ ADN Reseller API ──(auth-userid + api-key)──▶ httpapi.com
+your frontend ──(plain paths)──▶ ADN Reseller API ──(auth-userid + api-key from .env)──▶ httpapi.com
 ```
 
-1. A client calls a route such as `GET /v1/domains/expiring?month=2026-12` with the `X-API-Key` header.
-2. The service checks the key, validates the query, and calls the matching reseller endpoint with
+1. A client calls a route such as `GET /v1/domains/expiring?month=2026-12`.
+2. The service validates the query (and checks the optional access key, if one is set), and calls the matching reseller endpoint with
    `RESELLER_AUTH_USERID` and `RESELLER_API_KEY` from `.env`. The client never sees those.
 3. The reseller's reply is turned into plain JSON. Unix timestamps become ISO dates, "true"/"false" strings
    become booleans, and numbered rows become arrays. Sensitive fields are removed: the domain transfer
@@ -57,7 +57,7 @@ never touches the real account.
 |---|---|---|---|
 | `RESELLER_AUTH_USERID` | yes | | Reseller ID (control panel → Settings → API) |
 | `RESELLER_API_KEY` | yes | | Reseller API key |
-| `API_ACCESS_KEY` | yes | | Key clients must send in `X-API-Key`. At least 16 characters; use a long random value |
+| `API_ACCESS_KEY` | no | empty | Leave empty for open access (the frontend just calls paths). If set, clients must send it in `X-API-Key`; at least 16 characters |
 | `RESELLER_BASE_URL` | no | `https://httpapi.com/api` | Reseller API base URL |
 | `RESELLER_DOMAINCHECK_URL` | no | `https://domaincheck.httpapi.com/api` | Availability endpoint base URL |
 | `PORT` | no | `4000` | Port to listen on (cPanel sets this itself) |
@@ -78,28 +78,32 @@ The service refuses to start, and lists every problem, if a required value is mi
 > that runs this service in the reseller control panel (Settings → API), or calls fail with an
 > authentication error.
 
-## Authentication
+## Access
 
-Every `/v1` route needs the header:
+By default (`API_ACCESS_KEY` empty) the API needs **no key**. The reseller ID and API key stay in the
+backend `.env`; the frontend only calls the paths, e.g.
 
-```
-X-API-Key: <API_ACCESS_KEY>
-```
-
-A missing or wrong key returns `401`. `GET /health` is open, for uptime checks.
-
-**Testing in a browser.** A browser address bar can't send headers, so opening a `/v1` URL in a tab returns
-`401`. For local testing, set `ALLOW_KEY_IN_QUERY=true` in `.env`, restart, and add the key to the URL:
-
-```
-http://localhost:4000/v1/domains/expiring?month=2026-12&key=<API_ACCESS_KEY>
+```js
+const res = await fetch("http://localhost:4000/v1/domains/expiring?month=2026-12");
+const { domains } = await res.json();
 ```
 
-Keep it `false` on a server: a key in the URL is saved in browser history and web server logs.
+The server prints a warning at start-up as a reminder that the API is open.
 
-Keep the key on servers. Don't put it in browser JavaScript: anyone could read it there. If a browser app
-must call the API directly, list its origin in `CORS_ORIGINS` and accept that the key is visible to that
-app's users.
+**Calling from a browser frontend.** If the frontend runs on a different address (e.g. `http://localhost:3000`),
+allow it in `CORS_ORIGINS`, or set `CORS_ORIGINS=*` for any origin. Without that the browser blocks the reply.
+
+**Protect it when it's online.** With no key, anyone who can reach the URL can read your domains, customers
+(names, emails, phones), ADN's cost prices and the account balance. On a public server, do at least one of:
+
+- keep the API off the public internet and call it only from your own backend;
+- restrict access in cPanel (Directory Privacy password, or an IP allow-list);
+- set `CORS_ORIGINS` to your frontend's address only (this stops other websites, not direct requests);
+- set `API_ACCESS_KEY` and send it as `X-API-Key` from a backend.
+
+**Optional access key.** If `API_ACCESS_KEY` is set, every `/v1` route needs `X-API-Key: <API_ACCESS_KEY>`
+and returns `401` without it. `ALLOW_KEY_IN_QUERY=true` also accepts `?key=…` in the URL (for browser
+testing; the key then lands in history and logs). `GET /health` is always open.
 
 ## Selling prices
 
@@ -112,11 +116,8 @@ Example for .com: cost $11.75 → $15.275 → **$15.28** → 15.28 × 130 = 1,98
 
 ## Routes
 
-Base URL locally: `http://localhost:4000`. All examples assume `KEY` holds your access key:
-
-```bash
-KEY=your-access-key
-```
+Base URL locally: `http://localhost:4000`. The examples assume no access key is set; if you set one, add
+`-H "X-API-Key: <key>"` to each curl command.
 
 | Route | What it returns |
 |---|---|
@@ -150,7 +151,7 @@ curl http://localhost:4000/health
 | `prices` | no | `false` | Leave out prices (faster on the first call after a restart) |
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:4000/v1/availability?name=adndiginet&tlds=com,in,xyz"
+curl "http://localhost:4000/v1/availability?name=adndiginet&tlds=com,in,xyz"
 ```
 
 ```json
@@ -187,7 +188,7 @@ availability results still come back and `warnings` explains why.
 | `tlds` | no | `com,net` | Leave out for every TLD (about 550) |
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:4000/v1/prices?tlds=com,zzz"
+curl "http://localhost:4000/v1/prices?tlds=com,zzz"
 ```
 
 ```json
@@ -229,7 +230,7 @@ One page of domain orders. Every filter is optional.
 | `createdFrom` + `createdTo` | `2026-01-01`, `2026-01-31` | Created in this range |
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:4000/v1/domains?status=Active&limit=50&page=1"
+curl "http://localhost:4000/v1/domains?status=Active&limit=50&page=1"
 ```
 
 ```json
@@ -268,7 +269,7 @@ Every domain whose registry expiry falls in the period, across all pages, soones
 | `status` | no | `Active` |
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:4000/v1/domains/expiring?month=2026-12"
+curl "http://localhost:4000/v1/domains/expiring?month=2026-12"
 ```
 
 ```json
@@ -289,7 +290,7 @@ The reseller's full details for one domain in this account: order id, status, da
 locks and so on. The field names are the reseller's own.
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:4000/v1/domains/example.com"
+curl "http://localhost:4000/v1/domains/example.com"
 ```
 
 ```json
@@ -303,7 +304,7 @@ Returns `404` if the domain isn't in this reseller account.
 Same details as above, looked up by order id.
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:4000/v1/orders/98765432"
+curl "http://localhost:4000/v1/orders/98765432"
 ```
 
 Returns `404` if the order doesn't exist or belongs to another reseller.
@@ -319,7 +320,7 @@ Returns `404` if the order doesn't exist or belongs to another reseller.
 | `status` | `Active` | Customer status |
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:4000/v1/customers?name=Rahim"
+curl "http://localhost:4000/v1/customers?name=Rahim"
 ```
 
 ```json
@@ -341,7 +342,7 @@ Empty fields are left out.
 The reseller's full customer record (address, phone, email, company, status…), without the customer's PIN.
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:4000/v1/customers/24512345"
+curl "http://localhost:4000/v1/customers/24512345"
 ```
 
 Returns `404` if the customer doesn't exist or belongs to another reseller.
@@ -349,7 +350,7 @@ Returns `404` if the customer doesn't exist or belongs to another reseller.
 ### GET /v1/balance
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:4000/v1/balance"
+curl "http://localhost:4000/v1/balance"
 ```
 
 ```json
@@ -367,7 +368,7 @@ Every error is JSON:
 | Status | When |
 |---|---|
 | `400` | Bad or missing query value |
-| `401` | Missing or wrong `X-API-Key` |
+| `401` | An access key is set and the request's `X-API-Key` is missing or wrong |
 | `404` | Unknown route, or the domain / order / customer isn't in this reseller account |
 | `500` | Bug in this service (details are in the server log only) |
 | `502` | The reseller API returned an error, e.g. bad credentials or an IP that isn't whitelisted |

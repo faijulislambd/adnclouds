@@ -168,3 +168,16 @@ describe("key in the URL", () => {
     }
   });
 });
+
+describe("open mode (no API_ACCESS_KEY)", () => {
+  it("serves /v1 without a key and allows any origin with CORS *", async () => {
+    const open = await startApp(routes, { configOverrides: { accessKey: "", corsOrigins: ["*"] } });
+    try {
+      assert.equal((await open.request("/v1/balance", { key: null })).status, 200);
+      const res = await fetch(open.base + "/v1/balance", { headers: { origin: "http://localhost:3000" } });
+      assert.equal(res.headers.get("access-control-allow-origin"), "*");
+    } finally {
+      await open.close();
+    }
+  });
+});

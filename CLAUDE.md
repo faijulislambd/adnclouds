@@ -72,7 +72,8 @@ WHMCS (`WHMCS_URL`, POST form-encoded):
 
 - Read-only REST API over ResellerClub for other ADN systems; plain ESM JavaScript, Express 5, Node >= 20.12,
   `node --test` tests with a fake reseller API (`cd reseller-api && npm test`). Excluded from the Next tsconfig/eslint.
-- Own `.env` (`RESELLER_AUTH_USERID`, `RESELLER_API_KEY`, `API_ACCESS_KEY` for the `X-API-Key` header, pricing vars).
+- Own `.env` (`RESELLER_AUTH_USERID`, `RESELLER_API_KEY`, pricing vars). The user wants open access: the frontend calls
+  plain paths, `API_ACCESS_KEY` is optional (empty = no key) and `CORS_ORIGINS` allows the frontend.
 - Strips `domsecret`, customer `pin`, password fields. Unknown order/customer ids come back from ResellerClub as
   "You are not allowed to perform this action" (HTTP 500) → mapped to 404. Errors arrive as HTTP 500 + `{status:"ERROR"}`.
 - Docs: `reseller-api/README.md` (routes, examples, cPanel deploy). Update it with every route change.

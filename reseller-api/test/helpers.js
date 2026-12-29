@@ -38,5 +38,5 @@ export async function startApp(routes, { logger = { error() {} }, configOverride
     const res = await fetch(base + path, { headers: key ? { "x-api-key": key } : {} });
     return { status: res.status, body: await res.json() };
   };
-  return { request, calls, close: () => new Promise((r) => server.close(r)) };
+  return { base, request, calls, close: () => new Promise((r) => server.close(r)) };
 }

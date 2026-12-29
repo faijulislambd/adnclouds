@@ -63,8 +63,9 @@ export function createApp({ config, reseller, logger = console }) {
     res.set("Cache-Control", "no-store");
     res.set("X-Content-Type-Options", "nosniff");
     const origin = req.get("origin");
-    if (origin && config.corsOrigins.includes(origin)) {
-      res.set("Access-Control-Allow-Origin", origin);
+    const anyOrigin = config.corsOrigins.includes("*");
+    if (origin && (anyOrigin || config.corsOrigins.includes(origin))) {
+      res.set("Access-Control-Allow-Origin", anyOrigin ? "*" : origin);
       res.set("Vary", "Origin");
       res.set("Access-Control-Allow-Headers", "X-API-Key, Content-Type");
       res.set("Access-Control-Allow-Methods", "GET, OPTIONS");
@@ -75,9 +76,10 @@ export function createApp({ config, reseller, logger = console }) {
 
   app.get("/health", (_req, res) => res.json({ ok: true }));
 
-  const expected = digest(config.accessKey);
+  const expected = config.accessKey ? digest(config.accessKey) : undefined;
   const v1 = express.Router();
   v1.use((req, res, next) => {
+    if (!expected) return next(); // no API_ACCESS_KEY set: open access
     const fromQuery = config.allowKeyInQuery && typeof req.query.key === "string" ? req.query.key : "";
     const given = req.get("x-api-key") || fromQuery;
     // Compare digests so the check takes the same time whatever the key's length.
