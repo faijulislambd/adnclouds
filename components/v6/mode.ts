@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { useSceneGate } from "@/components/shared/three/gate";
+import { useSceneGateState } from "@/components/shared/three/gate";
 
 const KEY = "adn-v6-simple";
 const listeners = new Set<() => void>();
@@ -37,7 +37,8 @@ const useRoom = () => useSyncExternalStore(watch, () => window.matchMedia(ROOM).
 
 /** `can`: this computer could show the 3D version. `on`: it is showing. */
 export function useLaptop({ story = false } = {}) {
-  const gate = useSceneGate();
+  const state = useSceneGateState();
+  const gate = state === "yes";
   const room = useRoom();
   const simple = useSimpleView();
   const [late, setLate] = useState<boolean | null>(null);
@@ -48,5 +49,7 @@ export function useLaptop({ story = false } = {}) {
     return () => cancelAnimationFrame(id);
   }, [gate, late, story]);
   const can = gate && room;
-  return { can, on: can && !simple && late === false, start: () => { setLate(false); setSimpleView(false); } };
+  // Still deciding, and the 3D story is likely: the page shows the story's own first view meanwhile (see story.tsx).
+  const pending = !simple && (state === "pending" || (gate && room && late === null));
+  return { can, pending, on: can && !simple && late === false, start: () => { setLate(false); setSimpleView(false); } };
 }

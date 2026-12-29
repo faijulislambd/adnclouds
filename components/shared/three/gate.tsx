@@ -1,7 +1,7 @@
 "use client";
 
 import { Component, useEffect, useState, useSyncExternalStore } from "react";
-import { useReducedMotion } from "motion/react";
+import { useReduce } from "@/components/shared/use-reduce";
 
 /** Rules out reduced data, low-power hardware and browsers without fast WebGL. */
 function deviceCanRender3D() {
@@ -19,15 +19,16 @@ function deviceCanRender3D() {
 /** Phones and touch screens keep the pictures: lighter, and dragging there means scrolling. */
 const DESKTOP = "(min-width: 768px) and (hover: hover) and (pointer: fine)";
 
-/** True once the 3D code should load: on capable computers, after the page itself has finished loading. */
-export function useSceneGate() {
-  const reduce = useReducedMotion();
-  const [ready, setReady] = useState(false);
+/** "pending" until it is known whether this computer gets 3D: after the page has loaded, on capable computers only. */
+export function useSceneGateState(): "pending" | "yes" | "no" {
+  const reduce = useReduce();
+  const [result, setResult] = useState<boolean | null>(null);
+  const desktop = useSyncExternalStore(noop, () => window.matchMedia(DESKTOP).matches, () => true);
   useEffect(() => {
     if (reduce || !window.matchMedia(DESKTOP).matches) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const start = () => {
-      timer = setTimeout(() => setReady(deviceCanRender3D()), 200);
+      timer = setTimeout(() => setResult(deviceCanRender3D()), 200);
     };
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
@@ -36,7 +37,14 @@ export function useSceneGate() {
       clearTimeout(timer);
     };
   }, [reduce]);
-  return ready && !reduce;
+  if (reduce || !desktop) return "no";
+  return result === null ? "pending" : result ? "yes" : "no";
+}
+const noop = () => () => {};
+
+/** True once the 3D code should load: on capable computers, after the page itself has finished loading. */
+export function useSceneGate() {
+  return useSceneGateState() === "yes";
 }
 
 const subscribe = (cb: () => void) => {
