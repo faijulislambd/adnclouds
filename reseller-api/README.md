@@ -436,7 +436,7 @@ Reseller messages are passed on with credentials masked (`api-key=***`).
    - Node.js version: 20 or newer
    - Application root: `reseller-api`
    - Application URL: the (sub)domain to serve it on, e.g. `api.example.com`
-   - Application startup file: `src/server.js`
+   - Application startup file: `app.cjs` (a small CommonJS starter; Passenger loads apps with `require()`)
 3. Create `~/reseller-api/.env` with the values above (File Manager or SSH). Don't set `PORT`: Passenger
    provides it.
 4. Click **Run NPM Install**, then **Restart**.
@@ -448,6 +448,7 @@ Serve it over HTTPS only, so the access key isn't sent in clear text.
 ## Project layout
 
 ```
+app.cjs           cPanel/Passenger startup file (loads src/server.js)
 src/server.js     entry point: loads .env, validates config, starts the server
 src/app.js        Express app: auth, routes, input validation, error handling
 src/reseller.js   reseller API client: retries, timeouts, redaction, response clean-up, price cache
