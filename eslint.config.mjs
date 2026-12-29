@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Standalone Express service with its own tooling.
+    "reseller-api/**",
   ]),
 ]);
 

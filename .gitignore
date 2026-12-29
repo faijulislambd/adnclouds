@@ -41,3 +41,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# reseller-api (standalone Express service)
+/reseller-api/node_modules

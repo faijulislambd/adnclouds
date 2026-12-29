@@ -115,6 +115,10 @@ To update the app later, rebuild, upload and extract over the old files, then cl
 - **If one system fails,** the table still shows the other system's data with a warning. If both fail, you get an error and a Retry button.
 - **To force fresh data,** delete the documents in the `api_cache` collection. They also expire on their own after 1 hour.
 
+## Reseller API (separate service)
+
+`reseller-api/` is a standalone, read-only Express API over the reseller account (availability with prices, price list, domains, expiring domains, orders, customers, balance). It has its own `package.json`, `.env` and tests and is not part of the Next.js build. See [reseller-api/README.md](reseller-api/README.md).
+
 ## Project layout
 
 ```

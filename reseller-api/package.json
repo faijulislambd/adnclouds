@@ -1,0 +1,19 @@
+{
+  "name": "adn-reseller-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only REST API over the ResellerClub / resell.biz HTTP API for ADN DigiNet.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
