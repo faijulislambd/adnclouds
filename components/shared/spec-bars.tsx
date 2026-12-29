@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { specIcons } from "./icons";
 
 /** Log scale, so the smallest plan still shows a clear bar next to one 100 times its size. */
-const share = (amount: number, all: number[]) => {
+export const share = (amount: number, all: number[]) => {
   const min = Math.min(...all), max = Math.max(...all);
   return min === max ? 1 : 0.12 + (0.88 * Math.log(amount / min)) / Math.log(max / min);
 };

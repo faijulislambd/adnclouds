@@ -84,3 +84,14 @@ test("the light logo differs from ADN's file only in the grey wordmark colour", 
   assert.equal(light.match(/#01974D/g).length, logo.match(/#01974D/g).length);
   assert.ok(!light.includes('fill="#4D4D4F"'));
 });
+
+test("plan differences come from the real data", async () => {
+  const { planDiff, taka, priceValue } = await import("../lib/plan-diff.ts");
+  assert.equal(priceValue("৳1,90,939"), 190939);
+  assert.equal(taka(190939), "৳1,90,939");
+  assert.deepEqual(planDiff(sharedPlans[1], sharedPlans[0]), ["+1 GB RAM", "+25 GB storage", "+1 TB bandwidth", "+৳1,364/month"]);
+  assert.deepEqual(planDiff(dedicatedPlans[1], dedicatedPlans[0]), ["+4 GB RAM", "+2 cores", "+80 GB storage", "+1 TB bandwidth", "+৳7,934/month"]);
+  assert.deepEqual(planDiff(hostingPlans[2], hostingPlans[1]), ["+5 GB storage", "+৳2,400/year"]);
+  assert.deepEqual(planDiff(hostingPlans[1], hostingPlans[0]), ["+3 GB storage", "+0.5 GB virtual memory", "+৳1,700/year"]);
+  assert.deepEqual(planDiff(sharedPlans[0], undefined), []);
+});

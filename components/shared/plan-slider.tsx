@@ -1,35 +1,18 @@
 "use client";
 
 import { useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { planSize, planText, productKeys, products, type Plan, type Product } from "@/lib/data/plans";
 import { updatePlans, usePlan, usePlanState } from "@/lib/plan-store";
 import { cn } from "@/lib/utils";
+import { CardStyleSwitch } from "./card-style-switch";
+import { Flip } from "./flip";
 import { PlanTabs } from "./plan-tabs";
 import { Price } from "./price";
 import { PricingCard } from "./pricing-card";
 import { SpecBars } from "./spec-bars";
 
-/** Swaps one real value for another. It never counts through values in between. */
-export function Flip({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <span className={cn("relative inline-flex overflow-hidden", className)}>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={id}
-          initial={{ y: reduce ? 0 : 14, opacity: 0 }}
-          animate={{ y: 0, opacity: 1, transition: { duration: 0.22, ease: "easeOut" } }}
-          exit={{ y: reduce ? 0 : -14, opacity: 0, transition: { duration: 0.15 } }}
-          className="inline-block"
-        >
-          {children}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
+export { Flip };
 
 /** A range input with labelled steps. Shared by the plan and storage sliders. */
 export function StepRange({ label, steps, index, onChange, valueText, marked }: {
@@ -119,7 +102,13 @@ export function SliderPanel({ product, scene, headingLevel, aside, stacked, bars
         {bars && <div className="mt-8"><SpecBars plan={plan} range={plans} /></div>}
       </div>
       {/* Hosting plans list 8 or 9 features: the fixed height keeps the page still while sliding. */}
-      {aside === undefined ? <div className={cn(product === "hosting" ? "min-h-[760px]" : "min-h-[560px]", "grid grid-rows-[1fr_auto]")}><PricingCard key={plan.id} plan={plan} headingLevel={headingLevel} className="page-in" />{cardFooter?.(plan)}</div> : aside}
+      {aside === undefined ? (
+        <div className={cn(product === "hosting" ? "min-h-[812px]" : "min-h-[612px]", "grid grid-rows-[auto_1fr_auto]")}>
+          <CardStyleSwitch className="mb-3 justify-end" />
+          <PricingCard key={plan.id} plan={plan} headingLevel={headingLevel} className="page-in" />
+          {cardFooter?.(plan)}
+        </div>
+      ) : aside}
     </div>
   );
 }
