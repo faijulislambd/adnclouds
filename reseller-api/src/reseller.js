@@ -1,5 +1,5 @@
 import { unixToIso } from "./dates.js";
-import { buildCostTable } from "./pricing.js";
+import { buildCostTable, supportedTldList } from "./pricing.js";
 
 /** An error from the reseller API, safe to show (credentials are redacted). */
 export class UpstreamError extends Error {
@@ -132,9 +132,16 @@ export function createResellerClient(config, { fetchImpl = globalThis.fetch, tim
   async function availability(name, tlds) {
     const batches = [];
     for (let i = 0; i < tlds.length; i += TLD_BATCH) batches.push(tlds.slice(i, i + TLD_BATCH));
-    const responses = await Promise.all(
-      batches.map((batch) => get("/domains/available.json", { "domain-name": name, tlds: batch }, config.domainCheckUrl)),
-    );
+    // At most 4 requests at a time, so checking every TLD doesn't flood the reseller API.
+    const responses = new Array(batches.length);
+    let next = 0;
+    const worker = async () => {
+      while (next < batches.length) {
+        const i = next++;
+        responses[i] = await get("/domains/available.json", { "domain-name": name, tlds: batches[i] }, config.domainCheckUrl);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(4, batches.length) }, worker));
     const merged = Object.assign({}, ...responses);
     return tlds.map((tld) => {
       const domain = `${name}.${tld}`;
@@ -197,18 +204,41 @@ export function createResellerClient(config, { fetchImpl = globalThis.fetch, tim
     };
   }
 
-  /** Cost table per TLD, cached in memory for an hour (the price list is large and rarely changes). */
-  let priceCache;
+  /** Fetches once per hour per key; concurrent callers share the same request. Failures aren't cached. */
+  const cache = new Map();
+  function cachedFor(key, fn) {
+    const hit = cache.get(key);
+    if (hit && hit.expires > Date.now()) return hit.promise;
+    const promise = fn().catch((err) => {
+      cache.delete(key);
+      throw err;
+    });
+    cache.set(key, { promise, expires: Date.now() + PRICE_TTL_MS });
+    return promise;
+  }
+  const productMapping = () => cachedFor("mapping", () => get("/products/category-keys-mapping.json"));
+  const costPrices = () => cachedFor("costs", () => get("/products/reseller-cost-price.json"));
+
+  /** Cost table per TLD (the price list is large and rarely changes, so it's cached for an hour). */
   async function costTable() {
-    if (priceCache && priceCache.expires > Date.now()) return priceCache.value;
-    const [mapping, costs] = await Promise.all([
-      get("/products/category-keys-mapping.json"),
-      get("/products/reseller-cost-price.json"),
-    ]);
-    const value = buildCostTable(mapping, costs);
-    priceCache = { value, expires: Date.now() + PRICE_TTL_MS };
-    return value;
+    const [mapping, costs] = await Promise.all([productMapping(), costPrices()]);
+    return buildCostTable(mapping, costs);
   }
 
-  return { get, searchDomains, searchAllDomains, availability, domainByName, orderDetails, customerDetails, searchCustomers, balance, costTable };
+  /** Every TLD this reseller account can sell: [{ tld, productKey }]. */
+  const supportedTlds = async () => supportedTldList(await productMapping());
+
+  return {
+    get,
+    searchDomains,
+    searchAllDomains,
+    availability,
+    domainByName,
+    orderDetails,
+    customerDetails,
+    searchCustomers,
+    balance,
+    costTable,
+    supportedTlds,
+  };
 }

@@ -122,7 +122,8 @@ Base URL locally: `http://localhost:4000`. The examples assume no access key is 
 | Route | What it returns |
 |---|---|
 | [`GET /health`](#get-health) | Liveness check, no key needed |
-| [`GET /v1/availability`](#get-v1availability) | Availability for one name across TLDs, with prices |
+| [`GET /v1/availability`](#get-v1availability) | Availability for one name across TLDs (or all of them), with prices |
+| [`GET /v1/tlds`](#get-v1tlds) | Every TLD the reseller account supports |
 | [`GET /v1/prices`](#get-v1prices) | Cost and selling prices per TLD |
 | [`GET /v1/domains`](#get-v1domains) | Domain orders, filtered and paged |
 | [`GET /v1/domains/expiring`](#get-v1domainsexpiring) | Every domain expiring in a month or range |
@@ -147,7 +148,7 @@ curl http://localhost:4000/health
 | Query | Required | Example | Notes |
 |---|---|---|---|
 | `name` | yes | `adndiginet` | The name **without** a TLD: letters, digits, hyphens |
-| `tlds` | yes | `com,net,co.in` | Comma-separated or repeated (`tlds=com&tlds=net`). Up to 500 |
+| `tlds` | no | `com,net,co.in` | Comma-separated or repeated (`tlds=com&tlds=net`), up to 500. **Leave out (or `tlds=all`) to check every supported TLD** |
 | `prices` | no | `false` | Leave out prices (faster on the first call after a restart) |
 
 ```bash
@@ -178,8 +179,59 @@ curl "http://localhost:4000/v1/availability?name=adndiginet&tlds=com,in,xyz"
 | `regthroughothers` | Registered with another registrar | transfer |
 | `unknown` | The registry didn't answer | none |
 
+Check every supported TLD (about 550; takes around 10 seconds):
+
+```bash
+curl "http://localhost:4000/v1/availability?name=adndiginet"
+```
+
+The response also has `count`, the number of results.
+
 `price` is left out when the TLD has no price for that action. If the price list can't be loaded, the
 availability results still come back and `warnings` explains why.
+
+### GET /v1/tlds
+
+Every TLD this reseller account can sell, taken from the reseller's product list (cached 1 hour), so new TLDs
+appear automatically. Internationalised TLDs are in their `xn--` form (e.g. `xn--ngbc5azd` is شبكة).
+
+| Query | Required | Example | Notes |
+|---|---|---|---|
+| `search` | no | `co` | Only TLDs containing this text |
+| `prices` | no | `true` | Add the selling prices (register / renew / transfer) |
+
+```bash
+curl "http://localhost:4000/v1/tlds"
+```
+
+```json
+{
+  "count": 551,
+  "tlds": [
+    { "tld": "biz", "productKey": "dombiz" },
+    { "tld": "info", "productKey": "dominfo" },
+    { "tld": "com", "productKey": "domcno" }
+  ]
+}
+```
+
+With prices:
+
+```bash
+curl "http://localhost:4000/v1/tlds?prices=true&search=co"
+```
+
+```json
+{
+  "count": 57,
+  "tlds": [
+    { "tld": "co", "productKey": "dotco",
+      "prices": { "register": { "usd": 37.6, "bdt": 4888 }, "renew": { "usd": 45.47, "bdt": 5912 }, "transfer": { "usd": 37.6, "bdt": 4888 } } }
+  ]
+}
+```
+
+A TLD without a listed price has no `prices` field.
 
 ### GET /v1/prices
 

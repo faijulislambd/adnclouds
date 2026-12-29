@@ -99,11 +99,18 @@ export function createApp({ config, reseller, logger = console }) {
     wrap(async (req, res) => {
       const name = String(req.query.name ?? "").trim().toLowerCase();
       if (!NAME.test(name)) throw new BadRequest("name must be letters, numbers and hyphens only, e.g. adndiginet (no TLD)");
-      const tlds = listParam(req.query.tlds);
-      if (!tlds.length) throw new BadRequest("tlds is required, e.g. tlds=com,net");
-      if (tlds.length > MAX_TLDS) throw new BadRequest(`At most ${MAX_TLDS} TLDs per request`);
-      const bad = tlds.filter((t) => !TLD.test(t));
-      if (bad.length) throw new BadRequest(`Invalid TLD(s): ${bad.join(", ")}`);
+      const requested = listParam(req.query.tlds);
+      // No tlds (or tlds=all): check every TLD the reseller account supports.
+      const checkAll = !requested.length || (requested.length === 1 && requested[0] === "all");
+      let tlds;
+      if (checkAll) {
+        tlds = (await reseller.supportedTlds()).map((t) => t.tld);
+      } else {
+        if (requested.length > MAX_TLDS) throw new BadRequest(`At most ${MAX_TLDS} TLDs per request (leave tlds out to check all)`);
+        const bad = requested.filter((t) => !TLD.test(t));
+        if (bad.length) throw new BadRequest(`Invalid TLD(s): ${bad.join(", ")}`);
+        tlds = requested;
+      }
       const withPrices = req.query.prices !== "false";
 
       const warnings = [];
@@ -118,12 +125,28 @@ export function createApp({ config, reseller, logger = console }) {
       ]);
       res.json({
         name,
+        count: results.length,
         results: results.map((r) => {
           const price = costs ? quoteFor(r.status, costs[r.tld], config.pricing) : undefined;
           return price ? { ...r, price } : r;
         }),
         warnings,
       });
+    }),
+  );
+
+  // Every TLD this reseller account supports.
+  v1.get(
+    "/tlds",
+    wrap(async (req, res) => {
+      const list = await reseller.supportedTlds();
+      const withPrices = req.query.prices === "true";
+      const costs = withPrices ? await reseller.costTable() : undefined;
+      const q = String(req.query.search ?? "").trim().toLowerCase().replace(/^\./, "");
+      const tlds = list
+        .filter((t) => !q || t.tld.includes(q))
+        .map((t) => (costs?.[t.tld] ? { ...t, prices: priceSheet(costs[t.tld], config.pricing).selling } : t));
+      res.json({ count: tlds.length, tlds });
     }),
   );
 

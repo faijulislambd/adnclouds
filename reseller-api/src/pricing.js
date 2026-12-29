@@ -42,6 +42,19 @@ export function buildCostTable(mapping, costs) {
   return table;
 }
 
+/** Every TLD in the domain product mapping, with its product key, in mapping order. */
+export function supportedTldList(mapping) {
+  const seen = new Map();
+  for (const group of Array.isArray(mapping?.domorder) ? mapping.domorder : []) {
+    if (!group || typeof group !== "object") continue;
+    for (const [productKey, tlds] of Object.entries(group)) {
+      if (!Array.isArray(tlds)) continue;
+      for (const tld of tlds) if (typeof tld === "string" && !seen.has(tld.toLowerCase())) seen.set(tld.toLowerCase(), productKey);
+    }
+  }
+  return [...seen].map(([tld, productKey]) => ({ tld, productKey }));
+}
+
 const ACTIONS = ["register", "renew", "transfer"];
 const ACTION_FOR_STATUS = { available: "register", regthroughus: "renew", regthroughothers: "transfer" };
 

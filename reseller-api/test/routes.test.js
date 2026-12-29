@@ -71,7 +71,7 @@ describe("GET /v1/availability", () => {
   });
   it("validates input", async () => {
     assert.equal((await app.request("/v1/availability?name=foo.com&tlds=com")).status, 400);
-    assert.equal((await app.request("/v1/availability?name=foo")).status, 400);
+    assert.equal((await app.request("/v1/availability?name=foo&tlds=bad_tld")).status, 400);
   });
 });
 
@@ -179,5 +179,31 @@ describe("open mode (no API_ACCESS_KEY)", () => {
     } finally {
       await open.close();
     }
+  });
+});
+
+describe("all TLDs", () => {
+  it("checks every supported TLD when tlds is left out or is 'all'", async () => {
+    for (const path of ["/v1/availability?name=foo", "/v1/availability?name=foo&tlds=all"]) {
+      const { status, body } = await app.request(path);
+      assert.equal(status, 200);
+      assert.equal(body.count, 2);
+      assert.deepEqual(body.results.map((r) => [r.tld, r.status, r.price?.action]), [
+        ["com", "regthroughus", "renew"],
+        ["net", "available", "register"],
+      ]);
+    }
+  });
+  it("lists supported TLDs, optionally with prices and a search filter", async () => {
+    assert.deepEqual((await app.request("/v1/tlds")).body, {
+      count: 2,
+      tlds: [
+        { tld: "com", productKey: "domcno" },
+        { tld: "net", productKey: "dotnet" },
+      ],
+    });
+    const priced = (await app.request("/v1/tlds?prices=true&search=.co")).body;
+    assert.equal(priced.count, 1);
+    assert.deepEqual(priced.tlds[0].prices.register, { usd: 15.28, bdt: 1987 });
   });
 });
