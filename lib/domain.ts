@@ -25,7 +25,24 @@ export function parseDomain(raw: string, defaultTld: string): ParsedDomain {
   return { sld, tld, domain: sld + tld };
 }
 
+/**
+ * One name's answer, never invented:
+ * - available / unavailable: a real answer (WHMCS, or a registry saying the name is registered)
+ * - likely: the registry has no record of it. It looks free, but only the cart can confirm it.
+ * - unknown: no way to check here (for example .com.bd without WHMCS). Check in the portal.
+ */
+export type DomainStatus = "available" | "unavailable" | "likely" | "unknown";
+export type DomainResult = { domain: string; status: DomainStatus; source: "whmcs" | "rdap" | "none" };
+
 export type DomainCheckResponse =
-  | { status: "available" | "unavailable"; domain: string }
-  | { status: "unconfigured"; domain: string }
+  | { status: DomainStatus; domain: string; source?: DomainResult["source"] }
   | { status: "invalid" | "error"; message: string };
+
+/** Several names at once: { domains: [...] } → { results: [...] }. */
+export type DomainBatchResponse = { results: DomainResult[] } | { status: "invalid"; message: string };
+
+/** Registration prices from WHMCS GetTLDPricing, keyed by extension (".com"). Empty without WHMCS. */
+export type TldPricing = { status: "ok"; prices: Record<string, string> } | { status: "unconfigured" | "error"; prices: Record<string, never> };
+
+/** Extensions checked together in the hero search. */
+export const heroTlds = [".com", ".net", ".org", ".com.bd"];

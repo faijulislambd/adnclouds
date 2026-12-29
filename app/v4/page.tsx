@@ -26,7 +26,7 @@ export default function Home() {
         <div className="min-[1400px]:sticky min-[1400px]:top-26">
           <h1 className="font-heading text-[40px] leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl">Set your size. Get the receipt.</h1>
           <p className="text-body-lg mt-5 max-w-xl text-ink-body">Slide through every ADN Cloud plan. The receipt shows exactly what you get and what it costs, in Taka.</p>
-          <DomainSearch version="v4" label="Need a domain too?" className="mt-8 max-w-2xl [&_form>div]:min-[1400px]:grid-cols-[minmax(0,1fr)_auto] [&_input]:min-[1400px]:col-span-2" />
+          <DomainSearch version="v4" shortcut className="mt-8 max-w-2xl" />
         </div>
         <div><h2 className="sr-only">Plan studio</h2><PlanStudio /></div>
       </section>

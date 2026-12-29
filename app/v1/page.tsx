@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cta } from "@/components/shared/cta";
+import { DomainSearch } from "@/components/shared/domain-search";
 import { FloatingImage } from "@/components/shared/floating-image";
 import { PlanSlider } from "@/components/shared/plan-slider";
 import { Price } from "@/components/shared/price";
@@ -33,6 +34,7 @@ export default function Home() {
             <div>
               <h1 className="font-heading text-[42px] leading-[1.08] font-bold tracking-tight text-balance sm:text-6xl lg:text-7xl">Reliable cloud, priced in Taka.</h1>
               <p className="text-body-lg mt-6 max-w-xl text-ink-body">Hosting, virtual servers, domains and SSL from ADN DigiNet. Every plan price is published, and set-up is free.</p>
+              <DomainSearch version="v1" shortcut className="mt-8 max-w-2xl" />
             </div>
             <FloatingImage name="hero-rack" hero glow sizes="(min-width: 1024px) 420px, 280px" className="mx-auto w-[280px] lg:-my-6 lg:w-[420px]" />
           </div>

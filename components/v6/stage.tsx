@@ -84,7 +84,8 @@ export default function Stage() {
         <Floor glow={chapter === 0} />
         <HeroStill className={cn("transition-opacity duration-400", ready && "opacity-0")} />
         {/* Headlines stand behind the laptop. */}
-        <div className="absolute inset-0"><IntroText /></div>
+        {/* Above the canvas, so search results are never drawn under the closed laptop. Clicks pass through except on the search. */}
+        <div className="pointer-events-none absolute inset-0 z-10"><IntroText search /></div>
         {copy.map((h, i) => (
           <div key={h.id} data-headline={i + 1} style={{ opacity: 0 }} className={cn("absolute inset-x-0 px-6 xl:px-10", h.place)}>
             <h2 id={`${h.id}-title`} className={h.type}>{h.title}</h2>

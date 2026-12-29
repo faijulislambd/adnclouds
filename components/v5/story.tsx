@@ -74,7 +74,7 @@ function NameChapter() {
         </h1>
         <div className="grid items-end gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.5fr]">
           <p className="max-w-md text-xl leading-8 text-accent-foreground">Build your cloud in 5 chapters. It starts with a domain name, and what you choose here comes along to the end.</p>
-          <div className="rounded-3xl bg-background p-5 sm:p-7"><DomainSearch version="v5" label="Chapter 1: which name is yours?" /></div>
+          <div className="rounded-3xl bg-background p-5 sm:p-7"><DomainSearch version="v5" shortcut label="Chapter 1: which name is yours?" /></div>
         </div>
       </div>
     </section>

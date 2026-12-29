@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import { cta } from "@/components/shared/cta";
+import { DomainSearch } from "@/components/shared/domain-search";
 import { Price } from "@/components/shared/price";
 import { contact, links } from "@/lib/data/contact";
 import { securityLayers } from "@/lib/data/features";
@@ -59,12 +60,16 @@ export function Side({ id }: { id: CopyId }) {
   return <p className={cn("absolute text-lg leading-8 text-ink-body", side[id])}>{lead[id]}</p>;
 }
 
-export function IntroText() {
+/** Height the hero search adds under the subline in the 3D story. poses.ts keeps the closed laptop below it. */
+export const INTRO_SEARCH = 176;
+
+export function IntroText({ search, hint = true, className }: { search?: boolean; hint?: boolean; className?: string }) {
   return (
-    <div data-headline={0} className="px-5 pt-[104px] text-center sm:pt-[96px]">
-      <h1 className={cn(display, "text-[clamp(44px,min(10vw,15.5svh),160px)] leading-[0.96] max-sm:text-[15vw]")}>Your business, <br />in the cloud.</h1>
+    <div data-headline={0} data-live={search || undefined} className={cn("px-5 pt-[104px] text-center sm:pt-[96px]", className)}>
+      <h1 className={cn(display, search ? "text-[clamp(44px,min(8.4vw,12.5svh),140px)]" : "text-[clamp(44px,min(10vw,15.5svh),160px)]", "leading-[0.96] max-sm:text-[15vw]")}>Your business, <br />in the cloud.</h1>
       <p className="mx-auto mt-5 max-w-md text-base leading-7 text-ink-body">Hosting, servers, domains and SSL from ADN DigiNet, priced in Taka.</p>
-      <p aria-hidden className="mt-3 inline-flex items-center gap-2 text-[15px] font-medium text-teal-900"><ArrowDown className="size-4" /> Scroll to start</p>
+      {search && <div style={{ minHeight: INTRO_SEARCH }} className="pointer-events-auto mx-auto mt-6 max-w-[760px]"><DomainSearch version="v6" shortcut center label="Find your domain" className="[&_form>label]:sr-only" /></div>}
+      {hint && <p aria-hidden className="mt-3 inline-flex items-center gap-2 text-[15px] font-medium text-teal-900"><ArrowDown className="size-4" /> Scroll to start</p>}
     </div>
   );
 }

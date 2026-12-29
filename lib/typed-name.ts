@@ -14,3 +14,18 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 export const useTypedName = () => useSyncExternalStore(subscribe, () => name, () => "");
+
+/* What is typed in the domain search, exactly as typed. Every search on the page shows the same text,
+   so a name typed in the hero is already there in later chapters. */
+let query = "";
+const queryListeners = new Set<() => void>();
+export function setDomainQuery(value: string) {
+  query = value.slice(0, 300);
+  queryListeners.forEach((l) => l());
+  setTypedName(value);
+}
+const subscribeQuery = (l: () => void) => {
+  queryListeners.add(l);
+  return () => queryListeners.delete(l);
+};
+export const useDomainQuery = () => useSyncExternalStore(subscribeQuery, () => query, () => "");

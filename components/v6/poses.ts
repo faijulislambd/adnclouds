@@ -1,3 +1,4 @@
+import { INTRO_SEARCH } from "./copy";
 import type { Pose } from "./device";
 
 export const chapters = [
@@ -51,8 +52,8 @@ function keys(s: Size): { at: number; until?: number; pose: Pose }[] {
 
 /** Closed laptop: as large as fits between the intro text and the window's bottom edge, at any angle of its slow turn. */
 function closed(s: Size): Pick<Pose, "width" | "y"> {
-  const font = Math.min(Math.max(44, Math.min(s.width * 0.1, s.height * 0.155)), 160);
-  const top = 96 + font * 1.92 + 116 + 16; // same sizes as IntroText
+  const font = Math.min(Math.max(44, Math.min(s.width * 0.084, s.height * 0.125)), 140);
+  const top = 96 + font * 1.92 + 116 + 24 + INTRO_SEARCH; // same sizes as IntroText with its search
   const room = s.height - 20 - top;
   const width = Math.min(s.width * 0.4, (room / 1.85) * 3);
   return { width, y: top + room / 2 - s.height / 2 };

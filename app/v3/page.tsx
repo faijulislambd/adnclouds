@@ -48,7 +48,11 @@ export default function Home() {
             <div>
               <h1 id="hero" className={`${heading} text-[42px] sm:text-6xl lg:text-7xl`}>See what your business runs on.</h1>
               <p className="text-body-lg mt-6 max-w-lg text-foreground/85">Cloud hosting, virtual servers, domains and SSL from ADN DigiNet, with every plan priced in Taka.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              {/* A solid panel in front of the rack, so the search reads clearly over the scene. */}
+              <div className="mt-8 max-w-2xl border border-border bg-background/90 p-5 shadow-raised backdrop-blur-md sm:p-6">
+                <DomainSearch version="v3" shortcut dark />
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
                 <Link href={versionHref("v3", "/pricing")} className={cta("solid", "rounded-none")}>See plans and prices</Link>
                 <Link href={versionHref("v3", "/vps")} className={cta("outline", "rounded-none")}>Explore Cloud VPS</Link>
               </div>
@@ -92,7 +96,7 @@ export default function Home() {
         <PlanSlider scene={<LiveServerScene poster="float-server" imageClassName="w-[180px] lg:w-[240px]" className="mb-6 h-[160px] md:h-[240px]" />} />
         <Link href={versionHref("v3", "/pricing")} className={cta("text", "mt-10")}>See all 22 plans <ArrowRight aria-hidden /></Link>
       </Section>
-      <Section id="domain" title="Now give it a name."><DomainSearch version="v3" className="max-w-4xl" /></Section>
+      <Section id="domain" title="Now give it a name."><DomainSearch version="v3" compact className="max-w-4xl" /></Section>
       <Section id="faq" title="Before you ask." className="pt-0! lg:pt-0!"><FaqAccordion items={cloudFaqs} className="border-t-2 border-foreground" questionClassName="text-lg sm:text-2xl py-5" /></Section>
     </>
   );
