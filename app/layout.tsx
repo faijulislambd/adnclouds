@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Noto_Sans_Bengali, Poppins } from "next/font/google";
+import { SmoothScroll } from "@/components/shared/scroll/smooth-scroll";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${poppins.variable} ${inter.variable} ${jetbrains.variable} ${taka.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <SmoothScroll />
         <TooltipProvider delay={200}>{children}</TooltipProvider>
       </body>
     </html>

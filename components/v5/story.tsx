@@ -20,7 +20,7 @@ import { updatePlans } from "@/lib/plan-store";
 import { cn } from "@/lib/utils";
 import { versionHref } from "@/lib/version";
 import { BrowserMock } from "./browser-mock";
-import { BuildLine } from "./build-line";
+import { BuildLine, ChapterMarkers } from "./build-line";
 import { LaunchBoard } from "./launch-board";
 import { assembled, STORY } from "./scroll";
 import { useBuild } from "./use-build";
@@ -39,8 +39,8 @@ const title = "font-heading text-[40px] leading-[1.04] font-bold tracking-tight 
 /** One full screen of the story. */
 function Chapter({ id, n, heading, lead, children, className, grid }: { id: string; n: number; heading: string; lead: string; children: React.ReactNode; className?: string; grid?: string }) {
   return (
-    <section id={id} data-chapter tabIndex={-1} aria-labelledby={`${id}-title`} className={cn("relative scroll-mt-[60px] overflow-clip bg-background text-foreground outline-none lg:min-h-[calc(100svh-60px)]", className)}>
-      <div data-inner className="mx-auto flex w-full max-w-[1320px] flex-col justify-center px-5 py-16 lg:min-h-[calc(100svh-60px)] lg:px-10 lg:py-10">
+    <section id={id} data-chapter tabIndex={-1} aria-labelledby={`${id}-title`} className={cn("relative scroll-mt-(--v5-bar) overflow-clip bg-background text-foreground outline-none lg:min-h-[calc(100svh-var(--v5-bar))]", className)}>
+      <div data-inner className="mx-auto flex w-full max-w-[1320px] flex-col justify-center px-5 py-16 lg:min-h-[calc(100svh-var(--v5-bar))] lg:px-10 lg:py-10">
         <div className={cn("grid gap-x-16 gap-y-10 lg:grid-cols-[1.1fr_1fr] lg:items-center", grid)}>
           <div className="min-w-0">
             <p className="font-heading text-lg font-semibold text-foreground">Chapter {n}</p>
@@ -66,8 +66,8 @@ const sslTypes = [...new Set(sslBrands.flatMap((b) => b.types.map((t) => t.name)
 
 function NameChapter() {
   return (
-    <section id="name" data-chapter tabIndex={-1} aria-labelledby="name-title" className="relative scroll-mt-[60px] overflow-clip bg-accent outline-none lg:min-h-[calc(100svh-60px)]">
-      <div data-inner className="mx-auto flex w-full max-w-[1320px] flex-col justify-center gap-10 px-5 py-12 lg:min-h-[calc(100svh-60px)] lg:gap-14 lg:px-10 lg:py-10">
+    <section id="name" data-chapter tabIndex={-1} aria-labelledby="name-title" className="relative scroll-mt-(--v5-bar) overflow-clip bg-accent outline-none lg:min-h-[calc(100svh-var(--v5-bar))]">
+      <div data-inner className="mx-auto flex w-full max-w-[1320px] flex-col justify-center gap-10 px-5 py-12 lg:min-h-[calc(100svh-var(--v5-bar))] lg:gap-14 lg:px-10 lg:py-10">
         <h1 id="name-title" className="font-heading text-[clamp(56px,13.2vw,204px)] leading-[0.94] font-bold tracking-[-0.045em] text-accent-foreground">
           <span className="block overflow-y-clip pb-[0.12em]"><span data-line className="block"><span className="kinetic block">Your name</span></span></span>
           <span className="-mt-[0.12em] block overflow-y-clip pb-[0.12em] lg:text-right"><span data-line className="block"><span className="kinetic block [animation-delay:90ms]">online</span></span></span>
@@ -83,7 +83,7 @@ function NameChapter() {
 
 function ProductsRow() {
   return (
-    <section id="products" data-chapter aria-labelledby="products-title" className="dark relative overflow-clip bg-teal-900 text-foreground scheme-dark story:h-[calc(100svh-60px)]">
+    <section id="products" data-chapter aria-labelledby="products-title" className="dark relative overflow-clip bg-teal-900 text-foreground scheme-dark story:h-[calc(100svh-var(--v5-bar))]">
       <div className="mx-auto flex h-full max-w-[1320px] flex-col justify-center gap-10 px-5 py-16 lg:px-10 story:max-w-none story:px-0 story:py-8">
         <h2 id="products-title" className="font-heading text-3xl font-semibold text-balance sm:text-4xl story:px-[max(40px,calc(50vw-620px))]">A name needs something behind it.</h2>
         <ul data-track className="grid gap-4 sm:grid-cols-2 story:relative story:flex story:gap-6 story:overflow-x-auto story:px-[max(40px,calc(50vw-620px))]">
@@ -163,6 +163,7 @@ export function Story() {
     <>
       {pinned && <Director />}
       <BuildLine />
+      <ChapterMarkers />
       <div data-pin><NameChapter /></div>
       <div data-pin><ProductsRow /></div>
       <div data-pin>
@@ -173,7 +174,7 @@ export function Story() {
       </div>
       <div data-pin><PowerChapter /></div>
       <div data-pin><ProtectionChapter /></div>
-      <section id="launch" data-chapter tabIndex={-1} aria-labelledby="launch-title" className="relative scroll-mt-[60px] bg-accent outline-none">
+      <section id="launch" data-chapter tabIndex={-1} aria-labelledby="launch-title" className="relative scroll-mt-(--v5-bar) bg-accent outline-none">
         <div data-inner className="mx-auto max-w-[1320px] px-5 py-16 lg:px-10 lg:py-20">
           <p className="font-heading text-lg font-semibold text-accent-foreground">Chapter 5</p>
           <h2 id="launch-title" className={cn(title, "mt-2 text-accent-foreground")}>Launch board</h2>

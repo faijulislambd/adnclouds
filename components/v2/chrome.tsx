@@ -14,7 +14,7 @@ export function Header() {
   const nav = useActiveNav("v2").slice(1);
   const reduce = useReducedMotion();
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-border bg-background/95">
+    <header data-sticky-header className="fixed inset-x-0 top-0 z-40 border-b border-border bg-background/95">
       <div className="container-site flex h-16 items-center gap-8">
         <Link href={versionHref("v2")} className="flex min-h-11 items-center"><Lockup /><span className="sr-only"> home</span></Link>
         <nav aria-label="Primary" className="hidden h-full lg:block">

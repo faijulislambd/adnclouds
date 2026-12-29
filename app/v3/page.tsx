@@ -43,7 +43,7 @@ export default function Home() {
               { name: "float-sphere", className: "top-[17%] left-[6%] w-[46px]", parallax: 12 },
             ]} />
           </div>
-          <section aria-labelledby="hero" className={chapter}>
+          <section aria-labelledby="hero" data-scroll-section="Start" className={chapter}>
             <ChapterImage name="hero-rack" poster hero className="lg:scale-125" />
             <div>
               <h1 id="hero" className={`${heading} text-[42px] sm:text-6xl lg:text-7xl`}>See what your business runs on.</h1>
@@ -58,7 +58,7 @@ export default function Home() {
               </div>
             </div>
           </section>
-          <section aria-labelledby="network" className={chapter}>
+          <section aria-labelledby="network" data-scroll-section="Network" className={chapter}>
             <ChapterImage name="hero-globe" poster className="globe-mask w-[58svh] max-w-none -translate-x-[20%] lg:w-[150%] lg:max-w-none lg:-translate-x-[20%]" />
             <div>
               <h2 id="network" className={`${heading} text-4xl sm:text-6xl`}>Built to stay online.</h2>
@@ -66,7 +66,7 @@ export default function Home() {
               <p className="mt-8 flex items-baseline gap-4"><span className="font-mono text-5xl font-bold text-primary sm:text-6xl">99.9%</span> <span className="max-w-40 text-foreground/85">uptime guarantee by SLA</span></p>
             </div>
           </section>
-          <section aria-labelledby="security" className={chapter}>
+          <section aria-labelledby="security" data-scroll-section="Security" className={chapter}>
             <ChapterImage name="security-layers" className="w-[40svh]" />
             <div>
               <h2 id="security" className={`${heading} text-4xl sm:text-6xl`}>Protected layer by layer.</h2>
@@ -78,7 +78,7 @@ export default function Home() {
         </JourneyStage>
       </div>
 
-      <Section id="products" title="Start with what you need.">
+      <Section id="products" marker="Products" title="Start with what you need.">
         <ul className="border-t-2 border-foreground">
           {products.map((p) => (
             <li key={p.name} className="border-b border-border">
@@ -92,12 +92,12 @@ export default function Home() {
           ))}
         </ul>
       </Section>
-      <Section id="size" title="Find your size." className="bg-muted">
+      <Section id="size" marker="Size" title="Find your size." className="bg-muted">
         <PlanSlider scene={<LiveServerScene poster="float-server" imageClassName="w-[180px] lg:w-[240px]" className="mb-6 h-[160px] md:h-[240px]" />} />
         <Link href={versionHref("v3", "/pricing")} className={cta("text", "mt-10")}>See all 22 plans <ArrowRight aria-hidden /></Link>
       </Section>
-      <Section id="domain" title="Now give it a name."><DomainSearch version="v3" compact className="max-w-4xl" /></Section>
-      <Section id="faq" title="Before you ask." className="pt-0! lg:pt-0!"><FaqAccordion items={cloudFaqs} className="border-t-2 border-foreground" questionClassName="text-lg sm:text-2xl py-5" /></Section>
+      <Section id="domain" marker="Domain" title="Now give it a name."><DomainSearch version="v3" compact className="max-w-4xl" /></Section>
+      <Section id="faq" marker="FAQ" title="Before you ask." className="pt-0! lg:pt-0!"><FaqAccordion items={cloudFaqs} className="border-t-2 border-foreground" questionClassName="text-lg sm:text-2xl py-5" /></Section>
     </>
   );
 }

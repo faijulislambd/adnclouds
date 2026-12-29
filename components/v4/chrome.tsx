@@ -52,7 +52,7 @@ export function Sidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col border-r border-border bg-card xl:flex">
       <Link href={versionHref("v4")} className="flex h-16 items-center border-b border-border px-4"><Lockup className="gap-2.5!" /><span className="sr-only"> home</span></Link>
-      <nav aria-label="Primary" className="flex-1 overflow-y-auto p-3">
+      <nav aria-label="Primary" data-lenis-prevent className="flex-1 overflow-y-auto p-3">
         <ul className="grid gap-1">
           {nav.map((n) => {
             const Icon = icons[n.slug];
@@ -78,7 +78,7 @@ export function Sidebar() {
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-card">
+    <header data-sticky-header className="sticky top-0 z-30 border-b border-border bg-card">
       <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-0.5 px-3 sm:gap-2 md:px-8">
         <Link href={versionHref("v4")} className="mr-auto flex min-h-11 items-center xl:hidden"><Lockup /><span className="sr-only"> home</span></Link>
         <SearchButton />

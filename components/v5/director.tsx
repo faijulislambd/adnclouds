@@ -3,22 +3,20 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
-import { assembled, BAR, chapters, setDirector, type ChapterId } from "./scroll";
+import { driveWithGsap, scrollToY } from "@/components/shared/scroll/lenis-driver";
+import { remeasureScrollbar } from "@/components/shared/scroll/scrollbar";
+import { assembled, bar, chapters, setDirector, type ChapterId } from "./scroll";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-const TOP = `top ${BAR}px`;
 
 /** Pins and scrubs the story. Loads only on wide screens with a mouse and motion allowed, and renders nothing. */
 export default function Director() {
   useGSAP(() => {
-    const lenis = new Lenis({ autoRaf: false, allowNestedScroll: true, prevent: () => !!document.querySelector("[role=dialog],[role=listbox]") });
-    lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    // The story only runs on wide screens with a mouse, where the bar above the chapters is the header alone.
+    const BAR = bar();
+    const TOP = `top ${BAR}px`;
+    // The site's one Lenis instance steps inside GSAP's ticker while the story is on the page.
+    const release = driveWithGsap(gsap, ScrollTrigger.update);
 
     const triggers = new Map<string, ScrollTrigger>();
     const byId = (id: string) => document.getElementById(id)!;
@@ -76,15 +74,19 @@ export default function Director() {
       .from(protection.querySelector("[data-lock]"), { scale: 0.92, opacity: 0.35, duration: 0.4, ease: "power2.out" })
       .to({}, { duration: 0.3 });
     triggers.set("protection", build.scrollTrigger!);
+    triggers.set("products", slide.scrollTrigger!);
     assembled.set(0);
+
+    // Pins move every section below them: the scrollbar measures again whenever ScrollTrigger does.
+    ScrollTrigger.addEventListener("refresh", remeasureScrollbar);
 
     setDirector({
       startOf: (id) => {
         const t = triggers.get(id);
         // A tall chapter pins at its bottom edge, so its beginning is further up.
-        return t && Math.max(t.start - (tall(byId(id)) ? byId(id).offsetHeight - (window.innerHeight - BAR) : 0), 0);
+        return t && Math.max(t.start - (id !== "products" && tall(byId(id)) ? byId(id).offsetHeight - (window.innerHeight - BAR) : 0), 0);
       },
-      scrollTo: (y) => lenis.scrollTo(y, { duration: 1 }),
+      scrollTo: (y) => scrollToY(y, { duration: 1 }),
     });
 
     /* Keyboard focus can land on something that is covered, or off to the side. Bring it back into view. */
@@ -98,10 +100,10 @@ export default function Director() {
         const card = el.closest<HTMLElement>("[data-panel]");
         if (!card) return;
         const wanted = Math.min(card.offsetLeft - parseFloat(getComputedStyle(track).paddingLeft), st.end - st.start);
-        lenis.scrollTo(st.start + Math.max(wanted, 0), { immediate: true });
+        scrollToY(st.start + Math.max(wanted, 0), { immediate: true });
       } else {
         const t = triggers.get(section.id);
-        if (t && section.id !== "protection" && window.scrollY > t.start + 4) lenis.scrollTo(t.start, { immediate: true });
+        if (t && section.id !== "protection" && window.scrollY > t.start + 4) scrollToY(t.start, { immediate: true });
       }
     };
     document.addEventListener("focusin", onFocus);
@@ -119,12 +121,11 @@ export default function Director() {
       clearTimeout(timer);
       heights.disconnect();
       document.removeEventListener("focusin", onFocus);
+      ScrollTrigger.removeEventListener("refresh", remeasureScrollbar);
       setDirector(null);
       assembled.set(1);
       track.style.overflowX = "";
-      gsap.ticker.remove(tick);
-      gsap.ticker.lagSmoothing(500, 33);
-      lenis.destroy();
+      release();
     };
   });
   return null;

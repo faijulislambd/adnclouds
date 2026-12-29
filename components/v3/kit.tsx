@@ -27,9 +27,10 @@ export function Band({ title, lead, accent, image, children }: { title: string; 
   );
 }
 
-export function Section({ id, title, lead, children, className }: { id: string; title: string; lead?: React.ReactNode; children: React.ReactNode; className?: string }) {
+/** A page section. `marker` is its short name on the scrollbar (the title when not given). */
+export function Section({ id, title, lead, children, className, marker }: { id: string; title: string; lead?: React.ReactNode; children: React.ReactNode; className?: string; marker?: string }) {
   return (
-    <section aria-labelledby={id} className={cn("py-16 lg:py-28", className)}>
+    <section aria-labelledby={id} data-scroll-section={marker ?? title.replace(/[.?]$/, "")} className={cn("py-16 lg:py-28", className)}>
       <div className="container-site">
         <h2 id={id} className="max-w-4xl font-heading text-[32px] leading-[1.12] font-bold tracking-tight text-balance sm:text-5xl">{title}</h2>
         {lead && <p className="text-body-lg mt-4 max-w-2xl text-ink-body">{lead}</p>}

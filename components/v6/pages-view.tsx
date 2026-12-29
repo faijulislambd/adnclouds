@@ -15,6 +15,7 @@ import { usePlanState } from "@/lib/plan-store";
 import { useDomainQuery } from "@/lib/typed-name";
 import { cn } from "@/lib/utils";
 import { copy, display, IntroText, LaunchActions, lead, type CopyId } from "./copy";
+import { chapters as storyChapters } from "./poses";
 import { EXAMPLE_DOMAIN, HostingScreen, LaunchScreen, SecurityScreen, VpsScreen } from "./screens";
 import { StillWithScreen, type ScreenStill } from "./still-screen";
 import { Wash } from "./wash";
@@ -60,7 +61,7 @@ function ScreenSearch() {
   return (
     <div className="flex h-full flex-col">
       <div aria-hidden className="mx-5 mt-4 flex h-9 shrink-0 items-center justify-end gap-1.5 rounded-full bg-teal-900 px-4">{[0, 1, 2].map((i) => <span key={i} className="size-2 rounded-full bg-brand-green" />)}</div>
-      <div className="flex min-h-0 grow flex-col overflow-y-auto px-8 py-5 [scrollbar-width:thin]">
+      <div data-lenis-prevent className="flex min-h-0 grow flex-col overflow-y-auto px-8 py-5 [scrollbar-width:thin]">
         <div className="my-auto">
           <p className="mb-5 text-center font-heading text-[32px] leading-tight font-semibold tracking-tight text-teal-900">Every business starts with a name.</p>
           <DomainSearch version="v6" shortcut center label="Find your domain" className="[&_form>label]:sr-only" />
@@ -94,7 +95,7 @@ function useTilt() {
 function Hero({ start }: { start?: () => void }) {
   const tilt = useTilt();
   return (
-    <section aria-label="Your business, in the cloud" {...tilt.track} className="relative overflow-clip bg-background pb-8 sm:pb-12">
+    <section aria-label="Your business, in the cloud" data-scroll-section="Intro" {...tilt.track} className="relative overflow-clip bg-background pb-8 sm:pb-12">
       <Wash />
       <Image aria-hidden src={images["floor-reflection-light"].src} alt="" fill sizes="100vw" className="pointer-events-none top-auto! h-[34%]! mask-t-from-20% object-cover opacity-70" />
       <IntroText hint={false} className="relative pt-[96px]! [&_h1]:text-[clamp(40px,min(8.4vw,12.5svh),132px)]! max-sm:[&_h1]:text-[13.5vw]!" />
@@ -204,7 +205,7 @@ function Chapter({ index }: { index: number }) {
   const c = chapters[index];
   const h = copy.find((x) => x.id === c.id)!;
   return (
-    <section aria-labelledby={`${c.id}-title`} className={cn("relative overflow-clip py-16 lg:py-24", c.muted ? "bg-muted" : "bg-background")}>
+    <section id={`${c.id}-chapter`} aria-labelledby={`${c.id}-title`} data-scroll-section={storyChapters.find((s) => s.id === c.id)?.label} className={cn("relative overflow-clip py-16 lg:py-24", c.muted ? "bg-muted" : "bg-background")}>
       {c.muted && <Wash name="light-wash-alt" />}
       <div className="relative mx-auto max-w-[1240px] px-5 md:px-8">
         <div className={cn("grid items-center gap-x-12 gap-y-6", index % 2 ? "lg:grid-cols-[1.25fr_1fr] lg:[&>:first-child]:order-last" : "lg:grid-cols-[1fr_1.25fr]")}>

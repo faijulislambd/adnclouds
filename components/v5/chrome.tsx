@@ -8,12 +8,12 @@ import { useActiveNav } from "@/components/shared/use-active-nav";
 import { contact, links, offices } from "@/lib/data/contact";
 import { versionHref } from "@/lib/version";
 
-/** Sticky on inner pages. On the story it scrolls away and the build line takes its place. */
+/** Always sticky. Compact where the chapter line sits under it on the story (touch screens and small windows). */
 export function Header() {
   const nav = useActiveNav("v5").slice(1);
   return (
-    <header className="sticky top-0 z-40 bg-background group-has-[[data-build-line]]/v5:static">
-      <div className="mx-auto flex h-18 max-w-[1320px] items-center gap-6 px-5 lg:px-10">
+    <header data-sticky-header className="sticky top-0 z-40 bg-background">
+      <div className="mx-auto flex h-14 sb:h-18 max-w-[1320px] items-center gap-6 px-5 lg:px-10">
         <Link href={versionHref("v5")} className="mr-auto flex min-h-11 items-center"><Lockup /><span className="sr-only"> home</span></Link>
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex gap-1">

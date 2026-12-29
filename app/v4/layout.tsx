@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CustomScrollbar } from "@/components/shared/scroll/scrollbar";
 import { VersionSwitcher } from "@/components/shared/version-switcher";
 import { Footer, Header, Sidebar } from "@/components/v4/chrome";
 import { PlanDock } from "@/components/v4/plan-dock";
@@ -23,6 +24,7 @@ export default function V4Layout({ children }: { children: React.ReactNode }) {
         <Footer />
         <PlanDock />
         <VersionSwitcher version="v4" />
+        <CustomScrollbar skin="rack" />
       </div>
     </CardVariantProvider>
     </V4Theme>

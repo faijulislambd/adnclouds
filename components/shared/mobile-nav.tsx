@@ -21,7 +21,7 @@ export function MobileNav({ version, dark, className }: { version: Version; dark
       </SheetTrigger>
       <SheetContent showCloseButton className={cn("w-full max-w-sm gap-0 p-0 [&_[data-slot=sheet-close]]:size-11", dark && "dark scheme-dark")}>
         <SheetTitle className="flex h-16 items-center border-b border-border px-5">Menu</SheetTitle>
-        <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-5 py-2">
+        <nav aria-label="Mobile" data-lenis-prevent className="flex-1 overflow-y-auto px-5 py-2">
           {nav.map((n) => (
             <Link
               key={n.href}

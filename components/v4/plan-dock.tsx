@@ -60,7 +60,7 @@ export function PlanDock() {
           <div className="mx-auto w-full max-w-[1100px]">
             <SheetTitle className="text-2xl font-semibold">Compare plans</SheetTitle>
             <SheetDescription className="mt-1 text-base">{list.length < COMPARE_MAX ? `Add up to ${COMPARE_MAX} plans from any pricing card.` : "Remove one to add another."}</SheetDescription>
-            <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Plan comparison">
+            <div data-lenis-prevent className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Plan comparison">
               <table className="w-full min-w-[560px] table-fixed text-left">
                 <thead>
                   <tr className="border-b-2 border-foreground align-top">

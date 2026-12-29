@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
+import { driveWithGsap, scrollToY } from "@/components/shared/scroll/lenis-driver";
+import { remeasureScrollbar, useScrollMarkers } from "@/components/shared/scroll/scrollbar";
 import { useInView } from "motion/react";
 import { SceneBoundary, useTabVisible } from "@/components/shared/three/gate";
 import { cn } from "@/lib/utils";
@@ -37,12 +37,23 @@ export default function Stage() {
   const inView = useInView(stage);
   const visible = useTabVisible();
 
+  /* The chapters are the Glass scrollbar's markers, at the exact scroll positions the story reaches each one, and the
+     active one is the story's own chapter. Its frames come from the same scroll, so the two never disagree. */
+  const markers = useCallback(() => chapters.map((c, i) => ({
+    id: c.id,
+    label: c.label,
+    y: () => {
+      const el = track.current;
+      return el ? el.getBoundingClientRect().top + window.scrollY + ((el.offsetHeight - window.innerHeight) * i) / LAST : 0;
+    },
+    go: () => go.current(i),
+  })), []);
+  const simple = useMemo(() => ({ label: "Simple view", onClick: () => { scrollToY(0, { immediate: true }); setSimpleView(true); } }), []);
+  useScrollMarkers(markers, chapter, simple);
+
   useGSAP(() => {
-    const lenis = new Lenis({ autoRaf: false, allowNestedScroll: true, anchors: true, prevent: () => !!document.querySelector("[role=dialog],[role=listbox]") });
-    lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    // The site's one Lenis instance steps inside GSAP's ticker while the story is on the page.
+    const release = driveWithGsap(gsap, ScrollTrigger.update);
 
     const lines = gsap.utils.toArray<HTMLElement>("[data-headline]", stage.current);
     const follow = () => {
@@ -63,17 +74,18 @@ export default function Stage() {
     go.current = (i) => {
       const el = track.current!;
       const y = el.getBoundingClientRect().top + window.scrollY + ((el.offsetHeight - window.innerHeight) * i) / LAST;
-      lenis.scrollTo(y, { duration: 1.2 });
+      scrollToY(y, { duration: 1.2 });
     };
     return () => {
-      gsap.ticker.remove(tick);
-      gsap.ticker.lagSmoothing(500, 33);
-      lenis.destroy();
+      release();
     };
   }, { scope: stage });
 
   // Once the scene runs, the still picture steps aside.
-  useEffect(() => ScrollTrigger.refresh(), [ready]);
+  useEffect(() => {
+    ScrollTrigger.refresh();
+    remeasureScrollbar();
+  }, [ready]);
 
   // One screen of scroll per chapter. Rounded, because Chrome misplaces the laptop's HTML if the stage ends on half a pixel.
   return (
@@ -94,11 +106,12 @@ export default function Stage() {
         <div className={cn("pointer-events-none absolute inset-0 transition-opacity duration-400", !ready && "opacity-0")}>
           <SceneBoundary><Device kind="laptop" pose={(size, time) => storyPose(story.current.c, size, time)} layer={layer} events={stage} active={inView && visible} onReady={() => setReady(true)} story={() => story.current.c} /></SceneBoundary>
         </div>
-        {/* Before the screen, so Tab goes from a chapter straight into its controls. */}
-        <nav aria-label="Chapters" className="absolute top-1/2 right-3 z-20 -translate-y-1/2">
+        {/* Before the screen, so Tab goes from a chapter straight into its controls. With a mouse on a wide screen the
+            same list is the scrollbar's set of markers, so it shows only one place. */}
+        <nav aria-label="Chapters" className="absolute top-1/2 right-3 z-20 -translate-y-1/2 sb:hidden">
           <ol className="flex w-[92px] flex-col">
             {chapters.map((c, i) => <li key={c.id}><button type="button" aria-current={i === chapter ? "step" : undefined} onClick={() => go.current(i)} className={railButton}>{c.label}</button></li>)}
-            <li className="mt-2 border-t border-border pt-2"><button type="button" onClick={() => { window.scrollTo({ top: 0 }); setSimpleView(true); }} className={railButton}>Simple view</button></li>
+            <li className="mt-2 border-t border-border pt-2"><button type="button" onClick={simple.onClick} className={railButton}>Simple view</button></li>
           </ol>
         </nav>
         <ScreenLayer ref={layer} ready={ready}>

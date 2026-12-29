@@ -3,6 +3,12 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* A version's own scrollbar is on screen: 1024px and wider, with a mouse. The same query is WIDE in components/shared/scroll/scrollbar.tsx. */
+@custom-variant sb {
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    @slot;
+  }
+}
 /* Version 5's pinned scroll story. The same query is in components/v5/scroll.ts. */
 @custom-variant story {
   @media (min-width: 1024px) and (min-height: 680px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -507,6 +513,9 @@
   mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 62%, transparent 100%);
 }
 html.lenis { scroll-behavior: auto; }
+/* A version's own scrollbar is on screen (wide screens with a mouse): hide the native one, and only then. */
+html[data-custom-scrollbar] { scrollbar-width: none; }
+html[data-custom-scrollbar]::-webkit-scrollbar { display: none; }
 
 /* ── Pricing cards ── */
 /* Checklist rows rise in one after another once the list is in view (data-in is set by the card). */

@@ -1,43 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { Check } from "lucide-react";
+import { useScrollMarkers } from "@/components/shared/scroll/scrollbar";
 import { cn } from "@/lib/utils";
-import { chapters, chapterStart, goToChapter, type ChapterId } from "./scroll";
+import { chapters, goToChapter, regionStart, useChapter, type ChapterId } from "./scroll";
 import { useBuild } from "./use-build";
 
-/** Chapter progress and the visitor's build in one sticky line. Each stop fills in as they choose. */
-export function BuildLine() {
-  const [current, setCurrent] = useState<ChapterId>("name");
+/** What the visitor chose in each chapter, shown beside its name. */
+export function useChapterValues(): Record<ChapterId, string> {
   const build = useBuild();
-  const value: Record<ChapterId, string> = {
+  return {
     name: build.hasDomain ? build.domain : "",
     home: build.hasHosting ? build.hosting.label : "",
     power: build.hasVps ? build.vps.label : "",
     protection: build.ssl,
     launch: "",
   };
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const y = window.scrollY + window.innerHeight * 0.4;
-      setCurrent(chapters.findLast((c) => chapterStart(c.id) <= y)?.id ?? "name");
-    };
-    const onScroll = () => {
-      frame ||= requestAnimationFrame(update);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-  const at = chapters.findIndex((c) => c.id === current);
+}
+
+/** Chapter progress and the visitor's build in one sticky line, under the compact header. Each stop fills in as they
+    choose. On wide screens with a mouse the same chapters live in the scrollbar instead (see ChapterMarkers). */
+export function BuildLine() {
+  const at = useChapter();
+  const current = chapters[at].id;
+  const value = useChapterValues();
 
   return (
-    <nav aria-label="Chapters" data-build-line className="sticky top-0 z-30 h-[60px] border-b border-border bg-background">
+    <nav aria-label="Chapters" data-build-line data-sticky-header className="sticky top-14 z-30 h-[60px] border-b border-border bg-background sb:hidden">
       <div className="relative mx-auto h-full max-w-[1320px] px-2 lg:px-10">
         <ol className="relative grid h-full grid-cols-5">
           {chapters.map((c, i) => (
@@ -61,4 +51,14 @@ export function BuildLine() {
       </div>
     </nav>
   );
+}
+
+/** The same chapters, handed to the Chapters scrollbar on wide screens with a mouse. */
+export function ChapterMarkers() {
+  const at = useChapter();
+  const value = useChapterValues();
+  const { name, home, power, protection } = value;
+  const markers = useCallback(() => chapters.map((c) => ({ id: c.id, label: c.label, value: { name, home, power, protection, launch: "" }[c.id], y: () => regionStart(c.id), go: () => goToChapter(c.id) })), [name, home, power, protection]);
+  useScrollMarkers(markers, at);
+  return null;
 }

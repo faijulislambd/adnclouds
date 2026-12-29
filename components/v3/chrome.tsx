@@ -16,7 +16,7 @@ export function Header() {
   const { scrollY } = useScroll();
   const backdrop = useTransform(scrollY, [0, 80], [0, 1]);
   return (
-    <header className="dark fixed inset-x-0 top-0 z-40 scheme-dark">
+    <header data-sticky-header className="dark fixed inset-x-0 top-0 z-40 scheme-dark">
       <motion.div aria-hidden style={{ opacity: backdrop }} className="absolute inset-0 bg-background" />
       <div className="relative flex h-18 items-center justify-between gap-6 px-5 lg:px-10">
         <Link href={versionHref("v3")} className="flex min-h-11 items-center"><Lockup /><span className="sr-only"> home</span></Link>

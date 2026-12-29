@@ -12,7 +12,7 @@ import { versionHref } from "@/lib/version";
 export function Header() {
   const nav = useActiveNav("v6").slice(1);
   return (
-    <header className="fixed inset-x-0 top-0 z-40 bg-background/92 backdrop-blur-md">
+    <header data-sticky-header className="fixed inset-x-0 top-0 z-40 bg-background/92 backdrop-blur-md">
       <div className="mx-auto flex h-18 max-w-[1360px] items-center gap-6 px-5 md:px-8">
         <Link href={versionHref("v6")} className="mr-auto flex min-h-11 items-center"><Lockup /><span className="sr-only"> home</span></Link>
         <nav aria-label="Primary" className="hidden lg:block">

@@ -13,7 +13,7 @@ export function Header() {
   const nav = useActiveNav("v1").slice(1);
   const reduce = useReducedMotion();
   return (
-    <header className="fixed inset-x-0 top-3 z-40 px-3 lg:top-5">
+    <header data-sticky-header className="fixed inset-x-0 top-3 z-40 px-3 lg:top-5">
       <div className="mx-auto flex h-15 max-w-[1080px] items-center justify-between gap-3 rounded-full border border-border bg-background/95 pr-2 pl-5 shadow-raised">
         <Link href={versionHref("v1")} className="flex min-h-11 items-center rounded-lg"><Lockup /><span className="sr-only"> home</span></Link>
         <nav aria-label="Primary" className="hidden lg:block">

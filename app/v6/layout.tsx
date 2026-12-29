@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CustomScrollbar } from "@/components/shared/scroll/scrollbar";
 import { VersionSwitcher } from "@/components/shared/version-switcher";
 import { Footer, Header } from "@/components/v6/chrome";
 import { versionTitle } from "@/lib/data/nav";
@@ -17,6 +18,7 @@ export default function V6Layout({ children }: { children: React.ReactNode }) {
       <main id="main" className="flex-1">{children}</main>
       <Footer />
       <VersionSwitcher version="v6" />
+      <CustomScrollbar skin="glass" />
     </div>
     </CardVariantProvider>
   );
