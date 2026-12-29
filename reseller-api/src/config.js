@@ -38,6 +38,8 @@ export function readConfig(env = process.env) {
       markupPercent: number(env.PRICE_MARKUP_PERCENT, 30, "PRICE_MARKUP_PERCENT", errors),
       usdToBdt: number(env.USD_TO_BDT_RATE, 130, "USD_TO_BDT_RATE", errors),
     },
+    // Also accept ?key=… in the URL (handy for browser testing; the key then shows up in history and logs).
+    allowKeyInQuery: (env.ALLOW_KEY_IN_QUERY ?? "").trim().toLowerCase() === "true",
     corsOrigins: (env.CORS_ORIGINS ?? "")
       .split(",")
       .map((s) => s.trim())

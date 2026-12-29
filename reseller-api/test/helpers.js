@@ -19,7 +19,7 @@ export const json = (body, status = 200) =>
  * Starts the app on a free port with a fake reseller API.
  * `routes` maps a reseller path (e.g. "/domains/search.json") to (URL) => Response.
  */
-export async function startApp(routes, { logger = { error() {} } } = {}) {
+export async function startApp(routes, { logger = { error() {} }, configOverrides = {} } = {}) {
   const calls = [];
   const fetchImpl = async (url) => {
     const u = new URL(url);
@@ -29,7 +29,7 @@ export async function startApp(routes, { logger = { error() {} } } = {}) {
     return handler ? handler(u) : json({ status: "ERROR", message: `no fake for ${path}` }, 500);
   };
   const reseller = createResellerClient(config, { fetchImpl, attempts: 2, baseDelayMs: 0 });
-  const app = createApp({ config, reseller, logger });
+  const app = createApp({ config: { ...config, ...configOverrides }, reseller, logger });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });

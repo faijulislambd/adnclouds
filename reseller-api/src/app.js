@@ -78,10 +78,15 @@ export function createApp({ config, reseller, logger = console }) {
   const expected = digest(config.accessKey);
   const v1 = express.Router();
   v1.use((req, res, next) => {
-    const given = req.get("x-api-key") ?? "";
+    const fromQuery = config.allowKeyInQuery && typeof req.query.key === "string" ? req.query.key : "";
+    const given = req.get("x-api-key") || fromQuery;
     // Compare digests so the check takes the same time whatever the key's length.
     if (given && timingSafeEqual(digest(given), expected)) return next();
-    res.status(401).json({ error: "Missing or invalid X-API-Key header." });
+    res.status(401).json({
+      error: config.allowKeyInQuery
+        ? "Missing or invalid API key. Send the X-API-Key header or add ?key=… to the URL."
+        : "Missing or invalid X-API-Key header. (Browsers can't send headers: use Postman/curl, or set ALLOW_KEY_IN_QUERY=true for local testing.)",
+    });
   });
 
   const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);

@@ -63,6 +63,7 @@ never touches the real account.
 | `PORT` | no | `4000` | Port to listen on (cPanel sets this itself) |
 | `PRICE_MARKUP_PERCENT` | no | `30` | Added to the reseller cost price |
 | `USD_TO_BDT_RATE` | no | `130` | BDT per USD |
+| `ALLOW_KEY_IN_QUERY` | no | `false` | `true` also accepts the key as `?key=…` in the URL, so links open in a browser. Local testing only |
 | `CORS_ORIGINS` | no | empty | Comma-separated browser origins allowed to call the API |
 
 To generate an access key:
@@ -86,6 +87,15 @@ X-API-Key: <API_ACCESS_KEY>
 ```
 
 A missing or wrong key returns `401`. `GET /health` is open, for uptime checks.
+
+**Testing in a browser.** A browser address bar can't send headers, so opening a `/v1` URL in a tab returns
+`401`. For local testing, set `ALLOW_KEY_IN_QUERY=true` in `.env`, restart, and add the key to the URL:
+
+```
+http://localhost:4000/v1/domains/expiring?month=2026-12&key=<API_ACCESS_KEY>
+```
+
+Keep it `false` on a server: a key in the URL is saved in browser history and web server logs.
 
 Keep the key on servers. Don't put it in browser JavaScript: anyone could read it there. If a browser app
 must call the API directly, list its origin in `CORS_ORIGINS` and accept that the key is visible to that

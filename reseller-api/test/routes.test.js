@@ -151,3 +151,20 @@ describe("errors", () => {
     }
   });
 });
+
+describe("key in the URL", () => {
+  it("is refused unless ALLOW_KEY_IN_QUERY is on", async () => {
+    const res = await app.request(`/v1/balance?key=${encodeURIComponent("test-access-key-0123456789")}`, { key: null });
+    assert.equal(res.status, 401);
+    assert.match(res.body.error, /ALLOW_KEY_IN_QUERY/);
+  });
+  it("is accepted when ALLOW_KEY_IN_QUERY is on", async () => {
+    const open = await startApp(routes, { configOverrides: { allowKeyInQuery: true } });
+    try {
+      assert.equal((await open.request("/v1/balance?key=test-access-key-0123456789", { key: null })).status, 200);
+      assert.equal((await open.request("/v1/balance?key=wrong-key-wrong-key", { key: null })).status, 401);
+    } finally {
+      await open.close();
+    }
+  });
+});
