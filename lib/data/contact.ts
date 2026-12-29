@@ -1,5 +1,7 @@
+import { SUPPORT_PHONE, SUPPORT_PHONE_TEL } from "@/lib/site";
+
 export const contact = {
-  hotline: { label: "09610-770 555", href: "tel:09610770555" },
+  hotline: { label: SUPPORT_PHONE, href: SUPPORT_PHONE_TEL },
   mobile: { label: "+8801777 770 555", href: "tel:+8801777770555" },
   email: { label: "info@adndiginet.com", href: "mailto:info@adndiginet.com" },
 };

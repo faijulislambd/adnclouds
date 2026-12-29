@@ -1,10 +1,8 @@
 "use client";
 
-import { useCallback } from "react";
 import { Check } from "lucide-react";
-import { useScrollMarkers } from "@/components/shared/scroll/scrollbar";
 import { cn } from "@/lib/utils";
-import { chapters, goToChapter, regionStart, useChapter, type ChapterId } from "./scroll";
+import { chapters, goToChapter, useChapter, type ChapterId } from "./scroll";
 import { useBuild } from "./use-build";
 
 /** What the visitor chose in each chapter, shown beside its name. */
@@ -19,15 +17,15 @@ export function useChapterValues(): Record<ChapterId, string> {
   };
 }
 
-/** Chapter progress and the visitor's build in one sticky line, under the compact header. Each stop fills in as they
-    choose. On wide screens with a mouse the same chapters live in the scrollbar instead (see ChapterMarkers). */
+/** Chapter progress and the visitor's build in one sticky line, right under the sticky header. Each stop fills in as
+    they choose. */
 export function BuildLine() {
   const at = useChapter();
   const current = chapters[at].id;
   const value = useChapterValues();
 
   return (
-    <nav aria-label="Chapters" data-build-line data-sticky-header className="sticky top-14 z-30 h-[60px] border-b border-border bg-background sb:hidden">
+    <nav aria-label="Chapters" data-build-line data-sticky-header className="sticky top-14 z-30 h-[60px] border-b border-border bg-background sb:top-18">
       <div className="relative mx-auto h-full max-w-[1320px] px-2 lg:px-10">
         <ol className="relative grid h-full grid-cols-5">
           {chapters.map((c, i) => (
@@ -53,12 +51,3 @@ export function BuildLine() {
   );
 }
 
-/** The same chapters, handed to the Chapters scrollbar on wide screens with a mouse. */
-export function ChapterMarkers() {
-  const at = useChapter();
-  const value = useChapterValues();
-  const { name, home, power, protection } = value;
-  const markers = useCallback(() => chapters.map((c) => ({ id: c.id, label: c.label, value: { name, home, power, protection, launch: "" }[c.id], y: () => regionStart(c.id), go: () => goToChapter(c.id) })), [name, home, power, protection]);
-  useScrollMarkers(markers, at);
-  return null;
-}

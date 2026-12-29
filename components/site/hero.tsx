@@ -1,6 +1,6 @@
 import { ArrowRight, Check } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { DomainChecker } from "@/components/site/domain-checker";
+import { DomainSearch } from "@/components/shared/domain-search";
 import { HeroVisual } from "@/components/site/hero-visual";
 import { NodeGrid } from "@/components/site/primitives";
 import { cn } from "@/lib/utils";
@@ -49,7 +49,7 @@ export function Hero() {
       {/* Domain checker panel overlaps the next section */}
       <div className="container-site relative z-10 -mt-28 lg:-mt-32">
         <div className="rounded-[20px] border border-border bg-white p-5 shadow-raised sm:p-8 lg:rounded-3xl">
-          <DomainChecker id="domain-search" />
+          <div id="domain-search"><DomainSearch version="v1" /></div>
         </div>
       </div>
     </section>

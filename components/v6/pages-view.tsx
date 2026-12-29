@@ -15,7 +15,6 @@ import { usePlanState } from "@/lib/plan-store";
 import { useDomainQuery } from "@/lib/typed-name";
 import { cn } from "@/lib/utils";
 import { copy, display, IntroText, LaunchActions, lead, type CopyId } from "./copy";
-import { chapters as storyChapters } from "./poses";
 import { EXAMPLE_DOMAIN, HostingScreen, LaunchScreen, SecurityScreen, VpsScreen } from "./screens";
 import { StillWithScreen, type ScreenStill } from "./still-screen";
 import { Wash } from "./wash";
@@ -95,7 +94,7 @@ function useTilt() {
 function Hero({ start }: { start?: () => void }) {
   const tilt = useTilt();
   return (
-    <section aria-label="Your business, in the cloud" data-scroll-section="Intro" {...tilt.track} className="relative overflow-clip bg-background pb-8 sm:pb-12">
+    <section aria-label="Your business, in the cloud" {...tilt.track} className="relative overflow-clip bg-background pb-8 sm:pb-12">
       <Wash />
       <Image aria-hidden src={images["floor-reflection-light"].src} alt="" fill sizes="100vw" className="pointer-events-none top-auto! h-[34%]! mask-t-from-20% object-cover opacity-70" />
       <IntroText hint={false} className="relative pt-[96px]! [&_h1]:text-[clamp(40px,min(8.4vw,12.5svh),132px)]! max-sm:[&_h1]:text-[13.5vw]!" />
@@ -205,7 +204,7 @@ function Chapter({ index }: { index: number }) {
   const c = chapters[index];
   const h = copy.find((x) => x.id === c.id)!;
   return (
-    <section id={`${c.id}-chapter`} aria-labelledby={`${c.id}-title`} data-scroll-section={storyChapters.find((s) => s.id === c.id)?.label} className={cn("relative overflow-clip py-16 lg:py-24", c.muted ? "bg-muted" : "bg-background")}>
+    <section aria-labelledby={`${c.id}-title`} className={cn("relative overflow-clip py-16 lg:py-24", c.muted ? "bg-muted" : "bg-background")}>
       {c.muted && <Wash name="light-wash-alt" />}
       <div className="relative mx-auto max-w-[1240px] px-5 md:px-8">
         <div className={cn("grid items-center gap-x-12 gap-y-6", index % 2 ? "lg:grid-cols-[1.25fr_1fr] lg:[&>:first-child]:order-last" : "lg:grid-cols-[1fr_1.25fr]")}>

@@ -33,6 +33,7 @@ yarn-error.log*
 <<<<<<< HEAD
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 =======
 # local env files
 .env*.local

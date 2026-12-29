@@ -16,7 +16,7 @@ export default function V3Layout({ children }: { children: React.ReactNode }) {
       <main id="main" className="flex-1">{children}</main>
       <Footer />
       <VersionSwitcher version="v3" />
-      <CustomScrollbar skin="packet" />
+      <CustomScrollbar skin="pill" />
     </div>
   );
 }

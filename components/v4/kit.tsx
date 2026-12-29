@@ -4,10 +4,9 @@ import { cn } from "@/lib/utils";
 
 export const wrap = "mx-auto w-full max-w-[1240px] px-5 md:px-8";
 
-/** A page section. `marker` is its short name on the scrollbar (the title when not given). */
-export function Section({ id, title, lead, children, className, marker }: { id: string; title: string; lead?: React.ReactNode; children: React.ReactNode; className?: string; marker?: string }) {
+export function Section({ id, title, lead, children, className }: { id: string; title: string; lead?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section aria-labelledby={id} data-scroll-section={marker ?? title.replace(/[.?]$/, "")} className={cn("scroll-mt-16 py-12 lg:py-16", className)}>
+    <section aria-labelledby={id} className={cn("scroll-mt-16 py-12 lg:py-16", className)}>
       <div className={wrap}>
         <h2 id={id} className="text-h2 text-balance">{title}</h2>
         {lead && <p className="mt-2 max-w-2xl text-lg text-ink-body">{lead}</p>}

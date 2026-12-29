@@ -13,7 +13,7 @@ const actions = { register: ["Register a domain", links.domainRegister], transfe
 export default function Domains() {
   return (
     <>
-      <Band accent="tlds" title="Own your name online." lead="Search for a domain and register it with local support in Bangladesh."><DomainSearch version="v3" dark /></Band>
+      <Band accent="tlds" title="Own your name online." lead="Search for a domain and register it with local support in Bangladesh."><DomainSearch version="v3" /></Band>
       <Section id="services" title="For as long as you own it." lead="Prices vary by domain extension and are shown on the portal.">
         <ul className="grid gap-10 md:grid-cols-3">
           {domainServices.map((s) => <li key={s.id} className="flex flex-col border-t-2 border-foreground pt-6"><h3 className="font-heading text-3xl font-semibold">{s.title}</h3><p className="mt-3 mb-6 text-ink-body">{s.body}</p><a href={actions[s.id][1]} className={cta("outline", "mt-auto rounded-none")}>{actions[s.id][0]}</a></li>)}

@@ -11,13 +11,12 @@ export const chapters = [
 ] as const;
 export type ChapterId = (typeof chapters)[number]["id"];
 
-/** Wide screens with a mouse, where the chapters live in the scrollbar. The same query is the `sb` variant in globals.css. */
+/** Wide screens with a mouse, where the header is full height. The same query is the `sb` variant in globals.css. */
 const WIDE = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 
-/** How much sticky bar sits above the chapters. With a mouse on a wide screen it is the 72px header alone, because
-    the chapters live in the scrollbar. Elsewhere it is the 56px compact header plus the 60px chapter line.
-    The same values are `--v5-bar` in app/v5/layout.tsx. */
-export const bar = () => (window.matchMedia(WIDE).matches ? 72 : 116);
+/** How much sticky bar sits above the chapters: the header (72px with a mouse on a wide screen, 56px compact elsewhere)
+    plus the 60px chapter line. The same values are `--v5-bar` in app/v5/layout.tsx. */
+export const bar = () => (window.matchMedia(WIDE).matches ? 132 : 116);
 
 /** Pinned scenes only run where they are comfortable. Everyone else gets the same chapters as a normal page.
     The same query is the `story` variant in globals.css. */

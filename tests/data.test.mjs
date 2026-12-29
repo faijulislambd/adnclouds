@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { hostingPlans, sharedPlans, dedicatedPlans, products, popularIndex, planSize } from "../lib/data/plans.ts";
 import { addOns, storageSteps } from "../lib/data/addons.ts";
-import { parseDomain } from "../lib/domain.ts";
+import { firstView, parseSearch, TOP_TLDS } from "../lib/domain.ts";
 
 // Typed out separately from lib/data, straight from the approved brief.
 const HOSTING = `Hosting Basic|2GB SSD Storage|৳2,300|512 MB|
@@ -49,17 +49,29 @@ test("add-ons match the brief", () => {
   assert.deepEqual(addOns.map((a) => a.dedicated), ["৳156", "৳310", "৳774", "৳1,547", "৳2,320", "৳3,401", "৳4,640"]);
 });
 
-test("domain parsing", () => {
-  const ok = (raw, want) => assert.equal(parseDomain(raw, ".com").domain, want, raw);
-  ok("mybrand", "mybrand.com");
-  ok(" HTTPS://www.MyBrand.com.bd/shop?x=1 ", "mybrand.com.bd");
-  ok("my-brand.net", "my-brand.net");
-  ok("a", "a.com");
-  ok("x".repeat(63), `${"x".repeat(63)}.com`);
-  for (const bad of ["", "   ", "my brand", "-brand", "brand-", "my_brand", "brand.", "x".repeat(64), "brand.c", "a.b.c.d", "<script>"]) {
-    if (bad === "brand.") ok(bad, "brand.com");
-    else assert.ok("error" in parseDomain(bad, ".com"), bad);
-  }
+test("domain search parsing", () => {
+  const known = new Set(["com", "net", "org", "bd", "com.bd", "co.uk", "uk"]);
+  const ok = (raw, sld, tld) => assert.deepEqual((({ sld, typedTld }) => [sld, typedTld])(parseSearch(raw, known)), [sld, tld], raw);
+  ok("mybrand", "mybrand", null);
+  ok("adndiginet.net", "adndiginet", "net");
+  // The longest extension wins: com.bd, not bd.
+  ok("shop.com.bd", "shop", "com.bd");
+  ok("shop.bd", "shop", "bd");
+  ok("site.co.uk", "site", "co.uk");
+  ok(" HTTPS://www.MyBrand.com.bd/shop?x=1 ", "mybrand", "com.bd");
+  ok("my brand.com", "mybrand", "com");
+  ok("brand.", "brand", null);
+  ok("x".repeat(63), "x".repeat(63), null);
+  for (const bad of ["", "   ", "-brand", "brand-", "my_brand", "x".repeat(64), "brand.zzzz", "a.b.com", "<script>"]) assert.ok("error" in parseSearch(bad, known), bad);
+});
+
+test("first view order", () => {
+  const sellable = new Set([...TOP_TLDS, "bd", "com.bd", "in"]);
+  // The typed extension first, then the top list in order, never the pinned ones.
+  assert.deepEqual(firstView("in", sellable).slice(0, 3), ["in", "com", "net"]);
+  assert.deepEqual(firstView("org", sellable).slice(0, 4), ["org", "com", "net", "xyz"]);
+  assert.deepEqual(firstView("com.bd", sellable), TOP_TLDS);
+  assert.deepEqual(firstView(null, sellable), TOP_TLDS);
 });
 
 test("slider steps are the real plan sizes and start on a Popular plan", () => {

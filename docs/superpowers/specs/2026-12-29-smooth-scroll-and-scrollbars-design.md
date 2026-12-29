@@ -29,3 +29,8 @@ matches its look. Both are enhancements: native scrolling (keyboard, screen read
 1. Root Lenis with GSAP handing (chosen): one instance, no GSAP cost on pages without scenes.
 2. Root Lenis always on `gsap.ticker`: simplest sync, but loads GSAP into every version.
 3. Keep per-version instances: no shared rules, risk of two instances at once.
+
+## Update (domain search brief)
+Only two skins remain: **Pill** (Versions 1 and 3) and **Rail** (Versions 2, 4, 5, 6: the Ruler without its ticks and
+readout). Section markers are gone, so Version 5's chapter line sits under the sticky header on every screen
+(`--v5-bar` 116px, 132px on wide screens with a mouse) and Version 6 keeps its own chapter rail.

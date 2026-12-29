@@ -12,7 +12,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 /** Pins and scrubs the story. Loads only on wide screens with a mouse and motion allowed, and renders nothing. */
 export default function Director() {
   useGSAP(() => {
-    // The story only runs on wide screens with a mouse, where the bar above the chapters is the header alone.
+    // The story only runs on wide screens with a mouse: the full header and the chapter line sit above it.
     const BAR = bar();
     const TOP = `top ${BAR}px`;
     // The site's one Lenis instance steps inside GSAP's ticker while the story is on the page.

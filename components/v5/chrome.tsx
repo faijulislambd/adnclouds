@@ -8,7 +8,7 @@ import { useActiveNav } from "@/components/shared/use-active-nav";
 import { contact, links, offices } from "@/lib/data/contact";
 import { versionHref } from "@/lib/version";
 
-/** Always sticky. Compact where the chapter line sits under it on the story (touch screens and small windows). */
+/** Always sticky, with the story's chapter line right under it. Compact on touch screens and small windows. */
 export function Header() {
   const nav = useActiveNav("v5").slice(1);
   return (

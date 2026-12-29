@@ -24,7 +24,7 @@ export default function V4Layout({ children }: { children: React.ReactNode }) {
         <Footer />
         <PlanDock />
         <VersionSwitcher version="v4" />
-        <CustomScrollbar skin="rack" />
+        <CustomScrollbar skin="rail" />
       </div>
     </CardVariantProvider>
     </V4Theme>

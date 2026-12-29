@@ -20,7 +20,7 @@ import { updatePlans } from "@/lib/plan-store";
 import { cn } from "@/lib/utils";
 import { versionHref } from "@/lib/version";
 import { BrowserMock } from "./browser-mock";
-import { BuildLine, ChapterMarkers } from "./build-line";
+import { BuildLine } from "./build-line";
 import { LaunchBoard } from "./launch-board";
 import { assembled, STORY } from "./scroll";
 import { useBuild } from "./use-build";
@@ -163,7 +163,6 @@ export function Story() {
     <>
       {pinned && <Director />}
       <BuildLine />
-      <ChapterMarkers />
       <div data-pin><NameChapter /></div>
       <div data-pin><ProductsRow /></div>
       <div data-pin>

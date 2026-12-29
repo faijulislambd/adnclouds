@@ -21,7 +21,7 @@ export default function V2Layout({ children }: { children: React.ReactNode }) {
       <main id="main" className="flex-1">{children}</main>
       <Footer />
       <VersionSwitcher version="v2" />
-      <CustomScrollbar skin="ruler" />
+      <CustomScrollbar skin="rail" />
     </div>
     </CardVariantProvider>
     </VersionTheme>

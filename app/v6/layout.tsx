@@ -18,7 +18,7 @@ export default function V6Layout({ children }: { children: React.ReactNode }) {
       <main id="main" className="flex-1">{children}</main>
       <Footer />
       <VersionSwitcher version="v6" />
-      <CustomScrollbar skin="glass" />
+      <CustomScrollbar skin="rail" />
     </div>
     </CardVariantProvider>
   );

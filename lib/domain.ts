@@ -1,48 +1,73 @@
-/** Domain-name parsing shared by the search form and the API route. */
-const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
-const TLD = /^(\.[a-z]{2,63}){1,2}$/;
+/* Domain search, shared by the search bar, the results modal and the /api/domains routes.
+   Availability and prices come only from our Reseller API, through /api/domains/search. Nothing here invents one. */
 
-export type ParsedDomain = { sld: string; tld: string; domain: string } | { error: string };
+/** Answers from the Reseller API, as they come. */
+export type DomainStatus = "available" | "regthroughus" | "regthroughothers" | "unknown";
 
-/** Accepts "name", "name.com" or a pasted URL. A pasted extension wins over `defaultTld`. */
-export function parseDomain(raw: string, defaultTld: string): ParsedDomain {
-  const host = raw
+/** One row the browser receives. Prices only where the API gives one. */
+export type DomainRow = { domain: string; tld: string; status: DomainStatus; priceBdt: number | null; priceUsd: number | null; action: string | null };
+
+/** GET /api/domains/search: exactly this, nothing more from the upstream API. */
+export type SearchResponse = { query: string; sld: string; typedTld: string | null; results: DomainRow[] };
+export type SearchError = { error: string };
+
+/** Always first, with no price or status: these are sold by phone. */
+export const PINNED_TLDS = ["bd", "com.bd"] as const;
+/** After the pinned rows and the visitor's own extension, in this order. */
+export const TOP_TLDS = ["com", "net", "org", "xyz", "info", "co", "io", "ai", "app", "online", "shop", "store", "site", "top", "tech", "dev", "me", "biz"];
+/** At most this many extensions per request, for the API and for each "Show more" batch. */
+export const BATCH = 20;
+
+export const isPinned = (tld: string | null): tld is (typeof PINNED_TLDS)[number] => !!tld && (PINNED_TLDS as readonly string[]).includes(tld);
+
+/** Trims, lowercases and strips a scheme, "www.", paths, ports and spaces: "https://www.Shop.com.bd/about" → "shop.com.bd". */
+export function normalise(raw: string) {
+  return raw
     .trim()
     .toLowerCase()
-    .replace(/^https?:\/\//, "")
+    .replace(/^[a-z]+:\/\//, "")
     .replace(/^www\./, "")
     .replace(/[/?#:].*$/, "")
-    .replace(/\.$/, "");
-  if (!host) return { error: "Enter a domain name to search." };
-  if (/\s/.test(host)) return { error: "Domain names can't contain spaces. Try a hyphen instead." };
-  const dot = host.indexOf(".");
-  const sld = dot === -1 ? host : host.slice(0, dot);
-  const tld = dot === -1 ? defaultTld : host.slice(dot);
+    .replace(/\s+/g, "")
+    .replace(/\.+$/, "");
+}
+
+const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+export type Parsed = { sld: string; typedTld: string | null; domain: string | null } | { error: string };
+
+/**
+ * Splits a search into the name and the extension, matching the LONGEST extension we sell, so "shop.com.bd" is
+ * "shop" + "com.bd" (not "bd") and "adndiginet.net" is "adndiginet" + "net". Without a known extension the whole
+ * text is the name ("mybrand").
+ */
+export function parseSearch(raw: string, known: ReadonlySet<string>): Parsed {
+  const host = normalise(raw);
+  if (!host) return { error: "Enter a name to search, for example mybrand." };
+  const labels = host.split(".");
+  let sld = host;
+  let typedTld: string | null = null;
+  for (let i = 1; i < labels.length; i++) {
+    const suffix = labels.slice(i).join(".");
+    if (known.has(suffix)) {
+      sld = labels.slice(0, i).join(".");
+      typedTld = suffix;
+      break;
+    }
+  }
+  if (!typedTld && labels.length > 1) return { error: `We can't register .${labels.slice(1).join(".")} names. Try .com or .com.bd.` };
+  if (sld.includes(".")) return { error: "Enter one name, without dots. For example mybrand or mybrand.com." };
   if (sld.length > 63) return { error: "That name is too long. Use 63 characters or fewer." };
   if (sld.startsWith("-") || sld.endsWith("-")) return { error: "Names can't start or end with a hyphen." };
   if (!LABEL.test(sld)) return { error: "Use only letters, numbers and hyphens." };
-  if (!TLD.test(tld)) return { error: "That extension doesn't look right. Try .com or .com.bd." };
-  return { sld, tld, domain: sld + tld };
+  return { sld, typedTld, domain: typedTld ? `${sld}.${typedTld}` : null };
 }
 
-/**
- * One name's answer, never invented:
- * - available / unavailable: a real answer (WHMCS, or a registry saying the name is registered)
- * - likely: the registry has no record of it. It looks free, but only the cart can confirm it.
- * - unknown: no way to check here (for example .com.bd without WHMCS). Check in the portal.
- */
-export type DomainStatus = "available" | "unavailable" | "likely" | "unknown";
-export type DomainResult = { domain: string; status: DomainStatus; source: "whmcs" | "rdap" | "none" };
+/** The first view after the pinned rows: the visitor's own extension, then the top list, without repeats. */
+export function firstView(typedTld: string | null, sellable: ReadonlySet<string>) {
+  const list = typedTld && !isPinned(typedTld) ? [typedTld, ...TOP_TLDS] : TOP_TLDS;
+  return [...new Set(list)].filter((t) => sellable.has(t) && !isPinned(t));
+}
 
-export type DomainCheckResponse =
-  | { status: DomainStatus; domain: string; source?: DomainResult["source"] }
-  | { status: "invalid" | "error"; message: string };
-
-/** Several names at once: { domains: [...] } → { results: [...] }. */
-export type DomainBatchResponse = { results: DomainResult[] } | { status: "invalid"; message: string };
-
-/** Registration prices from WHMCS GetTLDPricing, keyed by extension (".com"). Empty without WHMCS. */
-export type TldPricing = { status: "ok"; prices: Record<string, string> } | { status: "unconfigured" | "error"; prices: Record<string, never> };
-
-/** Extensions checked together in the hero search. */
-export const heroTlds = [".com", ".net", ".org", ".com.bd"];
+/** "৳1,987" */
+export const formatBdt = (n: number) => `৳${Math.round(n).toLocaleString("en-US")}`;

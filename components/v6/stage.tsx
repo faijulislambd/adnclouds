@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { driveWithGsap, scrollToY } from "@/components/shared/scroll/lenis-driver";
-import { remeasureScrollbar, useScrollMarkers } from "@/components/shared/scroll/scrollbar";
+import { remeasureScrollbar } from "@/components/shared/scroll/scrollbar";
 import { useInView } from "motion/react";
 import { SceneBoundary, useTabVisible } from "@/components/shared/three/gate";
 import { cn } from "@/lib/utils";
@@ -37,19 +37,6 @@ export default function Stage() {
   const inView = useInView(stage);
   const visible = useTabVisible();
 
-  /* The chapters are the Glass scrollbar's markers, at the exact scroll positions the story reaches each one, and the
-     active one is the story's own chapter. Its frames come from the same scroll, so the two never disagree. */
-  const markers = useCallback(() => chapters.map((c, i) => ({
-    id: c.id,
-    label: c.label,
-    y: () => {
-      const el = track.current;
-      return el ? el.getBoundingClientRect().top + window.scrollY + ((el.offsetHeight - window.innerHeight) * i) / LAST : 0;
-    },
-    go: () => go.current(i),
-  })), []);
-  const simple = useMemo(() => ({ label: "Simple view", onClick: () => { scrollToY(0, { immediate: true }); setSimpleView(true); } }), []);
-  useScrollMarkers(markers, chapter, simple);
 
   useGSAP(() => {
     // The site's one Lenis instance steps inside GSAP's ticker while the story is on the page.
@@ -106,12 +93,11 @@ export default function Stage() {
         <div className={cn("pointer-events-none absolute inset-0 transition-opacity duration-400", !ready && "opacity-0")}>
           <SceneBoundary><Device kind="laptop" pose={(size, time) => storyPose(story.current.c, size, time)} layer={layer} events={stage} active={inView && visible} onReady={() => setReady(true)} story={() => story.current.c} /></SceneBoundary>
         </div>
-        {/* Before the screen, so Tab goes from a chapter straight into its controls. With a mouse on a wide screen the
-            same list is the scrollbar's set of markers, so it shows only one place. */}
-        <nav aria-label="Chapters" className="absolute top-1/2 right-3 z-20 -translate-y-1/2 sb:hidden">
+        {/* Before the screen, so Tab goes from a chapter straight into its controls. Clear of the scrollbar on the right. */}
+        <nav aria-label="Chapters" className="absolute top-1/2 right-3 z-20 -translate-y-1/2 sb:right-8">
           <ol className="flex w-[92px] flex-col">
             {chapters.map((c, i) => <li key={c.id}><button type="button" aria-current={i === chapter ? "step" : undefined} onClick={() => go.current(i)} className={railButton}>{c.label}</button></li>)}
-            <li className="mt-2 border-t border-border pt-2"><button type="button" onClick={simple.onClick} className={railButton}>Simple view</button></li>
+            <li className="mt-2 border-t border-border pt-2"><button type="button" onClick={() => { scrollToY(0, { immediate: true }); setSimpleView(true); }} className={railButton}>Simple view</button></li>
           </ol>
         </nav>
         <ScreenLayer ref={layer} ready={ready}>
