@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import { usePalette } from "@/components/shared/three/palette";
 import { damp } from "@/components/shared/three/parts";
-import { INSET, PX, SCREEN, W } from "./device-size";
+import { INSET, PX, SCREEN, VIEW, W } from "./device-size";
 import { Laptop, Monitor } from "./models";
+
+/** Only the scroll story shows the plan chassis, so only it loads that code. */
+const StoryChassis = lazy(() => import("./story-chassis"));
 
 
 /** Where the device is, in pixels from the centre of the stage, and how it is turned. */
@@ -26,7 +29,6 @@ export type Pose = {
 export type Kind = "laptop" | "monitor";
 
 const DISTANCE = 24;
-const VIEW = 4; // world height seen at the device's distance
 const FOV = THREE.MathUtils.radToDeg(2 * Math.atan(VIEW / 2 / DISTANCE));
 
 function Lights() {
@@ -118,7 +120,7 @@ function PlaceScreen({ anchor, layerRef }: { anchor: React.RefObject<THREE.Group
     tmp.normal.setFromMatrixColumn(a.matrixWorld, 2).normalize();
     tmp.at.setFromMatrixPosition(a.matrixWorld).sub(camera.position).normalize();
     const facing = -tmp.normal.dot(tmp.at);
-    const shown = THREE.MathUtils.smoothstep(facing, 0.3, 0.55);
+    const shown = THREE.MathUtils.smoothstep(facing, 0.12, 0.32);
     outer.style.visibility = shown > 0 ? "visible" : "hidden";
     outer.style.opacity = `${shown}`;
     const { width: w, height: h } = size;
@@ -224,15 +226,18 @@ export type DeviceProps = {
   events: React.RefObject<HTMLElement | null>;
   active: boolean;
   onReady: () => void;
+  /** Story position, when the scroll story shows the plan chassis beside the laptop. */
+  story?: () => number;
 };
 
-export default function Device({ kind, pose, layer, events, active, onReady }: DeviceProps) {
+export default function Device({ kind, pose, layer, events, active, onReady, story }: DeviceProps) {
   const lower = useRef<(dpr: number) => void>(() => {});
   return (
     <Canvas flat dpr={[1, 1.5]} frameloop={active ? "always" : "never"} eventSource={events as React.RefObject<HTMLElement>} eventPrefix="client" camera={{ fov: FOV, position: [0, 0, DISTANCE], near: 1, far: 60 }} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }} onCreated={(s) => { lower.current = s.setDpr; }}>
       <PerformanceMonitor onDecline={() => lower.current(1)} />
       <Lights />
       <Rig kind={kind} pose={pose} layer={layer} onReady={onReady} />
+      {story && <Suspense fallback={null}><StoryChassis story={story} /></Suspense>}
     </Canvas>
   );
 }

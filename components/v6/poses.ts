@@ -41,7 +41,8 @@ function keys(s: Size): { at: number; until?: number; pose: Pose }[] {
     { at: 0.72, until: 1.28, pose: { ...base, ...small } },
     { at: 1.58, pose: { ...base, x: right * 0.7, yaw: rad(-35), width: big.width * 0.92 } },
     { at: 1.76, until: 2.24, pose: { ...base, x: right, yaw: rad(-9) } },
-    { at: 2.5, until: 2.58, pose: { ...base, x: left - s.width * 0.05, yaw: rad(88), width: big.width * 0.9 } },
+    // A three-quarter view, not edge-on, so the screen keeps showing its interface while the laptop turns.
+    { at: 2.5, until: 2.58, pose: { ...base, x: left - s.width * 0.02, yaw: rad(58), width: big.width * 0.9 } },
     { at: 2.8, until: 3.24, pose: { ...base, x: left, yaw: rad(5) } },
     { at: 3.74, until: 4.26, pose: { ...base, ...small, x: -s.width * 0.035, shields: 1 } },
     { at: 4.74, until: 5, pose: { ...base, ...small, x: -s.width * 0.05 } },

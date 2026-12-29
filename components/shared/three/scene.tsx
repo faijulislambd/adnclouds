@@ -8,9 +8,10 @@ import { FloatingImage } from "@/components/shared/floating-image";
 import { defaultTlds } from "@/lib/data/features";
 import type { ImageName } from "@/lib/data/images";
 import { products, type Product } from "@/lib/data/plans";
-import { updatePlans, usePlan, usePlanState } from "@/lib/plan-store";
+import { updatePlans, usePlanState } from "@/lib/plan-store";
 import { useTypedName } from "@/lib/typed-name";
 import { cn } from "@/lib/utils";
+import { ChassisDrawing, chassisLabel, useChassisData, type ChassisTheme } from "../plan-chassis";
 import { SceneBoundary, useSceneGate, useTabVisible } from "./gate";
 import type { SceneProps } from "./world";
 
@@ -29,7 +30,7 @@ export const trackTip = (e: React.PointerEvent<HTMLElement>) => {
 };
 
 /** Fixed-size box: the picture shows first and stays wherever 3D is off (phones, reduced motion, slow hardware). */
-function Frame({ scene, poster, hero, label, className, imageClassName, clickable }: { scene: SceneProps; poster: ImageName; hero?: boolean; label: string; className?: string; imageClassName?: string; clickable?: boolean }) {
+function Frame({ scene, poster, fallback, hero, label, className, imageClassName, clickable }: { scene: SceneProps; poster: ImageName; fallback?: React.ReactNode; hero?: boolean; label: string; className?: string; imageClassName?: string; clickable?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const near = useInView(box, { margin: "300px", once: true });
   const inView = useInView(box);
@@ -39,7 +40,7 @@ function Frame({ scene, poster, hero, label, className, imageClassName, clickabl
   const [tip, setTip] = useState<string | null>(null);
   return (
     <div ref={box} role="img" aria-label={label} data-scene={scene.kind} data-ready={ready || undefined} onPointerMove={trackTip} className={cn("relative", className)}>
-      <div className={cn("absolute inset-0 flex items-center justify-center", fade, ready && "invisible opacity-0")}><FloatingImage name={poster} hero={hero} parallax={0} sizes="(min-width: 1024px) 440px, 280px" className={cn("w-[280px] max-w-full lg:w-[400px]", imageClassName)} /></div>
+      <div className={cn("absolute inset-0 flex items-center justify-center", fade, ready && "invisible opacity-0")}>{fallback ?? <FloatingImage name={poster} hero={hero} parallax={0} sizes="(min-width: 1024px) 440px, 280px" className={cn("w-[280px] max-w-full lg:w-[400px]", imageClassName)} />}</div>
       {allowed && near && (
         <div className={cn("absolute inset-0", fade, !ready && "opacity-0", clickable && tip ? "cursor-pointer" : "cursor-grab active:cursor-grabbing")}>
           <SceneBoundary><World scene={scene} active={inView && visible} onHover={setTip} onReady={() => setReady(true)} /></SceneBoundary>
@@ -52,13 +53,22 @@ function Frame({ scene, poster, hero, label, className, imageClassName, clickabl
 
 type Box = { className?: string; imageClassName?: string; hero?: boolean };
 
-/** Follows the plan slider for `product`, or for whichever product is open when it is left out. */
-export function LiveServerScene({ product, label, poster = "hero-rack", ...box }: Box & { product?: Product | "vps"; label?: string; poster?: ImageName }) {
-  const { product: open, vps } = usePlanState();
-  const key = product === "vps" ? vps : (product ?? open);
-  const { plan, plans, index } = usePlan(key);
-  const cpu = key === "hosting" ? undefined : key;
-  return <Frame scene={{ kind: "server", level: (index + 1) / plans.length, cpu, label }} poster={poster} label={`Illustration of a server sized for ${plan.label}${cpu ? `, ${cpu} CPU cores` : ""}`} {...box} />;
+/**
+ * The plan chassis, following the plan slider for `product` (or whichever product is open when it is left out).
+ * 3D on capable computers; the same chassis drawn flat everywhere else.
+ */
+export function LiveServerScene({ product, label, poster = "hero-rack", theme = "dark", ...box }: Box & { product?: Product | "vps"; label?: string; poster?: ImageName; theme?: ChassisTheme }) {
+  const data = useChassisData(product);
+  const cpu = data.product === "hosting" ? undefined : data.product;
+  return (
+    <Frame
+      scene={{ kind: "server", level: (data.index + 1) / data.total, cpu, label, theme }}
+      poster={poster}
+      fallback={<ChassisDrawing data={data} theme={theme} className="max-h-full w-[min(100%,520px)]" />}
+      label={`${chassisLabel(data)}${cpu ? `, ${cpu} CPU cores` : ""}`}
+      {...box}
+    />
+  );
 }
 
 const pill = "min-h-11 rounded-full px-5 font-heading text-[15px] font-semibold transition-colors duration-200";

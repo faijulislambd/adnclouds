@@ -11,3 +11,5 @@ export const CHIN = 0.13;
 export const RIM = 0.022;
 /** How far the screen sits behind the glass: about 1 mm on a 30 cm laptop. */
 export const INSET = 0.01;
+/** World height the camera sees at the device's distance. */
+export const VIEW = 4;

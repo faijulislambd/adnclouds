@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Billboard, RoundedBox, Text } from "@react-three/drei";
 import type { MotionValue } from "motion/react";
@@ -60,15 +60,26 @@ export function ProductRack({ units, active, onHover, onOpen, enabled }: { units
 /* ── Live server, driven by the plan slider ── */
 
 const BLADES = 10;
+export type ChassisTheme = "dark" | "light";
 
-function Blade({ x, on, delay }: { x: number; on: boolean; delay: number }) {
+/** Version 6 is silver and mint; everywhere else the chassis uses the theme's teal. */
+function useChassisPalette(theme: ChassisTheme = "dark") {
   const c = usePalette();
+  return useMemo(() => (theme === "light" ? { ...c, mid: c.silver, deep: c.silverDeep, rail: c.white } : c), [c, theme]);
+}
+
+function Blade({ x, on, delay, theme }: { x: number; on: boolean; delay: number; theme?: ChassisTheme }) {
+  const c = useChassisPalette(theme);
   const light = useRef<THREE.MeshBasicMaterial>(null);
   const face = useRef<THREE.MeshStandardMaterial>(null);
   const level = useRef(0);
   const colors = useMemo(() => ({ on: new THREE.Color(c.glow), off: new THREE.Color(c.mid).lerp(new THREE.Color(c.deep), 0.4), body: new THREE.Color(c.rail), dim: new THREE.Color(c.mid) }), [c]);
+  // Blades switch one after another, 60ms apart, counted from when this one was asked to change.
+  const since = useRef({ on, at: -1 });
   useFrame(({ clock }, delta) => {
-    level.current = damp(level.current, on ? 1 : 0, 9 - delay * 0.4, delta);
+    if (since.current.on !== on) since.current = { on, at: clock.elapsedTime };
+    const waiting = since.current.at >= 0 && clock.elapsedTime - since.current.at < delay * 0.06;
+    level.current = waiting ? level.current : damp(level.current, on ? 1 : 0, 12, delta);
     const breathe = 0.86 + 0.14 * Math.sin(clock.elapsedTime * 1.8 + delay);
     light.current?.color.copy(colors.off).lerp(colors.on, level.current * breathe);
     face.current?.color.copy(colors.dim).lerp(colors.body, level.current * 0.55);
@@ -82,8 +93,8 @@ function Blade({ x, on, delay }: { x: number; on: boolean; delay: number }) {
   );
 }
 
-function CoreCell({ x, share, onHover }: { x: number; share: number; onHover?: { mine: string; others: string; set: Hover } }) {
-  const c = usePalette();
+function CoreCell({ x, share, onHover, theme }: { x: number; share: number; onHover?: { mine: string; others: string; set: Hover }; theme?: ChassisTheme }) {
+  const c = useChassisPalette(theme);
   const mine = useRef<THREE.Mesh>(null);
   const level = useRef(share);
   useFrame((_, delta) => {
@@ -103,20 +114,25 @@ function CoreCell({ x, share, onHover }: { x: number; share: number; onHover?: {
 export const coreShare = (cpu: Cpu, i: number) => (cpu === "shared" ? 0.3 : i < 4 ? 1 : 0);
 
 /** More memory or storage lights more blades. On a VPS the front strip shows which CPU cores are yours. */
-export function LiveServer({ level, cpu, label, onHover }: { /** 0 to 1 */ level: number; cpu?: Cpu; label?: string; onHover: Hover }) {
-  const c = usePalette();
+export function LiveServer({ level, cpu, label, onHover, theme, turntable = true, shadow = true }: { /** 0 to 1 */ level: number; cpu?: Cpu; label?: string; onHover: Hover; theme?: ChassisTheme; turntable?: boolean; shadow?: boolean }) {
+  const c = useChassisPalette(theme);
   const lit = Math.max(1, Math.round(level * BLADES));
+  // Delays count from the blade nearest the old edge, so the change runs along the row.
+  const [edge, setEdge] = useState({ lit, from: lit });
+  if (edge.lit !== lit) setEdge({ lit, from: edge.lit });
+  const { from } = edge;
+  const order = (i: number) => (lit > from ? i - from : from - 1 - i);
   const name = label && (label.length > 34 ? `${label.slice(0, 33)}…` : label);
   const size = name ? Math.min(0.27, 4.4 / (name.length * 0.6)) : 0;
   return (
     <>
-      <Turntable yaw={-0.32} pitch={0.2} limit={0.6}>
+      <Turntable yaw={-0.32} pitch={0.2} limit={0.6} enabled={turntable}>
         <RoundedBox args={[5.5, 0.14, 1.8]} radius={0.05} position-y={0.98}><meshStandardMaterial color={c.mid} roughness={0.4} metalness={0.3} /></RoundedBox>
         <RoundedBox args={[5.5, 0.62, 1.8]} radius={0.05} position-y={-1.2}><meshStandardMaterial color={c.deep} roughness={0.4} metalness={0.3} /></RoundedBox>
         {[-2.68, 2.68].map((x) => <mesh key={x} position={[x, 0, 0]}><boxGeometry args={[0.12, 1.9, 1.8]} /><meshStandardMaterial color={c.mid} roughness={0.4} metalness={0.3} /></mesh>)}
-        {Array.from({ length: BLADES }, (_, i) => <Blade key={i} x={(i - (BLADES - 1) / 2) * 0.52} on={i < lit} delay={i} />)}
+        {Array.from({ length: BLADES }, (_, i) => <Blade key={i} theme={theme} x={(i - (BLADES - 1) / 2) * 0.52} on={i < lit} delay={Math.max(order(i), 0)} />)}
         <group position={[0, -1.2, 0.93]}>
-          {cpu && Array.from({ length: 8 }, (_, i) => <CoreCell key={i} x={(i - 3.5) * 0.62} share={coreShare(cpu, i)} onHover={{ mine: cpu === "shared" ? "Shared with others" : "Reserved for you", others: "Other servers", set: onHover }} />)}
+          {cpu && Array.from({ length: 8 }, (_, i) => <CoreCell key={i} theme={theme} x={(i - 3.5) * 0.62} share={coreShare(cpu, i)} onHover={{ mine: cpu === "shared" ? "Shared with others" : "Reserved for you", others: "Other servers", set: onHover }} />)}
         </group>
         {name && (
           <group position={[0, 1.36, 0.6]}>
@@ -125,7 +141,7 @@ export function LiveServer({ level, cpu, label, onHover }: { /** 0 to 1 */ level
           </group>
         )}
       </Turntable>
-      <Shadow y={-1.75} />
+      {shadow && <Shadow y={-1.75} />}
     </>
   );
 }

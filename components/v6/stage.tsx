@@ -91,7 +91,7 @@ export default function Stage() {
           </div>
         ))}
         <div className={cn("pointer-events-none absolute inset-0 transition-opacity duration-400", !ready && "opacity-0")}>
-          <SceneBoundary><Device kind="laptop" pose={(size, time) => storyPose(story.current.c, size, time)} layer={layer} events={stage} active={inView && visible} onReady={() => setReady(true)} /></SceneBoundary>
+          <SceneBoundary><Device kind="laptop" pose={(size, time) => storyPose(story.current.c, size, time)} layer={layer} events={stage} active={inView && visible} onReady={() => setReady(true)} story={() => story.current.c} /></SceneBoundary>
         </div>
         {/* Before the screen, so Tab goes from a chapter straight into its controls. */}
         <nav aria-label="Chapters" className="absolute top-1/2 right-3 z-20 -translate-y-1/2">
